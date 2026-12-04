@@ -1,26 +1,34 @@
 import { module1 } from "./module1";
 import { module2 } from "./module2";
-import type { Module } from "./types";
+import { module3 } from "./module3";
+import { module4 } from "./module4";
+import { module5 } from "./module5";
+import { module6 } from "./module6";
+import type { Module, Question } from "./types";
 
-const soon = (slug: string, title: string, summary: string): Module => ({
-  slug,
-  title,
-  summary,
-  lessons: [],
-  quiz: [],
-  tips: [],
-});
+// The questions are written with the right answer wherever it reads best, which
+// ends up in second place far too often. Reorder the options, seeded by the
+// question text so the server and the browser agree on the order.
+function mix(question: Question): Question {
+  let seed = 0;
+  for (const char of question.q) seed = (Math.imul(seed, 31) + char.charCodeAt(0)) >>> 0;
+  const order = question.options.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    seed = Math.imul(seed ^ (seed >>> 15), 2246822519) >>> 0;
+    seed = (seed ^ (seed >>> 13)) >>> 0;
+    const j = Math.floor((seed / 2 ** 32) * (i + 1)); // the high bits are the well-mixed ones
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return { ...question, options: order.map((i) => question.options[i]), answer: order.indexOf(question.answer) };
+}
+
+export const modules: Module[] = [module1, module2, module3, module4, module5, module6].map((m) => ({
+  ...m,
+  lessons: m.lessons.map((l) => ({ ...l, check: mix(l.check) })),
+  quiz: m.quiz.map(mix),
+}));
 
 // A module with no lessons is listed on the home page as not ready yet.
-export const modules: Module[] = [
-  module1,
-  module2,
-  soon("addressing", "Addressing", "Binary, IPv4, subnetting, MAC and IP addresses, and a first look at IPv6."),
-  soon("switching-and-routing", "Switching and routing", "ARP, MAC tables, VLANs, routing tables and NAT."),
-  soon("services", "Services", "DHCP, DNS, the TCP handshake and port numbers."),
-  soon("troubleshooting", "Troubleshooting", "Real support tickets, solved with ping, traceroute and ipconfig."),
-];
-
 export const ready = modules.filter((m) => m.lessons.length > 0);
 
 export const getModule = (slug: string) => modules.find((m) => m.slug === slug);

@@ -12,13 +12,13 @@ export default async function ModulePage({ params }: PageProps<"/learn/[module]"
 
   return (
     <div className="max-w-3xl">
-      <h1 className="text-5xl">{mod.title}</h1>
+      <h1 className="text-4xl sm:text-5xl">{mod.title}</h1>
       <p className="mt-4 text-xl">{mod.summary}</p>
 
       <h2 className="mt-12 mb-4 text-3xl">Lessons</h2>
       <LessonList slug={slug} />
       <Link className="btn mt-6" href={`/learn/${slug}/${mod.lessons[0].slug}`}>
-        Start with {mod.lessons[0].title.toLowerCase().replace(/\?$/, "")}
+        Start the first lesson
       </Link>
 
       <h2 className="mt-12 mb-4 text-3xl">Tips worth keeping</h2>

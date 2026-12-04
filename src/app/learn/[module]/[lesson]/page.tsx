@@ -42,7 +42,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[module]/
       </nav>
 
       <article className="max-w-3xl min-w-0">
-        <h1 className="mb-6 text-5xl">{lesson.title}</h1>
+        <h1 className="mb-6 text-4xl sm:text-5xl">{lesson.title}</h1>
         <div className="space-y-5">{lesson.body.map(renderBlock)}</div>
 
         <section className="mt-12 border-t-2 border-ink pt-6">

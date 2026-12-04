@@ -7,7 +7,26 @@ export type VisualKey =
   | "layer-stack"
   | "encapsulation"
   | "layer-depth"
-  | "layer-sort";
+  | "layer-sort"
+  | "bit-flipper"
+  | "ip-anatomy"
+  | "subnet-slicer"
+  | "same-network"
+  | "ipv6-shortener"
+  | "mac-learning"
+  | "arp"
+  | "vlan"
+  | "route-lookup"
+  | "nat"
+  | "dhcp"
+  | "dns"
+  | "tcp-handshake"
+  | "port-match"
+  | "fault-ladder"
+  | "terminal"
+  | "ticket-dns"
+  | "ticket-dhcp"
+  | "ticket-gateway";
 
 export type Question = { q: string; options: string[]; answer: number; why: string };
 

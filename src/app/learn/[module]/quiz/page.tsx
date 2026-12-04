@@ -11,7 +11,7 @@ export default async function QuizPage({ params }: PageProps<"/learn/[module]/qu
 
   return (
     <div className="max-w-2xl">
-      <h1 className="mb-8 text-5xl">{mod.title} quiz</h1>
+      <h1 className="mb-8 text-4xl sm:text-5xl">{mod.title} quiz</h1>
       <Quiz slug={slug} questions={mod.quiz} />
     </div>
   );

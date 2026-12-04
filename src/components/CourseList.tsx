@@ -9,14 +9,14 @@ const extras = [
   {
     title: "The lab",
     summary: "Build your own network: place devices, cable them, set addresses and send a ping.",
-    href: "/lab" as string | undefined,
+    href: "/lab",
     lessons: challenges.map((c) => `lab/${c.slug}`),
   },
   {
     title: "Final exam",
     summary: "A timed exam drawn from every module, with a score for each one.",
-    href: undefined,
-    lessons: [],
+    href: "/exam",
+    lessons: ["exam"],
   },
 ];
 

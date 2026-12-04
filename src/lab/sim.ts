@@ -33,14 +33,13 @@ export function parseIp(text: string): number | null {
   return value;
 }
 
-const maskOf = (prefix: number) => (prefix === 0 ? 0 : (~0 << (32 - prefix)) >>> 0);
+export const maskOf = (prefix: number) => (prefix === 0 ? 0 : (~0 << (32 - prefix)) >>> 0);
 
-export const maskText = (prefix: number) => {
-  const m = maskOf(prefix);
-  return [m >>> 24, (m >>> 16) & 255, (m >>> 8) & 255, m & 255].join(".");
-};
+export const ipText = (n: number) => [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join(".");
 
-const sameNet = (a: number, b: number, prefix: number) => (a & maskOf(prefix)) === (b & maskOf(prefix));
+export const maskText = (prefix: number) => ipText(maskOf(prefix));
+
+export const sameNet = (a: number, b: number, prefix: number) => (a & maskOf(prefix)) === (b & maskOf(prefix));
 
 const linksOf = (net: Net, id: string) => net.links.filter((l) => l.a === id || l.b === id);
 const otherEnd = (link: Link, id: string) => (link.a === id ? link.b : link.a);

@@ -25,6 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <nav className="flex gap-5 font-bold underline underline-offset-4">
               <Link href="/#course">Course</Link>
               <Link href="/lab">Lab</Link>
+              <Link href="/exam">Exam</Link>
             </nav>
           </div>
         </header>

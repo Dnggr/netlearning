@@ -65,7 +65,7 @@ export const module17: Module = {
       slug: "build-and-test",
       title: "Build it and test it",
       body: [
-        "Build the design in **Cisco Packet Tracer**, which is free through the Cisco Networking Academy. Build in layers and test each layer before starting the next. Finding a fault among ten commands is easy. Finding it among three hundred is not.",
+        "Build the design in **Cisco Packet Tracer**, which is free once you make an account at netacad.com. Build in layers and test each layer before starting the next. Finding a fault among ten commands is easy. Finding it among three hundred is not.",
         "**1.** Place and cable the devices. Check that every link light is green. **2.** Create the VLANs and assign the access ports. Test: two PCs in the same VLAN can ping each other. **3.** Configure the trunks. Test: the same VLAN works across switches.",
         "**4.** Add the VLAN gateways on the core and switch on routing. Test: PCs in different VLANs reach each other. **5.** Add DHCP. Test: a PC set to automatic gets the right range. **6.** Add the edge, NAT and a default route. Test: a PC reaches a simulated internet server.",
         "**7.** Add the rules: guests to the internet only. Test that the blocked things really are blocked. **8.** Harden: SSH, passwords, unused ports off, port security. **9.** Save every configuration.",

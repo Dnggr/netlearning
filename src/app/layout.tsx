@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Atkinson_Hyperlegible, Bricolage_Grotesque, JetBrains_Mono } from "next/font/google";
 import { Nav } from "@/components/Nav";
+import { SITE } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -9,8 +11,12 @@ const atkinson = Atkinson_Hyperlegible({ variable: "--font-atkinson", subsets: [
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "NetLearning: learn networking by doing",
-  description: "A free, visual networking course. Send packets, break topologies, wire cables and take quizzes in your browser.",
+  metadataBase: new URL(SITE.url),
+  title: { default: `${SITE.name}: ${SITE.tagline}`, template: `%s | ${SITE.name}` },
+  description: SITE.description,
+  applicationName: SITE.name,
+  openGraph: { type: "website", siteName: SITE.name, title: `${SITE.name}: ${SITE.tagline}`, description: SITE.description, url: SITE.url },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -23,7 +29,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Nav />
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-5 sm:py-10">{children}</main>
         <footer className="border-t border-line px-5 py-6 text-center text-base text-muted">
-          Your progress is saved in this browser only.
+          <Link className="underline underline-offset-4" href="/progress">
+            Your progress is saved in this browser only.
+          </Link>
         </footer>
       </body>
     </html>

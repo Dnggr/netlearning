@@ -206,6 +206,6 @@ export const module8: Module = {
     "After every change, run a show command to confirm it, then save with copy running-config startup-config.",
     "The four show commands to know by heart: show ip interface brief, show vlan brief, show interfaces trunk, show ip route.",
     "Router ports are off until you type no shutdown. Switch ports are on from the start.",
-    "For real practice, build the same things in Cisco Packet Tracer, which is free through the Cisco Networking Academy. The simulator here teaches the commands, and Packet Tracer lets you make your own mistakes.",
+    "For real practice, build the same things in Cisco Packet Tracer. It is free: make an account at netacad.com and download it from there, then sign in with the same account when you first open it. The simulator here teaches the commands, and Packet Tracer lets you make your own mistakes.",
   ],
 };

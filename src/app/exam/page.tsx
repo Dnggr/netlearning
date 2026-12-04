@@ -1,6 +1,9 @@
 import { Exam } from "@/components/Exam";
 
-export const metadata = { title: "Test yourself" };
+export const metadata = {
+  title: "Test yourself",
+  description: "An optional timed test drawn from every module, with your score by module and an explanation of every wrong answer.",
+};
 
 export default function ExamPage() {
   return (

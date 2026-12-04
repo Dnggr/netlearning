@@ -162,9 +162,9 @@ export const tricks: Record<string, string[]> = {
     "Size for three years, with about a quarter of the ports and addresses spare.",
   ],
   "network-design/standards": [
-    "**802.3** is Ethernet, **802.11** is Wi-Fi, **802.1Q** is the VLAN tag, **802.1D** is spanning tree, **802.3ad** is link bundling, **802.1X** is port login.",
+    "**802.3** is Ethernet, **802.11** is Wi-Fi, **802.1Q** is VLAN tagging and now spanning tree too, **802.1X** is port login. Spanning tree was 802.1D and 802.1w, and link bundling was 802.3ad: the old names still come up in exams.",
     "Dot 3 is wired, dot 11 is wireless. Everything starting 802.1 is about how switches behave.",
-    "Cat 5e and Cat 6 for 1 Gbps, **Cat 6A** for 10 Gbps over the full 100 metres.",
+    "Cat 5e and Cat 6 for 1 Gbps, **Cat 6A** for 10 Gbps over the full 100 metres. Cat 6 manages 10 Gbps only for about the first 37 metres.",
   ],
   "network-design/defending-your-design": [
     "Answer in four beats: **requirement, decision, reason, trade-off**.",
@@ -222,8 +222,8 @@ export const tricks: Record<string, string[]> = {
     "Four lines for every fault: effect, cause, solution, prevention. Future you will be grateful.",
   ],
   "ccna-track/the-exam": [
-    "Download Cisco's official exam topics and use them as your checklist. If it is listed, it can be asked.",
-    "You cannot go back to a question, so answer, move on and watch the clock.",
+    "Download Cisco's official exam topics and use them as your checklist. If it is listed, it can be asked. Check which version it covers: 2.0 applies from 3 February 2027.",
+    "Expect to move forwards only, with no way back to an earlier question. Answer, move on and watch the clock.",
     "Routing and switching together are nearly half the marks. Spend your study time in the same proportion.",
   ],
   "ccna-track/spanning-tree": [

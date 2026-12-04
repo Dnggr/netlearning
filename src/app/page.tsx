@@ -1,11 +1,40 @@
+import { ready } from "@/content";
+import { SITE } from "@/lib/site";
 import { Hardware } from "@/components/Hardware";
 import { ContinueButton, HomePanels } from "@/components/HomePanels";
 import { NetworkArt } from "@/components/NetworkArt";
 import { Visual } from "@/visuals";
 
+// Tells search engines this is a free course and what it contains, so the
+// listing shows more than a title and a line of text.
+const courseData = {
+  "@context": "https://schema.org",
+  "@type": "Course",
+  name: `${SITE.name}: ${SITE.tagline}`,
+  description: SITE.description,
+  url: SITE.url,
+  inLanguage: "en",
+  isAccessibleForFree: true,
+  teaches: ["Computer networking", "Subnetting", "VLANs", "Routing", "Network troubleshooting", "CCNA preparation"],
+  provider: { "@type": "Organization", name: SITE.name, url: SITE.url },
+  hasCourseInstance: {
+    "@type": "CourseInstance",
+    courseMode: "online",
+    courseWorkload: `PT${ready.reduce((n, m) => n + m.lessons.length, 0)}H`,
+  },
+  syllabusSections: ready.map((m, i) => ({
+    "@type": "Syllabus",
+    name: m.title,
+    description: m.summary,
+    position: i + 1,
+    url: `${SITE.url}/learn/${m.slug}`,
+  })),
+};
+
 export default function Home() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(courseData) }} />
       <section className="grid items-center gap-8 md:grid-cols-[1.2fr_1fr]">
         <div>
           <h1 className="rise text-5xl sm:text-7xl">Send your first packet.</h1>

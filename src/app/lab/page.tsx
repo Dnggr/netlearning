@@ -1,6 +1,9 @@
 import { Lab } from "@/lab/Lab";
 
-export const metadata = { title: "The lab" };
+export const metadata = {
+  title: "The lab",
+  description: "Build a network in your browser: place devices, run cables, set addresses, configure VLANs and routing, then send a ping and see where it stops.",
+};
 
 export default function LabPage() {
   return (

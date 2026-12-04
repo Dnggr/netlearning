@@ -18,7 +18,7 @@ export const module14: Module = {
         "This server is healthy. Run each command and read the output.",
         { visual: "linux-explore" },
         {
-          real: "Older guides use ifconfig, route and netstat. They still exist on many machines, but they are being retired. Learn ip and ss, and recognise the old ones when you see them.",
+          real: "Older guides use ifconfig, route and netstat. They have not been maintained for years and many systems no longer install them, so on a new server they are often simply missing. Learn ip and ss, and recognise the old ones when you see them. If dig is missing on Debian or Ubuntu, install the bind9-dnsutils package.",
         },
       ],
       tricks: [

@@ -1,0 +1,24 @@
+import type { MetadataRoute } from "next";
+import { ready } from "@/content";
+import { SITE } from "@/lib/site";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const page = (path: string, priority: number): MetadataRoute.Sitemap[number] => ({
+    url: `${SITE.url}${path}`,
+    changeFrequency: "monthly",
+    priority,
+  });
+  return [
+    page("", 1),
+    page("/courses", 0.9),
+    page("/lab", 0.9),
+    page("/exam", 0.7),
+    page("/search", 0.5),
+    page("/progress", 0.4),
+    ...ready.flatMap((m) => [
+      page(`/learn/${m.slug}`, 0.8),
+      ...m.lessons.map((l) => page(`/learn/${m.slug}/${l.slug}`, 0.7)),
+      page(`/learn/${m.slug}/quiz`, 0.5),
+    ]),
+  ];
+}

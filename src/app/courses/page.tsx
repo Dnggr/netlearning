@@ -1,6 +1,9 @@
 import { CourseList } from "@/components/CourseList";
 
-export const metadata = { title: "Courses" };
+export const metadata = {
+  title: "Courses",
+  description: "All 18 modules, from how networks work to designing, configuring and troubleshooting them, plus the job skills employers test for.",
+};
 
 export default function CoursesPage() {
   return (

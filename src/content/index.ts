@@ -17,7 +17,7 @@ import { module16 } from "./module16";
 import { module17 } from "./module17";
 import { module18 } from "./module18";
 import { tricks } from "./tricks";
-import type { Module, Question } from "./types";
+import type { Block, Module, Question } from "./types";
 
 // The questions are written with the right answer wherever it reads best, which
 // ends up in second place far too often. Reorder the options, seeded by the
@@ -45,3 +45,26 @@ export const modules: Module[] = [module1, module2, module3, module4, module5, m
 export const ready = modules.filter((m) => m.lessons.length > 0);
 
 export const getModule = (slug: string) => modules.find((m) => m.slug === slug);
+
+// The first sentences of a lesson, as plain text, for search results and page descriptions.
+export function summarise(blocks: Block[], limit = 155): string {
+  const text = blocks
+    .filter((b): b is string => typeof b === "string")
+    .join(" ")
+    .replace(/\*\*/g, "");
+  if (text.length <= limit) return text;
+  const cut = text.slice(0, limit);
+  return cut.slice(0, cut.lastIndexOf(" ")) + "...";
+}
+
+// Every lesson as one searchable record. Imported by the search page only.
+export const searchIndex = ready.flatMap((m) =>
+  m.lessons.map((l) => ({
+    module: m.title,
+    slug: `${m.slug}/${l.slug}`,
+    title: l.title,
+    text: [...l.body.filter((b): b is string => typeof b === "string"), ...(l.tricks ?? []), l.check.q]
+      .join(" ")
+      .replace(/\*\*/g, ""),
+  })),
+);

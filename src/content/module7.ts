@@ -107,11 +107,13 @@ export const module7: Module = {
       title: "The standards to know",
       body: [
         "Equipment from different makers works together because everyone builds to the same published **standards**. Naming the right standard also shows that your design choices were not arbitrary.",
-        "The **IEEE 802** family covers local networks. **802.3** is wired Ethernet. **802.11** is Wi-Fi. **802.1Q** is the VLAN tag on a trunk. **802.1D** is spanning tree, and **802.1w** its faster version. **802.3ad** bundles links together (LACP). **802.1X** makes a device log in before its port opens. **802.3af**, **at** and **bt** deliver power over the network cable.",
-        "**TIA-568** covers cabling: the wire order in a plug, the cable categories, and the limit of 100 metres per run, of which 90 metres is fixed cable in the wall and 10 metres is patch cords.",
+        "The **IEEE 802** family covers local networks. **802.3** is wired Ethernet. **802.11** is Wi-Fi. **802.1Q** covers VLAN tagging and, these days, spanning tree as well. **802.1X** makes a device log in before its port opens. **802.3af**, **at** and **bt** deliver power over the network cable.",
+        "Some familiar names have moved. Spanning tree was **802.1D** and its faster version **802.1w**, and link bundling (LACP) was **802.3ad**. Spanning tree now lives inside **802.1Q**, and link bundling inside **802.1AX**. Exams and engineers still use the old names, so learn both.",
+        "**Power over Ethernet** is quoted twice: what the switch port supplies, and what reaches the device after the cable loses some. 802.3af gives 15.4 watts at the port and 12.95 at the device, 802.3at gives 30 and 25.5, and 802.3bt reaches 90 and 71.3. A camera or an access point lists the figure it needs at the device.",
+        "**TIA-568** covers cabling: the wire order in a plug, the cable categories, and the length limit. The whole path from switch to PC, patch cords included, may be **100 metres**. The fixed cable in the wall, called the permanent link, may be **90 metres**. The remaining 10 metres is the budget for all the patch cords, so long cords mean a shorter run in the wall.",
         "The internet's own rules are published as **RFCs**. The one you will cite most is **RFC 1918**, which defines the private address ranges.",
         { visual: "standards-match" },
-        "Cable categories matter for speed. **Cat 5e** carries 1 Gbps to 100 metres. **Cat 6** carries 1 Gbps to 100 metres and 10 Gbps to about 55. **Cat 6A** carries 10 Gbps for the full 100. Beyond that, or between buildings, use fibre.",
+        "Cable categories matter for speed. **Cat 5e** carries 1 Gbps, and 2.5 Gbps, to 100 metres. **Cat 6** carries 1 and 5 Gbps to 100 metres, but 10 Gbps only to 37 metres, or up to 55 in good conditions. **Cat 6A** carries 10 Gbps for the full 100 metres, which is the reason to specify it. Beyond that, or between buildings, use fibre.",
         {
           tip: "For new work, Cat 6A to the desks and fibre between closets is a choice you can defend for the next fifteen years. Cables in walls are the most expensive part of a network to replace.",
         },
@@ -198,7 +200,7 @@ export const module7: Module = {
       q: "What is the maximum length of a copper cable run under TIA-568?",
       options: ["55 metres", "90 metres", "100 metres", "305 metres"],
       answer: 2,
-      why: "100 metres in total: up to 90 metres of fixed cable plus 10 metres of patch cords.",
+      why: "100 metres for the whole path, of which the fixed cable in the wall may be 90. The other 10 is the allowance for patch cords at both ends.",
     },
     {
       q: "What comes first when you design a network?",

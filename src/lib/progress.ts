@@ -76,3 +76,9 @@ export function saveQuiz(module: string, percent: number) {
   const p = read();
   write({ ...p, quiz: { ...p.quiz, [module]: Math.max(percent, p.quiz[module] ?? 0) } });
 }
+
+export function replaceProgress(value: unknown) {
+  write(clean(value));
+}
+
+export const readProgress = () => read();

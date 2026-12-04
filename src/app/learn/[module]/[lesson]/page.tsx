@@ -2,12 +2,25 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LessonCheck } from "@/components/LessonCheck";
 import { LessonList } from "@/components/LessonList";
-import { getModule, ready } from "@/content";
+import { getModule, ready, summarise } from "@/content";
+import { SITE } from "@/lib/site";
 import type { Block } from "@/content/types";
 import { Visual } from "@/visuals";
 
 export const generateStaticParams = () =>
   ready.flatMap((m) => m.lessons.map((l) => ({ module: m.slug, lesson: l.slug })));
+
+export async function generateMetadata({ params }: PageProps<"/learn/[module]/[lesson]">) {
+  const { module: slug, lesson: lessonSlug } = await params;
+  const mod = getModule(slug);
+  const lesson = mod?.lessons.find((l) => l.slug === lessonSlug);
+  if (!mod || !lesson) return {};
+  return {
+    title: `${lesson.title} (${mod.title})`,
+    description: summarise(lesson.body),
+    alternates: { canonical: `${SITE.url}/learn/${slug}/${lessonSlug}` },
+  };
+}
 
 // **term** becomes bold.
 const rich = (text: string) => text.split("**").map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));

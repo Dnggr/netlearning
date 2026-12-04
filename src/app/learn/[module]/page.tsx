@@ -2,8 +2,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LessonList } from "@/components/LessonList";
 import { getModule, ready } from "@/content";
+import { SITE } from "@/lib/site";
 
 export const generateStaticParams = () => ready.map((m) => ({ module: m.slug }));
+
+export async function generateMetadata({ params }: PageProps<"/learn/[module]">) {
+  const mod = getModule((await params).module);
+  if (!mod) return {};
+  return {
+    title: mod.title,
+    description: mod.summary,
+    alternates: { canonical: `${SITE.url}/learn/${mod.slug}` },
+  };
+}
 
 export default async function ModulePage({ params }: PageProps<"/learn/[module]">) {
   const { module: slug } = await params;

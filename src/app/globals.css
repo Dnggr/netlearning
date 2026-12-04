@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-panel: #eef3f7;
+  --color-surface: #ffffff;
+  --color-ink: #14233b;
+  --color-muted: #4a5a75;
+  --color-line: #c3cfdb;
+  --color-pair-orange: #e8731a;
+  --color-pair-green: #2e9b57;
+  --color-pair-blue: #2563c9;
+  --color-pair-brown: #7a4b2a;
+  --font-display: var(--font-bricolage);
+  --font-sans: var(--font-atkinson);
+  --font-mono: var(--font-jetbrains);
+}
+
+body {
+  background: var(--color-panel);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-pair-blue);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .btn {
+    white-space: nowrap;
+    display: inline-block;
+    border-radius: 0.5rem;
+    border: 2px solid var(--color-ink);
+    background: var(--color-ink);
+    color: #fff;
+    padding: 0.5rem 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-quiet {
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .led {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-line);
+  }
+  .led-on {
+    background: var(--color-pair-green);
+    box-shadow: 0 0 0 3px rgb(46 155 87 / 0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

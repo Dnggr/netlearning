@@ -1,6 +1,6 @@
 import type { KeyboardEvent } from "react";
 
-export type DeviceKind = "pc" | "switch" | "router" | "server" | "cloud";
+export type DeviceKind = "pc" | "switch" | "router" | "server" | "cloud" | "firewall";
 
 const INK = "var(--ink)";
 
@@ -30,6 +30,12 @@ const shapes: Record<DeviceKind, React.ReactNode> = {
       <rect x={-15} y={-21} width={30} height={42} rx={3} />
       <path d="M-9 -11h18M-9 -2h18" fill="none" />
       <circle cx={7} cy={11} r={2} fill={INK} stroke="none" />
+    </>
+  ),
+  firewall: (
+    <>
+      <rect x={-24} y={-15} width={48} height={30} rx={2} />
+      <path d="M-24 -5h48M-24 5h48M-8 -15v10M10 -15v10M-16 -5v10M2 -5v10M18 -5v10M-8 5v10M10 5v10" fill="none" strokeWidth={1.5} />
     </>
   ),
   cloud: <path d="M-17 14a11 11 0 0 1-3-21 14 14 0 0 1 27-4 12 12 0 0 1 10 25z" />,

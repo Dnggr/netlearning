@@ -26,7 +26,30 @@ export type VisualKey =
   | "terminal"
   | "ticket-dns"
   | "ticket-dhcp"
-  | "ticket-gateway";
+  | "ticket-gateway"
+  | "hierarchy"
+  | "design-size"
+  | "firewall-zones"
+  | "subnet-planner"
+  | "standards-match"
+  | "defense-cards"
+  | "ios-basics"
+  | "ios-vlans"
+  | "ios-trunk"
+  | "ios-stick"
+  | "ios-router"
+  | "ios-dhcp"
+  | "ios-secure"
+  | "fault-library"
+  | "fault-switching"
+  | "fault-routing"
+  | "ccna-map"
+  | "stp"
+  | "etherchannel"
+  | "ospf-path"
+  | "acl-tester"
+  | "security-match"
+  | "ccna-checklist";
 
 export type Question = { q: string; options: string[]; answer: number; why: string };
 

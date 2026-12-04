@@ -35,3 +35,64 @@ export const PortMatch = () => (
     ]}
   />
 );
+
+export const StandardsMatch = () => (
+  <SortGame
+    prompt="Which standard covers it?"
+    choices={["IEEE 802.3", "IEEE 802.11", "IEEE 802.1Q", "IEEE 802.1D", "IEEE 802.3at", "TIA-568", "RFC 1918"]}
+    items={[
+      { name: "Ethernet over a cable", answer: 0, why: "IEEE 802.3 defines wired Ethernet: its speeds, frame format and cable types." },
+      { name: "Wi-Fi", answer: 1, why: "IEEE 802.11 is the family of wireless LAN standards. Wi-Fi 6 is 802.11ax." },
+      { name: "The VLAN tag on a trunk", answer: 2, why: "IEEE 802.1Q adds a tag to each frame that says which VLAN it belongs to." },
+      { name: "Blocking loops between switches", answer: 3, why: "IEEE 802.1D is the Spanning Tree Protocol. Its faster successor is 802.1w." },
+      { name: "Powering a camera through its network cable", answer: 4, why: "Power over Ethernet: 802.3af gives about 15 watts per port, 802.3at about 30." },
+      { name: "The colour order of wires in a plug, and the 100 metre limit", answer: 5, why: "TIA-568 is the structured cabling standard. T568A and T568B come from it." },
+      { name: "Which addresses are private", answer: 6, why: "RFC 1918 sets aside 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16 for private use." },
+    ]}
+  />
+);
+
+export const FaultSwitching = () => (
+  <SortGame
+    prompt="What is the most likely cause?"
+    choices={["Port in the wrong VLAN", "Trunk does not allow the VLAN", "Port shut by port security", "Duplex mismatch", "A switching loop", "No gateway for the VLAN"]}
+    items={[
+      { name: "A Sales PC gets an address from the IT range.", answer: 0, why: "The address comes from whichever VLAN the port is in. Check show vlan brief and move the port." },
+      { name: "VLAN 20 works on switch 1, but VLAN 20 users on switch 2 are cut off. Other VLANs are fine.", answer: 1, why: "Only one VLAN fails across the link between the switches, so look at the trunk's allowed list with show interfaces trunk." },
+      { name: "A port died the moment someone plugged in their own laptop. It shows err-disabled.", answer: 2, why: "Port security saw an unknown MAC address and shut the port. Remove the device, then shut and no shut the port." },
+      { name: "The link is up but painfully slow, and its error counters climb.", answer: 3, why: "One end is at half duplex and the other at full, so they collide constantly. Set both ends to auto." },
+      { name: "After someone joined two wall sockets with a cable, the whole network crawls and every light flashes.", answer: 4, why: "Broadcasts are circling without end. Unplug the cable, and make sure spanning tree is running." },
+      { name: "PCs in VLAN 30 reach each other, but nothing in any other VLAN.", answer: 5, why: "Inside the VLAN everything works, so switching is fine. The VLAN has no router interface to leave through." },
+    ]}
+  />
+);
+
+export const FaultRouting = () => (
+  <SortGame
+    prompt="What is the most likely cause?"
+    choices={["Missing return route", "Wrong gateway on the PC", "An ACL blocks it", "NAT is not configured", "Interface is shut down", "DNS is unreachable"]}
+    items={[
+      { name: "Traceroute shows the packet arriving at the far network, but no reply ever comes back.", answer: 0, why: "The way there works and the way back does not. The far router needs a route to your network." },
+      { name: "One PC reaches its neighbours and nothing else. Every other PC is fine.", answer: 1, why: "Only one PC, and only traffic leaving the network: compare its gateway setting with a PC that works." },
+      { name: "You can ping the server, but its web page will not open. Other servers are fine.", answer: 2, why: "Ping proves the route. One port being refused points at a rule: check show access-lists." },
+      { name: "The router can ping 8.8.8.8. The PCs behind it can ping the router but not 8.8.8.8.", answer: 3, why: "The router's own public address works, but the PCs' private addresses are going out untranslated." },
+      { name: "show ip interface brief lists the port as administratively down.", answer: 4, why: "Administratively down means a person or the default switched it off. Type no shutdown." },
+      { name: "Pages open when you type an IP address, but not when you type a name.", answer: 5, why: "The connection is fine. Only the lookup from name to address fails." },
+    ]}
+  />
+);
+
+export const SecurityMatch = () => (
+  <SortGame
+    prompt="Which defence fits best?"
+    choices={["Port security", "DHCP snooping", "WPA3", "SSH", "User training", "An ACL or firewall rule"]}
+    items={[
+      { name: "A visitor plugs their own device into a wall socket.", answer: 0, why: "Port security limits which and how many MAC addresses may use a port, and shuts it if another appears." },
+      { name: "Someone runs their own DHCP server and hands out a false gateway.", answer: 1, why: "DHCP snooping lets DHCP answers in only from the ports you mark as trusted." },
+      { name: "Someone in the car park records your Wi-Fi traffic.", answer: 2, why: "WPA3 encrypts wireless traffic and resists password guessing better than WPA2." },
+      { name: "An administrator's password is read off the network while they log in to a switch.", answer: 3, why: "Telnet sends everything as readable text. SSH encrypts the whole session." },
+      { name: "An email that looks like it is from IT asks staff to confirm their password.", answer: 4, why: "Phishing targets people, so no device setting stops it. Training and a habit of checking do." },
+      { name: "Guests on the Wi-Fi can open the finance file server.", answer: 5, why: "Separate VLANs are a start, but a rule on the router or firewall is what stops traffic between them." },
+    ]}
+  />
+);

@@ -134,11 +134,13 @@ h3 {
     transition: transform 140ms, box-shadow 140ms;
   }
   a.card:hover,
+  button.card:hover,
   .card-lift:hover {
     transform: translate(-3px, -3px);
     box-shadow: 8px 8px 0 var(--color-pair-orange);
   }
-  a.card:active {
+  a.card:active,
+  button.card:active {
     transform: translate(3px, 3px);
     box-shadow: 2px 2px 0 var(--color-ink);
   }

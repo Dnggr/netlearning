@@ -2,12 +2,14 @@
 import { useEffect, useState } from "react";
 import { ready } from "@/content";
 import type { Question } from "@/content/types";
-import { markDone, saveQuiz, useProgress } from "@/lib/progress";
+import { saveQuiz, useProgress } from "@/lib/progress";
 import { Burst } from "./Burst";
 
-const PER_MODULE = 4;
-const MINUTES = 20;
 const PASS = 70;
+const sizes = [
+  { name: "Quick test", perModule: 2, minutes: 15 },
+  { name: "Full test", perModule: 4, minutes: 30 },
+];
 
 type ExamQuestion = Question & { module: string };
 
@@ -20,22 +22,21 @@ function shuffle<T>(items: T[]) {
   return out;
 }
 
-const draw = (): ExamQuestion[] =>
-  shuffle(ready.flatMap((m) => shuffle(m.quiz).slice(0, PER_MODULE).map((q) => ({ ...q, module: m.title }))));
+const draw = (perModule: number): ExamQuestion[] =>
+  shuffle(ready.flatMap((m) => shuffle(m.quiz).slice(0, perModule).map((q) => ({ ...q, module: m.title }))));
 
 export function Exam() {
   const best = useProgress().quiz.exam;
   const [paper, setPaper] = useState<ExamQuestion[] | null>(null);
   const [answers, setAnswers] = useState<number[]>([]);
   const [picked, setPicked] = useState<number | null>(null);
-  const [left, setLeft] = useState(MINUTES * 60);
+  const [left, setLeft] = useState(0);
   const [done, setDone] = useState(false);
 
   const score = (given: number[]) => (paper ?? []).filter((q, i) => given[i] === q.answer).length;
   const finish = (given: number[]) => {
     const percent = Math.round((score(given) / paper!.length) * 100);
     saveQuiz("exam", percent);
-    if (percent >= PASS) markDone("exam");
     setAnswers(given);
     setDone(true);
   };
@@ -46,37 +47,36 @@ export function Exam() {
     return () => clearTimeout(timer);
   });
 
-  const start = () => {
-    setPaper(draw());
+  const start = (size: (typeof sizes)[number]) => {
+    setPaper(draw(size.perModule));
     setAnswers([]);
     setPicked(null);
-    setLeft(MINUTES * 60);
+    setLeft(size.minutes * 60);
     setDone(false);
   };
 
   if (!paper) {
     return (
       <div className="max-w-[65ch]">
-        <dl className="mb-6 grid grid-cols-3 gap-3 text-center">
-          {[
-            [ready.length * PER_MODULE, "questions"],
-            [MINUTES, "minutes"],
-            [`${PASS}%`, "to pass"],
-          ].map(([value, label], i) => (
-            <div key={label} className="card rise p-3" style={{ animationDelay: `${i * 90}ms` }}>
-              <dd className="font-display text-4xl font-bold sm:text-5xl">{value}</dd>
-              <dt className="text-base">{label}</dt>
-            </div>
-          ))}
-        </dl>
-        <p>
-          {PER_MODULE} questions come from each module. You see your score and the explanations at the end, not after
-          each question.
+        <p className="text-xl">
+          This test is optional. It is not part of the course and does not change your progress. Take it whenever
+          you want to find out how much has stuck.
         </p>
-        {best !== undefined && <p className="mt-2 font-bold">Your best score so far: {best}%</p>}
-        <button className="btn mt-6 text-xl" onClick={start}>
-          Start the exam
-        </button>
+        <p className="mt-3">
+          Questions are drawn at random from all {ready.length} modules. You see your score and the explanations at the
+          end, with a breakdown that shows which modules to revisit. {PASS}% is a solid result.
+        </p>
+        {best !== undefined && <p className="mt-3 font-bold">Your best score so far: {best}%</p>}
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          {sizes.map((size, i) => (
+            <button key={size.name} className="card rise cursor-pointer p-4 text-left" style={{ animationDelay: `${i * 90}ms` }} onClick={() => start(size)}>
+              <span className="block font-display text-3xl font-bold">{size.name}</span>
+              <span className="mt-1 block">
+                {size.perModule * ready.length} questions in {size.minutes} minutes
+              </span>
+            </button>
+          ))}
+        </div>
       </div>
     );
   }
@@ -92,7 +92,7 @@ export function Exam() {
             {percent}%{percent >= PASS && <Burst />}
           </p>
           <p className="mt-2 text-xl">
-            {correct} of {paper.length} correct. {percent >= PASS ? "You passed." : `You need ${PASS}% to pass.`}
+            {correct} of {paper.length} correct. {percent >= PASS ? "A solid result." : "The list below shows what to go over again."}
           </p>
         </div>
 
@@ -138,8 +138,8 @@ export function Exam() {
           </>
         )}
 
-        <button className="btn mt-8" onClick={start}>
-          Take a new exam
+        <button className="btn mt-8" onClick={() => setPaper(null)}>
+          Take another test
         </button>
       </div>
     );

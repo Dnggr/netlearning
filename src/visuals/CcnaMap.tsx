@@ -1,0 +1,49 @@
+"use client";
+import { useState } from "react";
+
+// Domains and weights of the CCNA 200-301 exam.
+const domains = [
+  { name: "Network fundamentals", weight: 20, color: "#e8731a", topics: "Devices, topologies, cabling, IPv4 and IPv6 addressing, subnetting, TCP and UDP, wireless basics, virtualisation.", here: "Modules 1, 2, 3 and 5.", more: "IPv6 address types in depth, virtual machines and containers, more subnetting practice until it takes you under a minute." },
+  { name: "Network access", weight: 20, color: "#2e9b57", topics: "VLANs, trunks, spanning tree, EtherChannel, discovery protocols (CDP and LLDP), wireless LAN architecture.", here: "Modules 4 and 8, and the spanning tree and EtherChannel lessons in this module.", more: "Rapid PVST+ port roles and states, configuring a WLAN with WPA2 on a controller." },
+  { name: "IP connectivity", weight: 25, color: "#2563c9", topics: "Reading a routing table, how a router chooses a route, static routes for IPv4 and IPv6, single-area OSPF, first-hop redundancy.", here: "Modules 4 and 8, the lab, and the OSPF lesson in this module.", more: "Configuring OSPFv2 yourself, floating static routes, IPv6 static routes." },
+  { name: "IP services", weight: 10, color: "#7a4b2a", topics: "NAT, NTP, DHCP, DNS, SNMP, syslog, quality of service, SSH, TFTP and FTP.", here: "Modules 4, 5 and 8.", more: "Configuring NAT, NTP and syslog, and the ideas behind quality of service." },
+  { name: "Security fundamentals", weight: 15, color: "#e8731a", topics: "Threats and defences, passwords and access control, VPNs, ACLs, port security, DHCP snooping, wireless security.", here: "Modules 7 and 8, and the ACL and security lessons in this module.", more: "Writing ACLs yourself, dynamic ARP inspection, AAA with RADIUS and TACACS+." },
+  { name: "Automation and programmability", weight: 10, color: "#2e9b57", topics: "Controller-based networking, REST APIs, JSON, and configuration tools such as Ansible.", here: "The wireless and automation lesson in this module.", more: "Reading JSON fluently, what software-defined networking changes, and the purpose of each configuration tool." },
+];
+
+export function CcnaMap() {
+  const [picked, setPicked] = useState(2);
+  const domain = domains[picked];
+  return (
+    <div>
+      <p>The width of each block is its share of the exam. Select one.</p>
+      <div className="mt-3 flex h-16 overflow-hidden rounded-lg border-2 border-ink">
+        {domains.map((d, i) => (
+          <button
+            key={d.name}
+            aria-pressed={picked === i}
+            aria-label={`${d.name}, ${d.weight} percent`}
+            onClick={() => setPicked(i)}
+            style={{ width: `${d.weight}%`, background: d.color }}
+            className={`cursor-pointer border-r-2 border-ink font-mono text-base font-bold text-white transition-opacity last:border-r-0 ${picked === i ? "" : "opacity-45 hover:opacity-80"}`}
+          >
+            {d.weight}%
+          </button>
+        ))}
+      </div>
+      <div key={picked} role="status" className="pop mt-4 min-h-[13em]">
+        <p className="font-display text-2xl font-bold">
+          {domain.name}, {domain.weight}% of the exam
+        </p>
+        <dl className="mt-2 grid gap-x-4 gap-y-2 sm:grid-cols-[auto_1fr]">
+          <dt className="font-bold">Covers</dt>
+          <dd>{domain.topics}</dd>
+          <dt className="font-bold">In this course</dt>
+          <dd>{domain.here}</dd>
+          <dt className="font-bold">Still to study</dt>
+          <dd>{domain.more}</dd>
+        </dl>
+      </div>
+    </div>
+  );
+}

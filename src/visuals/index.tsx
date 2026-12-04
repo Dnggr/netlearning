@@ -11,7 +11,7 @@ import { NetworkScale } from "./NetworkScale";
 import { PacketJourney } from "./PacketJourney";
 import { TopologyBreaker } from "./TopologyBreaker";
 import { FaultLadder } from "./FaultLadder";
-import { LayerSort, PortMatch } from "./games";
+import { FaultRouting, FaultSwitching, LayerSort, PortMatch, SecurityMatch, StandardsMatch } from "./games";
 import { IpAnatomy } from "./IpAnatomy";
 import { Ipv6Shortener } from "./Ipv6Shortener";
 import { MacLearning } from "./MacLearning";
@@ -21,6 +21,18 @@ import { Arp, Dhcp, Dns, Nat, TcpHandshake } from "./sequences";
 import { SubnetSlicer } from "./SubnetSlicer";
 import { FreeTerminal, TicketDhcp, TicketDns, TicketGateway } from "./terminals";
 import { Vlan } from "./Vlan";
+import { AclTester } from "./AclTester";
+import { CcnaChecklist } from "./CcnaChecklist";
+import { CcnaMap } from "./CcnaMap";
+import { DefenseCards } from "./DefenseCards";
+import { EtherChannel } from "./EtherChannel";
+import { FaultLibrary } from "./FaultLibrary";
+import { FirewallZones } from "./FirewallZones";
+import { DesignSize, Hierarchy } from "./Hierarchy";
+import { IosBasics, IosDhcp, IosRouter, IosSecure, IosStick, IosTrunk, IosVlans } from "./ios";
+import { OspfPath } from "./OspfPath";
+import { Stp } from "./Stp";
+import { SubnetPlanner } from "./SubnetPlanner";
 
 const visuals: Record<VisualKey, ComponentType> = {
   "packet-journey": PacketJourney,
@@ -51,6 +63,29 @@ const visuals: Record<VisualKey, ComponentType> = {
   "ticket-dns": TicketDns,
   "ticket-dhcp": TicketDhcp,
   "ticket-gateway": TicketGateway,
+  "hierarchy": Hierarchy,
+  "design-size": DesignSize,
+  "firewall-zones": FirewallZones,
+  "subnet-planner": SubnetPlanner,
+  "standards-match": StandardsMatch,
+  "defense-cards": DefenseCards,
+  "ios-basics": IosBasics,
+  "ios-vlans": IosVlans,
+  "ios-trunk": IosTrunk,
+  "ios-stick": IosStick,
+  "ios-router": IosRouter,
+  "ios-dhcp": IosDhcp,
+  "ios-secure": IosSecure,
+  "fault-library": FaultLibrary,
+  "fault-switching": FaultSwitching,
+  "fault-routing": FaultRouting,
+  "ccna-map": CcnaMap,
+  "stp": Stp,
+  "etherchannel": EtherChannel,
+  "ospf-path": OspfPath,
+  "acl-tester": AclTester,
+  "security-match": SecurityMatch,
+  "ccna-checklist": CcnaChecklist,
 };
 
 export function Visual({ name }: { name: VisualKey }) {

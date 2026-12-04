@@ -44,6 +44,11 @@ export function markDone(id: string) {
   if (!p.done.includes(id)) write({ ...p, done: [...p.done, id] });
 }
 
+export function toggleDone(id: string) {
+  const p = read();
+  write({ ...p, done: p.done.includes(id) ? p.done.filter((d) => d !== id) : [...p.done, id] });
+}
+
 export function saveQuiz(module: string, percent: number) {
   const p = read();
   write({ ...p, quiz: { ...p.quiz, [module]: Math.max(percent, p.quiz[module] ?? 0) } });

@@ -1,0 +1,246 @@
+import type { Module } from "./types";
+
+export const module10: Module = {
+  slug: "ccna-track",
+  title: "The CCNA track",
+  summary: "What the CCNA exam covers, the topics this course has not reached yet, and a plan to get ready for it.",
+  lessons: [
+    {
+      slug: "the-exam",
+      title: "What the CCNA is",
+      body: [
+        "The **CCNA** (Cisco Certified Network Associate) is the best-known entry certificate in networking. It is a single exam with the code **200-301**: about 100 questions in 120 minutes, taken at a test centre or online with a supervisor. The certificate is valid for three years.",
+        "Cisco does not publish a fixed pass mark, and there are no marks for a section you leave blank. You cannot go back to a question once you have answered it, so managing time matters.",
+        "The questions are multiple choice, drag and drop, and **lab simulations** in which you configure or troubleshoot real devices at a command line. Reading about commands is not enough. You have to have typed them.",
+        "The exam is divided into six areas. Select each one to see what it covers, where this course teaches it, and what you still have to study elsewhere.",
+        { visual: "ccna-map" },
+        "Be realistic about the size. Most people need **three to six months** of regular study. This course gives you the ideas and the vocabulary for nearly every area. The rest of this module fills the biggest gaps and shows you how to plan the remainder.",
+        {
+          tip: "Prices, question counts and topics change. Before you book, read the current exam topics list on Cisco's own site. It is the only complete and official list of what can be asked.",
+        },
+      ],
+      check: {
+        q: "Which area carries the most weight in the CCNA exam?",
+        options: ["Automation and programmability", "IP connectivity", "IP services", "Security fundamentals"],
+        answer: 1,
+        why: "IP connectivity, which is routing, is a quarter of the exam. Fundamentals and network access follow with a fifth each.",
+      },
+    },
+    {
+      slug: "spanning-tree",
+      title: "Spanning tree",
+      body: [
+        "Module 7 told you to connect switches with spare links. But a spare link forms a **loop**, and Ethernet frames have no hop limit. A single broadcast would circle forever and bring the network down.",
+        "The **Spanning Tree Protocol** (STP) makes redundancy safe. The switches work out between them which links to use, and they block the rest. If an active link fails, a blocked one opens.",
+        "First they elect a **root bridge**: the switch with the lowest bridge ID, which is a priority number followed by the MAC address. Every other switch then keeps its best path towards the root, and any port that would complete a loop is blocked.",
+        { visual: "stp" },
+        "Left alone, the root is whichever switch has the lowest MAC address, which is usually the oldest one in the building. Always choose the root yourself by lowering its priority, and choose a core or distribution switch: spanning-tree vlan 10 priority 4096, or spanning-tree vlan 10 root primary.",
+        "Two features belong on every access port that leads to an end device. **PortFast** lets the port start forwarding at once without waiting through the listening and learning stages. **BPDU guard** shuts the port if a switch is ever plugged into it.",
+        {
+          real: "For the exam, learn the port roles of Rapid PVST+, the version Cisco switches run: root port (the best way to the root), designated port (forwards away from the root), and alternate port (blocked, standing by).",
+        },
+      ],
+      check: {
+        q: "Three switches all have the default priority of 32768. Which becomes the root bridge?",
+        options: ["The one with the most ports", "The one with the lowest MAC address", "The one switched on first", "The one with the highest MAC address"],
+        answer: 1,
+        why: "The lowest bridge ID wins. When priorities are equal, the MAC address decides, and the lowest wins.",
+      },
+    },
+    {
+      slug: "etherchannel",
+      title: "EtherChannel",
+      body: [
+        "Suppose one uplink between two switches is not fast enough, so you add a second cable. Spanning tree sees a loop and blocks it. You paid for two links and you are using one.",
+        "**EtherChannel** bundles two to eight physical links into one logical link. Spanning tree sees a single link, so nothing is blocked, the traffic is shared across all the cables, and if one fails the rest carry on.",
+        { visual: "etherchannel" },
+        "The two switches negotiate the bundle with **LACP**, the open standard IEEE 802.3ad. In the interface range: channel-group 1 mode active. One side must be active. The other may be active or passive.",
+        "Every port in a bundle must match: the same speed, duplex, mode (access or trunk) and allowed VLANs. If one differs, the bundle will not form.",
+        {
+          tip: "The exam also mentions PAgP, Cisco's own older protocol, with the modes desirable and auto. Remember the pairs: LACP is active and passive, PAgP is desirable and auto. Two passive sides, or two auto sides, never form a bundle, because neither starts the conversation.",
+        },
+      ],
+      check: {
+        q: "Both switches are configured with channel-group 1 mode passive. What happens?",
+        options: ["The bundle forms at half speed", "No bundle forms, because neither side starts negotiating", "The bundle forms with PAgP instead", "The ports shut down"],
+        answer: 1,
+        why: "Passive only answers. At least one side has to be active to start LACP.",
+      },
+    },
+    {
+      slug: "ospf",
+      title: "OSPF",
+      body: [
+        "Static routes are fine for a handful of networks. With fifty routers, typing every route by hand, and retyping when a link fails, is not possible. A **routing protocol** lets routers tell each other what they can reach.",
+        "The CCNA tests one in depth: **OSPF** (Open Shortest Path First). Each router discovers its **neighbours** by sending hello messages, and tells them about its own links. Every router ends up with the same map of the network and works out the shortest path to each destination.",
+        "Shortest means lowest **cost**, and cost comes from link speed: 100 Mbps divided by the speed of the link. OSPF adds up the cost of every link along a path and picks the lowest total. Change the speeds and watch the path move.",
+        { visual: "ospf-path" },
+        "A basic configuration is three lines: router ospf 1, then network 192.168.1.0 0.0.0.255 area 0. The odd-looking 0.0.0.255 is a **wildcard mask**, a subnet mask turned inside out: zeros mean \"must match\". For the CCNA everything is in **area 0**.",
+        "Two routers only become neighbours when they agree on the area, the subnet, and the hello and dead timers, and when their router IDs are different. Check with show ip ospf neighbor. A healthy neighbour shows FULL.",
+        {
+          real: "When a router knows several routes to the same place from different sources, it trusts the one with the lowest **administrative distance**: connected 0, static 1, OSPF 110, RIP 120. This is a favourite exam question.",
+        },
+      ],
+      check: {
+        q: "From R1 to R4, the path through R2 uses links of cost 1 and 1. The path through R3 uses links of cost 1 and 10. Which does OSPF use?",
+        options: ["Through R3, because 10 is higher", "Through R2, because its total cost of 2 is lower", "Both, shared equally", "Whichever was configured first"],
+        answer: 1,
+        why: "OSPF adds the costs along each path and takes the lowest total: 2 beats 11.",
+      },
+    },
+    {
+      slug: "acls",
+      title: "Access control lists",
+      body: [
+        "An **ACL** is a list of permit and deny lines that a router checks packets against. It is the simplest tool for deciding who may talk to whom, and the firewall rules from module 7 work on the same principle.",
+        "Three rules explain how every ACL behaves. The lines are read **from the top down**. The **first match wins**, and the router reads no further. And at the end of every list there is an invisible line that **denies everything** else.",
+        "Send these packets through the list and watch where each one stops.",
+        { visual: "acl-tester" },
+        "There are two kinds. A **standard ACL** looks only at the source address. Place it close to the destination, or it will block that source from everything. An **extended ACL** looks at source, destination, protocol and port. Place it close to the source, so that unwanted traffic is dropped before it crosses the network.",
+        "ACLs use **wildcard masks**, as OSPF does: 192.168.10.0 0.0.0.255 means any address starting 192.168.10. The word host means one exact address, and any means every address.",
+        "An ACL does nothing until it is applied to an interface in a direction: ip access-group 110 in.",
+        {
+          real: "Order matters more than anything. A broad permit placed above a narrow deny makes the deny useless, because packets never reach it. Put the most specific lines first.",
+        },
+      ],
+      check: {
+        q: "A packet matches none of the lines in an ACL. What happens to it?",
+        options: ["It is permitted", "It is denied by the implicit deny at the end", "It is sent back to the sender", "The router asks the administrator"],
+        answer: 1,
+        why: "Every ACL ends with a hidden deny for all traffic. Anything not explicitly permitted is dropped.",
+      },
+    },
+    {
+      slug: "security",
+      title: "Security fundamentals",
+      body: [
+        "Security is 15% of the exam, and most of it is knowing which defence answers which threat.",
+        "The exam uses three words precisely. A **vulnerability** is a weakness. An **exploit** is the method that uses it. A **threat** is the possibility that someone will.",
+        "Several attacks happen inside the local network, where a firewall at the edge sees nothing. A stranger plugs into a wall socket. Someone runs a false DHCP server to become everyone's gateway. Someone answers ARP requests with lies to place themselves in the middle of a conversation.",
+        "The switch has a defence for each. **Port security** limits the devices on a port. **DHCP snooping** accepts DHCP answers only from trusted ports. **Dynamic ARP inspection** checks ARP answers against what DHCP snooping has learned.",
+        { visual: "security-match" },
+        "For logins, the exam expects **AAA**: authentication (who are you), authorisation (what may you do) and accounting (what did you do). A central server holds the accounts, reached with RADIUS or TACACS+, so that you do not keep separate passwords on every device.",
+        "For wireless, know the order: WEP is broken, WPA is outdated, **WPA2** uses AES encryption and is the minimum, and **WPA3** is the current standard.",
+        {
+          tip: "People are attacked more often than devices. Phishing, tailgating through a door and pretending to be IT on the phone are all on the exam under social engineering, and the defence for all of them is training and physical access control.",
+        },
+      ],
+      check: {
+        q: "Which feature stops a false DHCP server from handing out addresses on your network?",
+        options: ["Port security", "DHCP snooping", "PortFast", "EtherChannel"],
+        answer: 1,
+        why: "DHCP snooping marks the ports where real DHCP servers live as trusted and drops server answers arriving anywhere else.",
+      },
+    },
+    {
+      slug: "wireless-and-automation",
+      title: "Wireless and automation",
+      body: [
+        "Two more areas appear in the exam mostly as ideas rather than commands.",
+        "**Wireless.** In a home, one access point does everything. In a company there may be hundreds, so they are managed centrally by a **wireless LAN controller**. The access points become lightweight: they handle the radio, and the controller holds the settings, security and roaming. The two talk through a tunnel called CAPWAP.",
+        "Know the bands. **2.4 GHz** reaches further and has only three channels that do not overlap: 1, 6 and 11. **5 GHz** is faster, has many more channels and a shorter range. An **SSID** is the name of a wireless network, and each SSID is normally mapped to a VLAN.",
+        "**Automation.** Configuring a thousand devices by hand is slow and full of typing mistakes. With **controller-based networking** you describe what you want once, and a controller pushes it to every device.",
+        "The exam separates three **planes**. The data plane forwards packets. The control plane decides where they go, for example by running OSPF. The management plane is how you configure the device. Software-defined networking moves the control plane into a central controller.",
+        "Programs talk to a controller through a **REST API**, using the same verbs as the web: GET reads, POST creates, PUT changes, DELETE removes. The data travels as **JSON**, which is text built from names and values inside curly brackets, with lists in square brackets.",
+        "Finally, know by name the tools that push configuration to many devices: **Ansible**, which needs no software on the devices and uses YAML files, and **Terraform**, which describes the infrastructure you want and builds it.",
+        {
+          tip: "You will not be asked to write code. You will be asked to read a short piece of JSON and say what a value is, or to say which verb does what. Ten minutes of reading JSON examples is enough for those marks.",
+        },
+      ],
+      check: {
+        q: "Which REST verb reads information without changing anything?",
+        options: ["POST", "GET", "PUT", "DELETE"],
+        answer: 1,
+        why: "GET retrieves data. POST creates, PUT updates and DELETE removes.",
+      },
+    },
+    {
+      slug: "study-plan",
+      title: "A plan to pass",
+      body: [
+        "Passing is mostly a matter of method. People who fail have usually read a great deal and typed very little.",
+        "**1. Get the official topic list** from Cisco and use it as your checklist. If a topic is on the list, it can be asked. If it is not, leave it.",
+        "**2. Pick one main resource** and finish it: a full video course or the official certification guide. Switching between five half-finished courses is the most common way to lose months.",
+        "**3. Build everything.** Install Cisco Packet Tracer, which is free through the Cisco Networking Academy, and configure each topic yourself as you learn it. Then break it on purpose and repair it. This is where the cause, effect, solution habit pays off.",
+        "**4. Subnet every day.** Ten questions a day until any of them takes you under a minute. Subnetting hides inside questions on routing, ACLs, OSPF and troubleshooting, so speed here buys time everywhere.",
+        "**5. Take timed practice exams** in the last weeks. Treat every wrong answer as a topic to study again, and do not memorise the questions. When you score above 85% more than once, you are ready.",
+        "A workable rhythm is one hour a day, six days a week, for four to five months: three months of learning and labs, then a month or two of revision and practice exams.",
+        "Tick these off honestly. Your ticks are saved in this browser.",
+        { visual: "ccna-checklist" },
+        {
+          real: "On exam day: you cannot return to a question, so do not rush, but do not sink ten minutes into one either. The lab simulations usually come early and are worth the most. In them, use show commands first, change things second, and save if the task asks you to.",
+        },
+      ],
+      check: {
+        q: "What is the best sign that you are ready to book the exam?",
+        options: [
+          "You have watched a whole video course",
+          "You score above 85% on timed practice exams and can build the labs without notes",
+          "You have memorised the answers to one practice exam",
+          "You have studied for exactly three months",
+        ],
+        answer: 1,
+        why: "Repeated high scores on questions you have not seen before, plus hands-on skill, are the only reliable signs. Time spent and videos watched measure effort, not readiness.",
+      },
+    },
+  ],
+  quiz: [
+    {
+      q: "What is the exam code for the CCNA?",
+      options: ["100-105", "200-301", "350-401", "802.1Q"],
+      answer: 1,
+      why: "The CCNA is the single exam 200-301.",
+    },
+    {
+      q: "What does spanning tree prevent?",
+      options: ["Duplicate IP addresses", "Loops between switches", "Slow DNS lookups", "Unauthorised logins"],
+      answer: 1,
+      why: "It blocks spare links so that frames cannot circle, and opens them when an active link fails.",
+    },
+    {
+      q: "How do you make sure a chosen switch becomes the root bridge?",
+      options: ["Give it the highest priority number", "Give it the lowest priority number", "Connect it last", "Give it the most VLANs"],
+      answer: 1,
+      why: "The lowest bridge ID wins the election, and the priority is the first part of the ID.",
+    },
+    {
+      q: "Which protocol negotiates an EtherChannel under the open IEEE standard?",
+      options: ["PAgP", "LACP", "OSPF", "CDP"],
+      answer: 1,
+      why: "LACP is IEEE 802.3ad. PAgP does the same job but belongs to Cisco.",
+    },
+    {
+      q: "What is the OSPF cost of a 10 Mbps link with the default reference bandwidth?",
+      options: ["1", "10", "100", "1000"],
+      answer: 1,
+      why: "Cost is 100 Mbps divided by the link speed: 100 divided by 10 is 10.",
+    },
+    {
+      q: "A router knows a static route and an OSPF route to the same network. Which does it use?",
+      options: ["The OSPF route, because it is dynamic", "The static route, because its administrative distance is lower", "Both at once", "Neither"],
+      answer: 1,
+      why: "Static routes have an administrative distance of 1 and OSPF has 110. The lower number is trusted more.",
+    },
+    {
+      q: "Where should an extended ACL be placed?",
+      options: ["Close to the source of the traffic", "Close to the destination", "Only on the core switch", "On every interface"],
+      answer: 0,
+      why: "It can match the exact traffic, so dropping it near the source keeps it from crossing the network for nothing.",
+    },
+    {
+      q: "In which format does a REST API usually return data?",
+      options: ["JSON", "A wildcard mask", "802.1Q", "Telnet"],
+      answer: 0,
+      why: "JSON is the text format of names and values that most network controllers use.",
+    },
+  ],
+  tips: [
+    "Download Cisco's official exam topics first. It is your checklist for the whole journey.",
+    "Type every command yourself in Packet Tracer. The exam has lab simulations, and reading does not prepare you for them.",
+    "Subnet daily until it takes under a minute. It is the skill inside half the other questions.",
+    "Know these numbers: administrative distance connected 0, static 1, OSPF 110. Default spanning tree priority 32768.",
+    "ACLs: top down, first match wins, hidden deny at the end. Standard near the destination, extended near the source.",
+    "LACP uses active and passive. PAgP uses desirable and auto. At least one side must start the conversation.",
+    "Book the exam when you pass timed practice exams above 85% more than once, and not before.",
+  ],
+};

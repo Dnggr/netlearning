@@ -14,8 +14,8 @@ export function ContinueButton() {
   const started = lessons.some((l) => done.includes(l.id));
   if (!next)
     return (
-      <Link className="btn text-xl" href="/exam">
-        Every lesson done. Take the exam
+      <Link className="btn text-xl" href="/lab">
+        Every lesson done. Open the lab
       </Link>
     );
   return (
@@ -29,12 +29,8 @@ export function HomePanels() {
   const { done, quiz } = useProgress();
   const lessonsDone = lessons.filter((l) => done.includes(l.id)).length;
   const solved = challenges.filter((c) => done.includes(`lab/${c.slug}`)).length;
-  // One bar per wire: six modules, the lab and the exam.
-  const bars = [
-    ...ready.map((m) => m.lessons.filter((l) => done.includes(`${m.slug}/${l.slug}`)).length / m.lessons.length),
-    solved / challenges.length,
-    done.includes("exam") ? 1 : 0,
-  ];
+  // One bar per module, coloured like the wires of a network cable.
+  const bars = ready.map((m) => m.lessons.filter((l) => done.includes(`${m.slug}/${l.slug}`)).length / m.lessons.length);
 
   return (
     <div className="grid gap-6 md:grid-cols-3">
@@ -42,12 +38,14 @@ export function HomePanels() {
         <div className="flex h-28 items-end gap-1.5" aria-hidden>
           {bars.map((fraction, i) => (
             <span key={i} className="flex h-full flex-1 items-end overflow-hidden rounded-t border-2 border-ink bg-panel">
-              <span className="w-full transition-[height] duration-700" style={{ ...wireStyle(wires[i]), height: `${Math.max(8, fraction * 100)}%` }} />
+              <span className="w-full transition-[height] duration-700" style={{ ...wireStyle(wires[i % wires.length]), height: `${Math.max(8, fraction * 100)}%` }} />
             </span>
           ))}
         </div>
         <h3 className="mt-4 text-3xl">Courses</h3>
-        <p className="mt-1">Six modules that take you from your first packet to fixing real faults.</p>
+        <p className="mt-1">
+          {ready.length} modules, from your first packet to designing, configuring and defending a network.
+        </p>
         <p className="mt-3 font-bold">
           {lessonsDone} of {lessons.length} lessons done
         </p>
@@ -89,12 +87,9 @@ export function HomePanels() {
           </g>
           <circle cx={120} cy={56} r={5} fill="var(--ink)" />
         </svg>
-        <h3 className="mt-4 text-3xl">Exam</h3>
-        <p className="mt-1">24 questions from every module in 20 minutes, with a full review at the end.</p>
-        <p className="mt-3 flex items-center gap-2 font-bold">
-          <span className={`led ${done.includes("exam") ? "led-on" : ""}`} aria-hidden />
-          {quiz.exam === undefined ? "Not taken yet" : `Best score ${quiz.exam}%`}
-        </p>
+        <h3 className="mt-4 text-3xl">Test yourself</h3>
+        <p className="mt-1">Optional. A timed test from every module, with a full review at the end.</p>
+        <p className="mt-3 font-bold">{quiz.exam === undefined ? "Not taken yet" : `Best score ${quiz.exam}%`}</p>
       </Link>
     </div>
   );

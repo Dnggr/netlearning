@@ -30,11 +30,11 @@ export function LayerDepth() {
   return (
     <div>
       <svg viewBox="0 0 520 130" className="w-full">
-        <path d={`M${xs[0]} 55H${xs[4]}`} stroke="#14233b" strokeWidth={2} />
+        <path d={`M${xs[0]} 55H${xs[4]}`} stroke="var(--ink)" strokeWidth={2} />
         {stops.map((s, i) => (
           <g key={i} {...press(() => setAt(i), `Stop ${i + 1}: ${s.label}`)} aria-pressed={at === i}>
             <rect x={xs[i] - 45} y={10} width={90} height={110} fill="transparent" />
-            <Device kind={s.kind} x={xs[i]} y={55} label={s.label} fill={at === i ? "#e8731a" : "#fff"} />
+            <Device kind={s.kind} x={xs[i]} y={55} label={s.label} fill={at === i ? "#e8731a" : "var(--surface)"} />
           </g>
         ))}
       </svg>
@@ -64,7 +64,7 @@ export function LayerDepth() {
                 <th className="py-1.5 pr-4 text-left font-normal">{name}</th>
                 <td className="font-mono text-sm">
                   {value}
-                  {changed && <strong className="ml-2 font-sans text-pair-brown">new</strong>}
+                  {changed && <strong className="ml-2 font-sans text-warn">new</strong>}
                 </td>
               </tr>
             ))}

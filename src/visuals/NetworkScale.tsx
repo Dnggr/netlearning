@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Device } from "./Device";
 
-const INK = "#14233b";
+const INK = "var(--ink)";
 const YOU = "#e8731a";
 
 const Line = ({ d }: { d: string }) => <path d={d} stroke={INK} strokeWidth={2} fill="none" />;
@@ -10,7 +10,7 @@ const Line = ({ d }: { d: string }) => <path d={d} stroke={INK} strokeWidth={2} 
 const House = ({ x, y, you }: { x: number; y: number; you?: boolean }) => (
   <path
     d={`M${x - 16} ${y + 14}v-18l16-13 16 13v18z`}
-    fill={you ? YOU : "#fff"}
+    fill={you ? YOU : "var(--surface)"}
     stroke={INK}
     strokeWidth={2}
     strokeLinejoin="round"

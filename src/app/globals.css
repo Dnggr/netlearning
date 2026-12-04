@@ -1,15 +1,58 @@
 @import "tailwindcss";
 
+/* Themes. Each one sets the same handful of colours; everything else follows. */
+:root {
+  --panel: #eef3f7;
+  --surface: #ffffff;
+  --ink: #14233b;
+  --on-ink: #ffffff;
+  --muted: #4a5a75;
+  --line: #c3cfdb;
+  --warn: #7a4b2a;
+  --orange: #e8731a;
+  --green: #2e9b57;
+  --blue: #2563c9;
+  --brown: #7a4b2a;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --panel: #0c1524;
+  --surface: #17243a;
+  --ink: #e7eef7;
+  --on-ink: #0c1524;
+  --muted: #a3b4cc;
+  --line: #36496a;
+  --warn: #f0b27a;
+  --blue: #3b7de0;
+  --brown: #a8693c;
+  color-scheme: dark;
+}
+[data-theme="terminal"] {
+  --panel: #050d08;
+  --surface: #0b1a10;
+  --ink: #b9f7c6;
+  --on-ink: #050d08;
+  --muted: #7fbf8f;
+  --line: #1e4a2c;
+  --warn: #ffd166;
+  --green: #1f9d4d;
+  --blue: #2f7fd6;
+  --brown: #a8693c;
+  color-scheme: dark;
+}
+
 @theme inline {
-  --color-panel: #eef3f7;
-  --color-surface: #ffffff;
-  --color-ink: #14233b;
-  --color-muted: #4a5a75;
-  --color-line: #c3cfdb;
-  --color-pair-orange: #e8731a;
-  --color-pair-green: #2e9b57;
-  --color-pair-blue: #2563c9;
-  --color-pair-brown: #7a4b2a;
+  --color-panel: var(--panel);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-warn: var(--warn);
+  --color-pair-orange: var(--orange);
+  --color-pair-green: var(--green);
+  --color-pair-blue: var(--blue);
+  --color-pair-brown: var(--brown);
   --font-display: var(--font-bricolage);
   --font-sans: var(--font-atkinson);
   --font-mono: var(--font-jetbrains);
@@ -22,6 +65,7 @@ body {
   font-size: 1.125rem;
   line-height: 1.6;
   overflow-wrap: anywhere;
+  transition: background-color 300ms, color 300ms;
 }
 
 h1,
@@ -46,7 +90,7 @@ h3 {
     border-radius: 0.5rem;
     border: 2px solid var(--color-ink);
     background: var(--color-ink);
-    color: #fff;
+    color: var(--color-on-ink);
     padding: 0.5rem 1.1rem;
     font-weight: 700;
     cursor: pointer;

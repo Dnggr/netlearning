@@ -25,7 +25,7 @@ export function Hardware() {
             className={`wiggle cursor-pointer rounded-lg border-2 py-2 transition-colors ${picked === i ? "border-ink bg-panel" : "border-transparent hover:border-line"}`}
           >
             <svg viewBox="0 0 80 70" className="mx-auto h-14 w-full sm:h-20" aria-hidden>
-              <Device kind={it.kind} x={40} y={35} fill={picked === i ? "#e8731a" : "#fff"} />
+              <Device kind={it.kind} x={40} y={35} fill={picked === i ? "#e8731a" : "var(--surface)"} />
             </svg>
             <span className="block text-sm font-bold sm:text-base">{it.name}</span>
           </button>

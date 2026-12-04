@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ready } from "@/content";
 import { useProgress } from "@/lib/progress";
+import { setTheme, themes, useTheme } from "@/lib/theme";
 
 const links = [
   { href: "/", label: "Home" },
@@ -14,6 +15,7 @@ const lessonIds = ready.flatMap((m) => m.lessons.map((l) => `${m.slug}/${l.slug}
 
 export function Nav() {
   const path = usePathname();
+  const theme = useTheme();
   const done = useProgress().done.filter((id) => lessonIds.includes(id)).length;
   const here = (href: string) => (href === "/" ? path === "/" : path.startsWith(href) || (href === "/courses" && path.startsWith("/learn")));
 
@@ -24,18 +26,31 @@ export function Nav() {
           <span className="led led-on led-blink" aria-hidden />
           NetLearning
         </Link>
-        <nav className="flex items-center gap-1 text-base font-bold">
+        <nav className="order-3 flex w-full items-center gap-1 text-base font-bold whitespace-nowrap sm:order-2 sm:ml-auto sm:w-auto">
           {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               aria-current={here(link.href) ? "page" : undefined}
-              className={`rounded-md px-2.5 py-1 transition-colors sm:px-3 ${here(link.href) ? "bg-ink text-white" : "hover:bg-panel"}`}
+              className={`rounded-md px-2.5 py-1 transition-colors sm:px-3 ${here(link.href) ? "bg-ink text-on-ink" : "hover:bg-panel"}`}
             >
               {link.label}
             </Link>
           ))}
         </nav>
+        <span className="order-2 flex items-center gap-1.5 sm:order-3" role="group" aria-label="Theme">
+          {themes.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => setTheme(t.id)}
+              aria-pressed={theme === t.id}
+              aria-label={`${t.name} theme`}
+              title={`${t.name} theme`}
+              className={`h-6 w-6 cursor-pointer rounded-full border-2 border-ink transition-transform hover:scale-125 ${theme === t.id ? "outline-2 outline-offset-2 outline-pair-orange" : ""}`}
+              style={{ background: `linear-gradient(135deg, ${t.colors[0]} 50%, ${t.colors[1]} 50%)` }}
+            />
+          ))}
+        </span>
       </div>
       <div className="h-1.5 bg-panel" role="img" aria-label={`${done} of ${lessonIds.length} lessons done`}>
         <div className="h-full bg-pair-green transition-[width] duration-700" style={{ width: `${(done / lessonIds.length) * 100}%` }} />

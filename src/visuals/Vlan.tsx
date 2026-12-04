@@ -16,7 +16,7 @@ export function Vlan() {
         {names.map((name, i) => {
           const got = sender !== null && i !== sender && vlans[i] === vlans[sender];
           return (
-            <div key={name} className="rounded-lg border-2 border-ink p-3" style={{ borderLeft: `12px solid ${colors[vlans[i]]}`, background: got ? "#e8731a" : i === sender ? "#eef3f7" : "#fff" }}>
+            <div key={name} className="rounded-lg border-2 border-ink p-3" style={{ borderLeft: `12px solid ${colors[vlans[i]]}`, background: got ? "#e8731a" : i === sender ? "var(--panel)" : "var(--surface)" }}>
               <p className="font-bold">{name}</p>
               <p className="min-h-[1.6em] text-base">{i === sender ? "sent a broadcast" : got ? "received it" : ""}</p>
               <button

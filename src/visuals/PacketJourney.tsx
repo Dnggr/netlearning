@@ -54,13 +54,13 @@ export function PacketJourney() {
       </form>
 
       <svg viewBox="0 0 520 150" className="mt-4 w-full" role="img" aria-label="A packet travelling from your computer through a switch, a router and the internet to a server">
-        <path d={`M${xs[0]} 85H${xs[4]}`} stroke="#14233b" strokeWidth={2} />
+        <path d={`M${xs[0]} 85H${xs[4]}`} stroke="var(--ink)" strokeWidth={2} />
         {stops.map((s, i) => (
-          <Device key={s.label} kind={s.kind} label={s.label} x={xs[i]} y={85} fill={i === hop ? "#e8731a" : "#fff"} />
+          <Device key={s.label} kind={s.kind} label={s.label} x={xs[i]} y={85} fill={i === hop ? "#e8731a" : "var(--surface)"} />
         ))}
         <g style={{ transform: `translate(${xs[Math.max(hop, 0)]}px, 30px)`, transition: "transform 900ms ease-in-out" }}>
-          <rect x={-17} y={-11} width={34} height={22} rx={3} fill="#e8731a" stroke="#14233b" strokeWidth={2} />
-          <path d="M-17 -9l17 11 17-11" fill="none" stroke="#14233b" strokeWidth={2} />
+          <rect x={-17} y={-11} width={34} height={22} rx={3} fill="#e8731a" stroke="var(--ink)" strokeWidth={2} />
+          <path d="M-17 -9l17 11 17-11" fill="none" stroke="var(--ink)" strokeWidth={2} />
         </g>
       </svg>
 

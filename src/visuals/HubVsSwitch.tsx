@@ -54,7 +54,7 @@ export function HubVsSwitch() {
 
       <svg viewBox="0 0 520 250" className="mt-3 w-full" role="img" aria-label={`Four PCs connected to a ${box}`}>
         {pcs.map((pc) => (
-          <path key={pc.name} d={`M${pc.x} ${pc.y}L${centre.x} ${centre.y}`} stroke="#14233b" strokeWidth={2} />
+          <path key={pc.name} d={`M${pc.x} ${pc.y}L${centre.x} ${centre.y}`} stroke="var(--ink)" strokeWidth={2} />
         ))}
         <Device kind="switch" x={centre.x} y={centre.y} label={box === "hub" ? "Hub" : "Switch"} />
         {pcs.map((pc, i) => {
@@ -62,8 +62,8 @@ export function HubVsSwitch() {
           const note = !got ? "" : i === dest ? "for me" : "not mine, dropped";
           return (
             <g key={pc.name}>
-              <Device kind="pc" x={pc.x} y={pc.y} label={`PC ${pc.name}`} fill={got ? (i === dest ? "#2e9b57" : "#c3cfdb") : "#fff"} />
-              <text x={pc.x} y={pc.y - 28} textAnchor="middle" fontSize={13} fill="#14233b">
+              <Device kind="pc" x={pc.x} y={pc.y} label={`PC ${pc.name}`} fill={got ? (i === dest ? "#2e9b57" : "var(--line)") : "var(--surface)"} />
+              <text x={pc.x} y={pc.y - 28} textAnchor="middle" fontSize={13} fill="var(--ink)">
                 {note}
               </text>
             </g>
@@ -77,7 +77,7 @@ export function HubVsSwitch() {
                 key={`${run}-${t}`}
                 r={8}
                 fill="#e8731a"
-                stroke="#14233b"
+                stroke="var(--ink)"
                 strokeWidth={2}
                 style={{ transform: `translate(${at.x}px, ${at.y}px)`, transition: "transform 750ms ease-in-out" }}
               />

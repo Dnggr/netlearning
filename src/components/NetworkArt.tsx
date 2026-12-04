@@ -10,7 +10,7 @@ const routes = [
 export function NetworkArt() {
   return (
     <svg viewBox="0 0 400 290" className="w-full" aria-hidden>
-      <path d="M50 70L150 150L50 230M150 150H260L350 80M260 150L350 230" fill="none" stroke="#14233b" strokeWidth={2.5} />
+      <path d="M50 70L150 150L50 230M150 150H260L350 80M260 150L350 230" fill="none" stroke="var(--ink)" strokeWidth={2.5} />
       <Device kind="pc" x={50} y={70} />
       <Device kind="pc" x={50} y={230} />
       <Device kind="switch" x={150} y={150} />
@@ -18,7 +18,7 @@ export function NetworkArt() {
       <Device kind="cloud" x={350} y={80} />
       <Device kind="server" x={350} y={230} />
       {routes.map((route) => (
-        <circle key={route.path} className="motion-only" r={8} fill={route.color} stroke="#14233b" strokeWidth={2}>
+        <circle key={route.path} className="motion-only" r={8} fill={route.color} stroke="var(--ink)" strokeWidth={2}>
           <animateMotion dur={`${route.seconds}s`} repeatCount="indefinite" path={route.path} />
         </circle>
       ))}

@@ -55,16 +55,16 @@ export function HomePanels() {
 
       <Link href="/lab" className="card p-5">
         <svg viewBox="0 0 240 112" className="h-28 w-full" aria-hidden>
-          <path d="M30 80H120L210 30M120 80L210 90" fill="none" stroke="#14233b" strokeWidth={3} />
+          <path d="M30 80H120L210 30M120 80L210 90" fill="none" stroke="var(--ink)" strokeWidth={3} />
           {[
             [30, 80],
             [210, 30],
             [210, 90],
           ].map(([x, y]) => (
-            <rect key={y + x} x={x - 14} y={y - 11} width={28} height={22} rx={3} fill="#fff" stroke="#14233b" strokeWidth={2.5} />
+            <rect key={y + x} x={x - 14} y={y - 11} width={28} height={22} rx={3} fill="var(--surface)" stroke="var(--ink)" strokeWidth={2.5} />
           ))}
-          <circle cx={120} cy={80} r={15} fill="#fff" stroke="#14233b" strokeWidth={2.5} />
-          <circle className="motion-only" r={7} fill="#e8731a" stroke="#14233b" strokeWidth={2}>
+          <circle cx={120} cy={80} r={15} fill="var(--surface)" stroke="var(--ink)" strokeWidth={2.5} />
+          <circle className="motion-only" r={7} fill="#e8731a" stroke="var(--ink)" strokeWidth={2}>
             <animateMotion dur="3s" repeatCount="indefinite" path="M30 80H120L210 30L120 80Z" />
           </circle>
         </svg>
@@ -80,14 +80,14 @@ export function HomePanels() {
 
       <Link href="/exam" className="card p-5">
         <svg viewBox="0 0 240 112" className="h-28 w-full" aria-hidden>
-          <circle cx={120} cy={56} r={46} fill="#fff" stroke="#14233b" strokeWidth={3} />
+          <circle cx={120} cy={56} r={46} fill="var(--surface)" stroke="var(--ink)" strokeWidth={3} />
           {[0, 90, 180, 270].map((turn) => (
-            <path key={turn} d="M120 14v9" stroke="#14233b" strokeWidth={3} transform={`rotate(${turn} 120 56)`} />
+            <path key={turn} d="M120 14v9" stroke="var(--ink)" strokeWidth={3} transform={`rotate(${turn} 120 56)`} />
           ))}
           <g className="spin-slow" style={{ transformOrigin: "120px 56px", transformBox: "view-box" }}>
             <path d="M120 56V22" stroke="#e8731a" strokeWidth={5} strokeLinecap="round" />
           </g>
-          <circle cx={120} cy={56} r={5} fill="#14233b" />
+          <circle cx={120} cy={56} r={5} fill="var(--ink)" />
         </svg>
         <h3 className="mt-4 text-3xl">Exam</h3>
         <p className="mt-1">24 questions from every module in 20 minutes, with a full review at the end.</p>

@@ -6,7 +6,7 @@ import { useState } from "react";
 export type SeqStep = { from: number; to: number | "all"; label: string; text: string };
 
 const W = 520;
-const INK = "#14233b";
+const INK = "var(--ink)";
 
 // A message sequence diagram revealed one step at a time.
 export function Sequence({ actors, steps }: { actors: string[]; steps: SeqStep[] }) {
@@ -19,7 +19,7 @@ export function Sequence({ actors, steps }: { actors: string[]; steps: SeqStep[]
       <svg viewBox={`0 0 ${W} ${height}`} className="w-full" role="img" aria-label={`Messages between ${actors.join(", ")}`}>
         {actors.map((name, i) => (
           <g key={name}>
-            <line x1={x(i)} y1={32} x2={x(i)} y2={height - 8} stroke="#c3cfdb" strokeWidth={2} />
+            <line x1={x(i)} y1={32} x2={x(i)} y2={height - 8} stroke="var(--line)" strokeWidth={2} />
             <text x={x(i)} y={20} textAnchor="middle" fontSize={13} fontWeight={700} fill={INK}>
               {name}
             </text>
@@ -51,7 +51,7 @@ export function Sequence({ actors, steps }: { actors: string[]; steps: SeqStep[]
                 textAnchor={middle < 100 ? "start" : middle > W - 100 ? "end" : "middle"}
                 fontSize={12.5}
                 fill={INK}
-                stroke="#fff"
+                stroke="var(--surface)"
                 strokeWidth={4}
                 paintOrder="stroke"
               >

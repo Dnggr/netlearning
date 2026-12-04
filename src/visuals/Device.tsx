@@ -2,7 +2,7 @@ import type { KeyboardEvent } from "react";
 
 export type DeviceKind = "pc" | "switch" | "router" | "server" | "cloud";
 
-const INK = "#14233b";
+const INK = "var(--ink)";
 
 const shapes: Record<DeviceKind, React.ReactNode> = {
   pc: (
@@ -41,7 +41,7 @@ export function Device({
   x,
   y,
   label,
-  fill = "#fff",
+  fill = "var(--surface)",
   dim,
 }: {
   kind: DeviceKind;
@@ -55,7 +55,7 @@ export function Device({
     <g transform={`translate(${x} ${y})`} opacity={dim ? 0.3 : 1} stroke={INK} strokeWidth={2} fill={fill}>
       {shapes[kind]}
       {label && (
-        <text y={40} textAnchor="middle" fontSize={14} fill={INK} stroke="#fff" strokeWidth={5} paintOrder="stroke">
+        <text y={40} textAnchor="middle" fontSize={14} fill={INK} stroke="var(--surface)" strokeWidth={5} paintOrder="stroke">
           {label}
         </text>
       )}

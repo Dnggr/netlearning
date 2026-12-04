@@ -160,7 +160,7 @@ export function Exam() {
         <span>
           Question {index + 1} of {paper.length}
         </span>
-        <span className={`font-mono font-bold ${left < 60 ? "text-pair-brown" : ""}`} aria-label="Time left">
+        <span className={`font-mono font-bold ${left < 60 ? "text-warn" : ""}`} aria-label="Time left">
           {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
         </span>
       </p>
@@ -177,7 +177,7 @@ export function Exam() {
             key={option}
             aria-pressed={picked === i}
             onClick={() => setPicked(i)}
-            className={`cursor-pointer rounded-lg border-2 px-4 py-3 text-left transition-transform hover:translate-x-1 ${picked === i ? "border-ink bg-ink text-white" : "border-line bg-surface hover:border-ink"}`}
+            className={`cursor-pointer rounded-lg border-2 px-4 py-3 text-left transition-transform hover:translate-x-1 ${picked === i ? "border-ink bg-ink text-on-ink" : "border-line bg-surface hover:border-ink"}`}
           >
             {option}
           </button>

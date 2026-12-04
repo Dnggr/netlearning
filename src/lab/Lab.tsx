@@ -8,7 +8,7 @@ import { addresses, maskText, parseIp, ping, type Device, type Net, type PingRes
 
 const W = 800;
 const H = 480;
-const INK = "#14233b";
+const INK = "var(--ink)";
 const empty: Net = { devices: [], links: [], seq: 1 };
 const kinds = { pc: "PC", switch: "SW", router: "R" } as const;
 const prefixes = [8, 16, 24, 25, 26, 30];
@@ -25,7 +25,7 @@ function IpField({ label, value, onChange }: { label: string; value: string; onC
         aria-invalid={bad}
         className={`w-full rounded-md border-2 bg-surface px-2 py-1 font-mono text-base ${bad ? "border-pair-brown" : "border-ink"}`}
       />
-      {bad && <span className="text-sm text-pair-brown">Four numbers from 0 to 255, like 192.168.1.10</span>}
+      {bad && <span className="text-sm text-warn">Four numbers from 0 to 255, like 192.168.1.10</span>}
     </label>
   );
 }
@@ -202,7 +202,7 @@ export function Lab() {
             onPointerLeave={() => (dragging.current = null)}
           >
             {net.devices.length === 0 && (
-              <text x={W / 2} y={H / 2} textAnchor="middle" fontSize={20} fill="#4a5a75">
+              <text x={W / 2} y={H / 2} textAnchor="middle" fontSize={20} fill="var(--muted)">
                 The bench is empty. Add a PC to start.
               </text>
             )}
@@ -222,13 +222,13 @@ export function Lab() {
                       router.ports[link.id]?.ip && (
                         <text
                           key={router.id}
-                          x={router.x + (other.x - router.x) * Math.min(0.45, 66 / Math.hypot(other.x - router.x, other.y - router.y))}
-                          y={router.y + (other.y - router.y) * Math.min(0.45, 66 / Math.hypot(other.x - router.x, other.y - router.y)) - 12}
+                          x={router.x + (other.x - router.x) * Math.min(0.45, 80 / Math.hypot(other.x - router.x, other.y - router.y))}
+                          y={router.y + (other.y - router.y) * Math.min(0.45, 80 / Math.hypot(other.x - router.x, other.y - router.y)) - 12}
                           textAnchor="middle"
                           fontSize={12}
                           fontFamily="var(--font-jetbrains)"
                           fill={INK}
-                          stroke="#fff"
+                          stroke="var(--surface)"
                           strokeWidth={4}
                           paintOrder="stroke"
                         >
@@ -241,7 +241,7 @@ export function Lab() {
             })}
             {net.devices.map((d) => {
               const end = finished && d.id === run.result.path[last];
-              const fill = end ? (run.result.ok ? "#2e9b57" : "#7a4b2a") : selected === d.id ? "#e8731a" : "#fff";
+              const fill = end ? (run.result.ok ? "#2e9b57" : "#7a4b2a") : selected === d.id ? "#e8731a" : "var(--surface)";
               return (
                 <g
                   key={d.id}

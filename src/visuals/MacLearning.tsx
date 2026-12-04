@@ -38,8 +38,8 @@ export function MacLearning() {
         <svg viewBox="0 0 520 250" className="w-full" role="img" aria-label="Four PCs connected to a switch">
           {pcs.map((pc, i) => (
             <g key={pc.name}>
-              <path d={`M${pc.x} ${pc.y}L${centre.x} ${centre.y}`} stroke={carried(i) ? "#e8731a" : "#14233b"} strokeWidth={carried(i) ? 5 : 2} />
-              <text x={(pc.x + centre.x * 2) / 3} y={(pc.y + centre.y * 2) / 3 - 8} textAnchor="middle" fontSize={12} fill="#14233b">
+              <path d={`M${pc.x} ${pc.y}L${centre.x} ${centre.y}`} stroke={carried(i) ? "#e8731a" : "var(--ink)"} strokeWidth={carried(i) ? 5 : 2} />
+              <text x={(pc.x + centre.x * 2) / 3} y={(pc.y + centre.y * 2) / 3 - 8} textAnchor="middle" fontSize={12} fill="var(--ink)">
                 port {i + 1}
               </text>
             </g>
@@ -52,7 +52,7 @@ export function MacLearning() {
               x={pc.x}
               y={pc.y}
               label={`PC ${pc.name}`}
-              fill={last && i === last.to ? "#2e9b57" : last && i === last.from ? "#e8731a" : carried(i) ? "#c3cfdb" : "#fff"}
+              fill={last && i === last.to ? "#2e9b57" : last && i === last.from ? "#e8731a" : carried(i) ? "var(--line)" : "var(--surface)"}
             />
           ))}
         </svg>

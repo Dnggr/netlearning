@@ -54,7 +54,8 @@ export function IpAnatomy() {
         ))}
       </div>
       <p className="mt-2 text-base">
-        <strong className="text-pair-blue">Blue bits</strong> name the network. <strong className="text-pair-brown">Orange bits</strong>{" "}
+        <strong className="bg-pair-blue px-1 text-white">Blue bits</strong> name the network.{" "}
+        <strong className="bg-pair-orange px-1 text-white">Orange bits</strong>{" "}
         name the device inside it.
       </p>
 

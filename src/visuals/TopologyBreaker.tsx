@@ -88,7 +88,7 @@ export function TopologyBreaker() {
                 y1={nodes[a].y}
                 x2={nodes[b].x}
                 y2={nodes[b].y}
-                stroke={cut ? "#7a4b2a" : "#14233b"}
+                stroke={cut ? "#7a4b2a" : "var(--ink)"}
                 strokeWidth={3}
                 strokeDasharray={cut ? "5 8" : undefined}
               />
@@ -105,7 +105,7 @@ export function TopologyBreaker() {
               y={node.y}
               label={off ? "off" : label}
               dim={off}
-              fill={i === 0 ? "#e8731a" : reached.has(i) ? "#2e9b57" : "#c3cfdb"}
+              fill={i === 0 ? "#e8731a" : reached.has(i) ? "#2e9b57" : "var(--line)"}
             />
           );
           return i === 0 ? (

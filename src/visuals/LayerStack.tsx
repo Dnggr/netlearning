@@ -35,7 +35,7 @@ export function LayerStack() {
             aria-pressed={selected === i}
             onClick={() => setSelected(i)}
             style={{ gridRow: i + 2, gridColumn: 1, borderLeftColor: groups[l.group].color }}
-            className={`cursor-pointer rounded-md border-2 border-l-8 border-ink px-3 py-2 text-left ${selected === i ? "bg-ink text-white" : "bg-surface"}`}
+            className={`cursor-pointer rounded-md border-2 border-l-8 border-ink px-3 py-2 text-left ${selected === i ? "bg-ink text-on-ink" : "bg-surface"}`}
           >
             <span className="font-mono">{l.n}</span> {l.name}
           </button>

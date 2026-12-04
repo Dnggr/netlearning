@@ -109,8 +109,8 @@ export function Terminal({ scenario }: { scenario: Scenario }) {
         </blockquote>
       )}
 
-      <div ref={screen} role="log" aria-label="Command output" className="h-72 overflow-y-auto rounded-t-lg bg-ink p-3 font-mono text-sm whitespace-pre-wrap text-white">
-        {history.length === 0 && <p className="text-line">Type a command below, or select one of the suggestions. Try ipconfig first.</p>}
+      <div ref={screen} role="log" aria-label="Command output" className="h-72 overflow-y-auto rounded-t-lg border-2 border-b-0 border-ink bg-[#0b1220] p-3 font-mono text-sm whitespace-pre-wrap text-white">
+        {history.length === 0 && <p className="text-[#c3cfdb]">Type a command below, or select one of the suggestions. Try ipconfig first.</p>}
         {history.map((entry, i) => (
           <div key={i} className="pop mb-3">
             <p className="text-pair-orange">C:\&gt; {entry.input}</p>
@@ -130,7 +130,7 @@ export function Terminal({ scenario }: { scenario: Scenario }) {
         }}
       >
         <label className="flex flex-1 items-center gap-2 px-3 font-mono">
-          <span aria-hidden>C:\&gt;</span>
+          <span aria-hidden className="flex-none whitespace-nowrap">C:\&gt;</span>
           <span className="sr-only">Command</span>
           <input value={input} onChange={(e) => setInput(e.target.value)} autoCapitalize="off" autoCorrect="off" spellCheck={false} className="w-full min-w-0 py-2 outline-none" />
         </label>

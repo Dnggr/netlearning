@@ -6,7 +6,8 @@ export type SortItem = { name: string; answer: number; why: string };
 // Shows one item at a time; the learner picks which of `choices` it belongs to.
 export function SortGame({ prompt, choices, items }: { prompt: string; choices: string[]; items: SortItem[] }) {
   const [index, setIndex] = useState(0);
-  const [score, setScore] = useState(0);
+  const [misses, setMisses] = useState<number[]>([]);
+  const score = items.length - misses.length;
   const [picked, setPicked] = useState<number | null>(null);
 
   if (index === items.length) {
@@ -15,11 +16,20 @@ export function SortGame({ prompt, choices, items }: { prompt: string; choices: 
         <p className="font-display text-4xl font-bold">
           {score} of {items.length} correct
         </p>
+        {misses.length > 0 && (
+          <ul className="mt-3 space-y-2">
+            {misses.map((i) => (
+              <li key={i} className="border-l-8 border-pair-brown bg-panel px-4 py-2">
+                <strong>{items[i].name}</strong> belongs with <strong>{choices[items[i].answer]}</strong>. {items[i].why}
+              </li>
+            ))}
+          </ul>
+        )}
         <button
           className="btn mt-4"
           onClick={() => {
             setIndex(0);
-            setScore(0);
+            setMisses([]);
           }}
         >
           Play again
@@ -46,7 +56,7 @@ export function SortGame({ prompt, choices, items }: { prompt: string; choices: 
               disabled={picked !== null}
               onClick={() => {
                 setPicked(i);
-                if (i === item.answer) setScore(score + 1);
+                if (i !== item.answer) setMisses([...misses, index]);
               }}
               className={`rounded-md border-2 border-ink px-4 py-2 text-left font-bold ${style} ${picked === null ? "cursor-pointer" : ""}`}
             >

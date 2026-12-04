@@ -4,6 +4,7 @@ import { ready } from "@/content";
 import type { Question } from "@/content/types";
 import { saveQuiz, useProgress } from "@/lib/progress";
 import { Burst } from "./Burst";
+import { Review } from "./Review";
 
 const PASS = 70;
 const sizes = [
@@ -11,7 +12,7 @@ const sizes = [
   { name: "Full test", perModule: 4, minutes: 30 },
 ];
 
-type ExamQuestion = Question & { module: string };
+type ExamQuestion = Question & { module: string; slug: string };
 
 function shuffle<T>(items: T[]) {
   const out = [...items];
@@ -23,7 +24,13 @@ function shuffle<T>(items: T[]) {
 }
 
 const draw = (perModule: number): ExamQuestion[] =>
-  shuffle(ready.flatMap((m) => shuffle(m.quiz).slice(0, perModule).map((q) => ({ ...q, module: m.title }))));
+  shuffle(
+    ready.flatMap((m) =>
+      shuffle(m.quiz)
+        .slice(0, perModule)
+        .map((q) => ({ ...q, module: m.title, slug: m.slug })),
+    ),
+  );
 
 export function Exam() {
   const best = useProgress().quiz.exam;
@@ -33,7 +40,8 @@ export function Exam() {
   const [left, setLeft] = useState(0);
   const [done, setDone] = useState(false);
 
-  const score = (given: number[]) => (paper ?? []).filter((q, i) => given[i] === q.answer).length;
+  const score = (given: number[]) =>
+    (paper ?? []).filter((q, i) => given[i] === q.answer).length;
   const finish = (given: number[]) => {
     const percent = Math.round((score(given) / paper!.length) * 100);
     saveQuiz("exam", percent);
@@ -43,7 +51,10 @@ export function Exam() {
 
   useEffect(() => {
     if (!paper || done) return;
-    const timer = setTimeout(() => (left <= 1 ? finish(answers) : setLeft(left - 1)), 1000);
+    const timer = setTimeout(
+      () => (left <= 1 ? finish(answers) : setLeft(left - 1)),
+      1000,
+    );
     return () => clearTimeout(timer);
   });
 
@@ -59,20 +70,32 @@ export function Exam() {
     return (
       <div className="max-w-[65ch]">
         <p className="text-xl">
-          This test is optional. It is not part of the course and does not change your progress. Take it whenever
-          you want to find out how much has stuck.
+          This test is optional. It is not part of the course and does not
+          change your progress. Take it whenever you want to find out how much
+          has stuck.
         </p>
         <p className="mt-3">
-          Questions are drawn at random from all {ready.length} modules. You see your score and the explanations at the
-          end, with a breakdown that shows which modules to revisit. {PASS}% is a solid result.
+          Questions are drawn at random from all {ready.length} modules. You see
+          your score and the explanations at the end, with a breakdown that
+          shows which modules to revisit. {PASS}% is a solid result.
         </p>
-        {best !== undefined && <p className="mt-3 font-bold">Your best score so far: {best}%</p>}
+        {best !== undefined && (
+          <p className="mt-3 font-bold">Your best score so far: {best}%</p>
+        )}
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {sizes.map((size, i) => (
-            <button key={size.name} className="card rise cursor-pointer p-4 text-left" style={{ animationDelay: `${i * 90}ms` }} onClick={() => start(size)}>
-              <span className="block font-display text-3xl font-bold">{size.name}</span>
+            <button
+              key={size.name}
+              className="card rise cursor-pointer p-4 text-left"
+              style={{ animationDelay: `${i * 90}ms` }}
+              onClick={() => start(size)}
+            >
+              <span className="block font-display text-3xl font-bold">
+                {size.name}
+              </span>
               <span className="mt-1 block">
-                {size.perModule * ready.length} questions in {size.minutes} minutes
+                {size.perModule * ready.length} questions in {size.minutes}{" "}
+                minutes
               </span>
             </button>
           ))}
@@ -84,7 +107,13 @@ export function Exam() {
   if (done) {
     const correct = score(answers);
     const percent = Math.round((correct / paper.length) * 100);
-    const wrong = paper.map((q, i) => ({ q, given: answers[i] })).filter(({ q, given }) => given !== q.answer);
+    const wrong = paper
+      .map((q, i) => ({
+        question: q,
+        given: answers[i],
+        module: { slug: q.slug, title: q.module },
+      }))
+      .filter((m) => m.given !== m.question.answer);
     return (
       <div className="max-w-3xl">
         <div role="status">
@@ -92,26 +121,40 @@ export function Exam() {
             {percent}%{percent >= PASS && <Burst />}
           </p>
           <p className="mt-2 text-xl">
-            {correct} of {paper.length} correct. {percent >= PASS ? "A solid result." : "The list below shows what to go over again."}
+            {correct} of {paper.length} correct.{" "}
+            {percent >= PASS
+              ? "A solid result."
+              : "Every wrong answer is explained below."}
           </p>
         </div>
 
         <table className="mt-8 w-full max-w-md">
-          <caption className="pb-2 text-left font-display text-2xl font-bold">By module</caption>
+          <caption className="pb-2 text-left font-display text-2xl font-bold">
+            By module
+          </caption>
           <tbody>
             {ready.map((m) => {
-              const mine = paper.map((q, i) => ({ q, i })).filter(({ q }) => q.module === m.title);
-              const right = mine.filter(({ q, i }) => answers[i] === q.answer).length;
+              const mine = paper
+                .map((q, i) => ({ q, i }))
+                .filter(({ q }) => q.module === m.title);
+              const right = mine.filter(
+                ({ q, i }) => answers[i] === q.answer,
+              ).length;
               return (
                 <tr key={m.slug} className="border-t border-line">
-                  <th className="py-1.5 pr-4 text-left font-normal">{m.title}</th>
+                  <th className="py-1.5 pr-4 text-left font-normal">
+                    {m.title}
+                  </th>
                   <td className="font-mono whitespace-nowrap">
                     {right} of {mine.length}
                   </td>
                   <td className="pl-3">
                     <span className="flex gap-1" aria-hidden>
                       {mine.map(({ q, i }) => (
-                        <span key={i} className={`led ${answers[i] === q.answer ? "led-on" : ""}`} />
+                        <span
+                          key={i}
+                          className={`led ${answers[i] === q.answer ? "led-on" : ""}`}
+                        />
                       ))}
                     </span>
                   </td>
@@ -121,22 +164,7 @@ export function Exam() {
           </tbody>
         </table>
 
-        {wrong.length > 0 && (
-          <>
-            <h2 className="mt-10 mb-4 text-3xl">Questions to look at again</h2>
-            <ol className="space-y-5">
-              {wrong.map(({ q, given }) => (
-                <li key={q.q} className="border-l-8 border-pair-brown bg-surface px-5 py-4">
-                  <p className="text-base text-muted">{q.module}</p>
-                  <p className="font-bold">{q.q}</p>
-                  <p className="mt-1">{given === undefined ? "You did not answer this one." : `You answered: ${q.options[given]}`}</p>
-                  <p>Correct answer: {q.options[q.answer]}</p>
-                  <p className="mt-1">{q.why}</p>
-                </li>
-              ))}
-            </ol>
-          </>
-        )}
+        <Review missed={wrong} />
 
         <button className="btn mt-8" onClick={() => setPaper(null)}>
           Take another test
@@ -160,12 +188,18 @@ export function Exam() {
         <span>
           Question {index + 1} of {paper.length}
         </span>
-        <span className={`font-mono font-bold ${left < 60 ? "text-warn" : ""}`} aria-label="Time left">
+        <span
+          className={`font-mono font-bold ${left < 60 ? "text-warn" : ""}`}
+          aria-label="Time left"
+        >
           {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
         </span>
       </p>
       <div className="mt-1 h-2 rounded-full bg-line" aria-hidden>
-        <div className="h-2 rounded-full bg-ink transition-[width] duration-500" style={{ width: `${(index / paper.length) * 100}%` }} />
+        <div
+          className="h-2 rounded-full bg-ink transition-[width] duration-500"
+          style={{ width: `${(index / paper.length) * 100}%` }}
+        />
       </div>
 
       <p key={index} className="pop mt-6 text-xl font-bold">

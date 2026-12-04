@@ -5,12 +5,20 @@ import type { Question } from "@/content/types";
 import { saveQuiz } from "@/lib/progress";
 import { Burst } from "./Burst";
 import { QuestionCard } from "./QuestionCard";
+import { Review } from "./Review";
 
 const PASS = 70;
 
-export function Quiz({ slug, questions }: { slug: string; questions: Question[] }) {
+export function Quiz({
+  slug,
+  questions,
+}: {
+  slug: string;
+  questions: Question[];
+}) {
   const [index, setIndex] = useState(0);
-  const [score, setScore] = useState(0);
+  const [given, setGiven] = useState<number[]>([]);
+  const score = questions.filter((q, i) => given[i] === q.answer).length;
   const [answered, setAnswered] = useState(false);
 
   if (index === questions.length) {
@@ -24,14 +32,19 @@ export function Quiz({ slug, questions }: { slug: string; questions: Question[] 
         <p className="mt-3">
           {percent >= PASS
             ? "You passed this module."
-            : `You need ${PASS}% to pass. Read the tips again and have another go.`}
+            : `You need ${PASS}% to pass. Read the corrections below and have another go.`}
         </p>
+        <Review
+          missed={questions
+            .map((question, i) => ({ question, given: given[i] }))
+            .filter((m) => m.given !== m.question.answer)}
+        />
         <div className="mt-6 flex flex-wrap gap-3">
           <button
             className="btn btn-quiet"
             onClick={() => {
               setIndex(0);
-              setScore(0);
+              setGiven([]);
             }}
           >
             Take the quiz again
@@ -51,14 +64,17 @@ export function Quiz({ slug, questions }: { slug: string; questions: Question[] 
         Question {index + 1} of {questions.length}
       </p>
       <div className="mt-1 h-2 rounded-full bg-line" aria-hidden>
-        <div className="h-2 rounded-full bg-ink transition-[width] duration-500" style={{ width: `${(index / questions.length) * 100}%` }} />
+        <div
+          className="h-2 rounded-full bg-ink transition-[width] duration-500"
+          style={{ width: `${(index / questions.length) * 100}%` }}
+        />
       </div>
       <div key={index} className="pop mt-4">
         <QuestionCard
           key={index}
           question={questions[index]}
-          onAnswer={(correct) => {
-            if (correct) setScore(score + 1);
+          onAnswer={(_, picked) => {
+            setGiven([...given, picked]);
             setAnswered(true);
           }}
         />
@@ -67,7 +83,8 @@ export function Quiz({ slug, questions }: { slug: string; questions: Question[] 
         className="btn mt-5"
         disabled={!answered}
         onClick={() => {
-          if (last) saveQuiz(slug, Math.round((score / questions.length) * 100));
+          if (last)
+            saveQuiz(slug, Math.round((score / questions.length) * 100));
           setIndex(index + 1);
           setAnswered(false);
         }}

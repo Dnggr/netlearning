@@ -10,7 +10,7 @@ export function QuestionCard({
   retry,
 }: {
   question: Question;
-  onAnswer?: (correct: boolean) => void;
+  onAnswer?: (correct: boolean, picked: number) => void;
   retry?: boolean;
 }) {
   const [picked, setPicked] = useState<number | null>(null);
@@ -31,7 +31,7 @@ export function QuestionCard({
               disabled={picked !== null}
               onClick={() => {
                 setPicked(i);
-                onAnswer?.(i === question.answer);
+                onAnswer?.(i === question.answer, i);
               }}
               className={`rounded-lg border-2 bg-surface px-4 py-3 text-left transition-transform ${border} ${picked === null ? "cursor-pointer hover:translate-x-1 hover:border-ink" : ""}`}
             >

@@ -138,7 +138,7 @@ export function Terminal({ scenario }: { scenario: Scenario }) {
       </form>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {suggestions.map((s) => (
-          <button key={s} className="cursor-pointer rounded-md border-2 border-line bg-surface px-2 py-1 font-mono text-sm transition-transform hover:-translate-y-0.5 hover:border-ink" onClick={() => submit(s)}>
+          <button key={s} className="cursor-pointer rounded-md border-2 border-line bg-surface px-3 py-2 font-mono text-sm transition-transform hover:-translate-y-0.5 hover:border-ink" onClick={() => submit(s)}>
             {s}
           </button>
         ))}

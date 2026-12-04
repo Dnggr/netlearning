@@ -19,15 +19,15 @@ export function CableBuilder() {
   return (
     <div>
       <p>Select two wires to swap them. Pin 1 is on the left.</p>
-      <div className="mt-4 inline-block rounded-b-xl border-2 border-t-0 border-ink bg-panel px-3 pb-3">
-        <div className="flex gap-1.5 sm:gap-2">
+      <div className="mt-4 w-full max-w-sm rounded-b-xl border-2 border-t-0 border-ink bg-panel px-3 pb-3">
+        <div className="flex gap-1 sm:gap-2">
           {order.map((wire, pin) => (
-            <div key={pin} className="text-center">
+            <div key={pin} className="flex-1 text-center">
               <button
                 onClick={() => pick(pin)}
                 aria-pressed={selected === pin}
                 aria-label={`Pin ${pin + 1}: ${wires[wire].name}`}
-                className={`block h-28 w-7 cursor-pointer rounded-b border-2 border-t-0 border-ink transition-transform hover:translate-y-1 sm:w-9 ${selected === pin ? "translate-y-3 outline-3 outline-offset-2 outline-pair-blue" : ""}`}
+                className={`block h-28 w-full cursor-pointer rounded-b border-2 border-t-0 border-ink transition-transform hover:translate-y-1 ${selected === pin ? "translate-y-3 outline-3 outline-offset-2 outline-pair-blue" : ""}`}
                 style={wireStyle(wires[wire])}
               />
               <span className="font-mono text-sm">{pin + 1}</span>

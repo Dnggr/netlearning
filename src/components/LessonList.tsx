@@ -14,12 +14,12 @@ export function LessonList({ slug, current }: { slug: string; current?: string }
       {mod.lessons.map((lesson) => {
         const done = progress.done.includes(`${slug}/${lesson.slug}`);
         return (
-          <li key={lesson.slug} className="-ml-[0.5rem] flex items-center gap-3 py-2">
+          <li key={lesson.slug} className="-ml-[0.5rem] flex items-center gap-3 py-0.5">
             <span className={`led ${done ? "led-on" : ""} ring-2 ring-ink`} aria-hidden />
             <Link
               href={`/learn/${slug}/${lesson.slug}`}
               aria-current={lesson.slug === current ? "page" : undefined}
-              className={`inline-block transition-transform hover:translate-x-1 ${lesson.slug === current ? "font-bold" : "underline underline-offset-4"}`}
+              className={`inline-block py-2 transition-transform hover:translate-x-1 ${lesson.slug === current ? "font-bold" : "underline underline-offset-4"}`}
             >
               {lesson.title}
               {done && <span className="sr-only"> (done)</span>}
@@ -27,9 +27,9 @@ export function LessonList({ slug, current }: { slug: string; current?: string }
           </li>
         );
       })}
-      <li className="-ml-[0.5rem] flex items-center gap-3 py-2">
+      <li className="-ml-[0.5rem] flex items-center gap-3 py-0.5">
         <span className={`led ${best >= 70 ? "led-on" : ""} ring-2 ring-ink`} aria-hidden />
-        <Link href={`/learn/${slug}/quiz`} className="underline underline-offset-4">
+        <Link href={`/learn/${slug}/quiz`} className="py-2 underline underline-offset-4">
           Module quiz{best !== undefined && ` (best ${best}%)`}
         </Link>
       </li>

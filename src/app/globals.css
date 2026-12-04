@@ -275,3 +275,42 @@ h3 {
     animation-timeline: auto !important;
   }
 }
+
+/* Phones. Diagrams keep a readable size and scroll sideways instead of shrinking to nothing. */
+@media (max-width: 520px) {
+  .visual :has(> svg.w-full:not([aria-hidden])) {
+    overflow-x: auto;
+  }
+  .visual :has(> svg.w-full:not([aria-hidden]))::before {
+    content: "Swipe the diagram sideways to see all of it.";
+    display: block;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+  .visual svg.w-full:not([aria-hidden]) {
+    width: 30rem;
+    max-width: none;
+  }
+  /* Everything around the diagram stays put while the diagram itself scrolls. */
+  .visual :has(> svg.w-full:not([aria-hidden])) > :not(svg),
+  .visual :has(> svg.w-full:not([aria-hidden]))::before {
+    position: sticky;
+    left: 0;
+  }
+}
+@media (max-width: 640px) {
+  /* Below 16px, iOS zooms the page when a field is focused. */
+  input,
+  select {
+    font-size: 1rem !important;
+  }
+}
+@media (pointer: coarse) {
+  select,
+  input:not([type="checkbox"]) {
+    min-height: 2.75rem;
+  }
+  summary {
+    padding-block: 0.5rem;
+  }
+}

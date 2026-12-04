@@ -91,7 +91,7 @@ export function MacLearning() {
           </tbody>
         </table>
         <button
-          className="mt-2 text-base font-bold underline"
+          className="mt-2 py-2 text-base font-bold underline"
           onClick={() => {
             setKnown([]);
             setLast(null);

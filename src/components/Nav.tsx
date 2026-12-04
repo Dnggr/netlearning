@@ -21,8 +21,8 @@ export function Nav() {
   const here = (href: string) => (href === "/" ? path === "/" : path.startsWith(href) || (href === "/courses" && path.startsWith("/learn")));
 
   return (
-    <header className="sticky top-0 z-10 border-b-2 border-ink bg-surface">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-2.5">
+    <header className="top-0 sm:sticky z-10 border-b-2 border-ink bg-surface">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 sm:px-5 sm:py-2.5">
         <Link href="/" className="flex items-center gap-2 font-display text-xl font-bold">
           <Logo />
           NetLearning
@@ -33,13 +33,13 @@ export function Nav() {
               key={link.href}
               href={link.href}
               aria-current={here(link.href) ? "page" : undefined}
-              className={`rounded-md px-2.5 py-1 transition-colors sm:px-3 ${here(link.href) ? "bg-ink text-on-ink" : "hover:bg-panel"}`}
+              className={`rounded-md px-3 py-2 transition-colors sm:py-1 ${here(link.href) ? "bg-ink text-on-ink" : "hover:bg-panel"}`}
             >
               {link.label}
             </Link>
           ))}
         </nav>
-        <span className="order-2 flex items-center gap-1.5 sm:order-3" role="group" aria-label="Theme">
+        <span className="order-2 flex items-center gap-2 sm:order-3 sm:gap-1.5" role="group" aria-label="Theme">
           {themes.map((t) => (
             <button
               key={t.id}
@@ -47,7 +47,7 @@ export function Nav() {
               aria-pressed={theme === t.id}
               aria-label={`${t.name} theme`}
               title={`${t.name} theme`}
-              className={`h-6 w-6 cursor-pointer rounded-full border-2 border-ink transition-transform hover:scale-125 ${theme === t.id ? "outline-2 outline-offset-2 outline-pair-orange" : ""}`}
+              className={`h-8 w-8 cursor-pointer rounded-full sm:h-6 sm:w-6 border-2 border-ink transition-transform hover:scale-125 ${theme === t.id ? "outline-2 outline-offset-2 outline-pair-orange" : ""}`}
               style={{ background: `linear-gradient(135deg, ${t.colors[0]} 50%, ${t.colors[1]} 50%)` }}
             />
           ))}

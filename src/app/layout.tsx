@@ -21,7 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col">
         <Nav />
-        <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-5 sm:py-10">{children}</main>
         <footer className="border-t border-line px-5 py-6 text-center text-base text-muted">
           Your progress is saved in this browser only.
         </footer>

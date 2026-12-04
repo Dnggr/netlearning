@@ -16,7 +16,7 @@ export function CcnaMap() {
   const domain = domains[picked];
   return (
     <div>
-      <p>The width of each block is its share of the exam. Select one.</p>
+      <p>The width of each block is its share of the exam. Select a block or a name.</p>
       <div className="mt-3 flex h-16 overflow-hidden rounded-lg border-2 border-ink">
         {domains.map((d, i) => (
           <button
@@ -28,6 +28,14 @@ export function CcnaMap() {
             className={`cursor-pointer border-r-2 border-ink font-mono text-base font-bold text-white transition-opacity last:border-r-0 ${picked === i ? "" : "opacity-45 hover:opacity-80"}`}
           >
             {d.weight}%
+          </button>
+        ))}
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {domains.map((d, i) => (
+          <button key={d.name} aria-pressed={picked === i} onClick={() => setPicked(i)} className={`flex cursor-pointer items-center gap-2 rounded-md border-2 border-ink px-3 py-2 text-left text-base font-bold ${picked === i ? "bg-ink text-on-ink" : "bg-surface"}`}>
+            <span className="h-3 w-3 flex-none rounded-full border border-ink" style={{ background: d.color }} aria-hidden />
+            {d.name}
           </button>
         ))}
       </div>

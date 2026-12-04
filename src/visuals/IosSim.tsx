@@ -76,12 +76,12 @@ export function IosSim({ start, steps, done }: { start: string; steps: IosStep[]
           submit();
         }}
       >
-        <label className="flex flex-1 items-center gap-2 px-3 font-mono text-sm sm:text-base">
+        <label className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 px-3 pt-1 font-mono text-sm sm:pt-0 sm:text-base">
           <span aria-hidden className="flex-none whitespace-nowrap">
             {prompt}
           </span>
           <span className="sr-only">Command</span>
-          <input value={input} onChange={(e) => setInput(e.target.value)} disabled={!step} autoCapitalize="off" autoCorrect="off" spellCheck={false} className="w-full min-w-0 py-2 outline-none" />
+          <input value={input} onChange={(e) => setInput(e.target.value)} disabled={!step} autoCapitalize="off" autoCorrect="off" spellCheck={false} className="min-w-32 flex-1 py-2 outline-none" />
         </label>
         <button className="btn btn-flat rounded-none rounded-br-md" disabled={!step}>
           Enter

@@ -92,6 +92,11 @@ export function Lab() {
   );
   const dragging = useRef<string | null>(null);
   const svg = useRef<SVGSVGElement>(null);
+  // On a phone the bench is wider than the screen, so start in the middle, where challenges are drawn.
+  useEffect(() => {
+    const bench = svg.current!.parentElement!;
+    bench.scrollLeft = (bench.scrollWidth - bench.clientWidth) / 2;
+  }, [active]);
 
   const challenge = active === null ? null : challenges[active];
   const byId = (id: string) => net.devices.find((d) => d.id === id);
@@ -230,7 +235,25 @@ export function Lab() {
 
   return (
     <div>
-      <div className="flex flex-wrap gap-2">
+      <label className="block sm:hidden">
+        <span className="block font-bold">Challenge</span>
+        <select
+          value={active ?? ""}
+          onChange={(e) =>
+            load(e.target.value === "" ? null : Number(e.target.value))
+          }
+          className="w-full rounded-md border-2 border-ink bg-surface px-2 py-2"
+        >
+          <option value="">Free build</option>
+          {challenges.map((c, i) => (
+            <option key={c.slug} value={i}>
+              {i + 1}. {c.title}
+              {progress.done.includes(`lab/${c.slug}`) ? " (solved)" : ""}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="hidden flex-wrap gap-2 sm:flex">
         <button
           aria-pressed={active === null}
           className={`btn ${active === null ? "" : "btn-quiet"}`}
@@ -273,8 +296,8 @@ export function Lab() {
         )}
       </div>
 
-      <div className="mt-5 grid gap-6 lg:grid-cols-[1fr_20rem]">
-        <div className="min-w-0">
+      <div className="mt-5 grid gap-x-6 gap-y-3 lg:grid-cols-[1fr_20rem]">
+        <div className="min-w-0 lg:col-start-1">
           <div className="flex flex-wrap items-center gap-2">
             <button className="btn btn-quiet" onClick={() => add("pc")}>
               Add a PC
@@ -287,258 +310,175 @@ export function Lab() {
             </button>
           </div>
 
-          <svg
-            ref={svg}
-            viewBox={`0 0 ${W} ${H}`}
-            className="mt-3 w-full touch-none rounded-xl border-2 border-ink bg-surface shadow-[5px_5px_0_var(--color-ink)]"
-            onPointerMove={move}
-            onPointerUp={() => (dragging.current = null)}
-            onPointerLeave={() => (dragging.current = null)}
-          >
-            {net.devices.length === 0 && (
-              <text
-                x={W / 2}
-                y={H / 2}
-                textAnchor="middle"
-                fontSize={20}
-                fill="var(--muted)"
-              >
-                The bench is empty. Add a PC to start.
-              </text>
-            )}
-            {net.links.map((link) => {
-              const a = byId(link.a)!;
-              const b = byId(link.b)!;
-              return (
-                <g
-                  key={link.id}
-                  {...press(
-                    () => setSelected(link.id),
-                    `Cable between ${a.name} and ${b.name}`,
-                  )}
-                >
-                  <line
-                    x1={a.x}
-                    y1={a.y}
-                    x2={b.x}
-                    y2={b.y}
-                    stroke="transparent"
-                    strokeWidth={20}
-                  />
-                  <line
-                    x1={a.x}
-                    y1={a.y}
-                    x2={b.x}
-                    y2={b.y}
-                    stroke={selected === link.id ? "#e8731a" : INK}
-                    strokeWidth={selected === link.id ? 5 : 3}
-                  />
-                  {[
-                    [a, b],
-                    [b, a],
-                  ].map(([end, other]) => {
-                    const port = end.ports[link.id];
-                    const vlan = end.vlans?.[link.id] ?? 1;
-                    // What this end of the cable is set to: a router address, or a switch port's VLAN.
-                    const label =
-                      end.kind === "router"
-                        ? port?.ip ||
-                          (port?.subs?.length
-                            ? `${port.subs.length} sub-interfaces`
-                            : "")
-                        : end.kind === "switch" && vlan !== 1
-                          ? vlan === "trunk"
-                            ? "trunk"
-                            : `VLAN ${vlan}`
-                          : "";
-                    const reach = Math.min(
-                      0.45,
-                      (end.kind === "router" ? 80 : 62) /
-                        Math.hypot(other.x - end.x, other.y - end.y),
-                    );
-                    return (
-                      label && (
-                        <text
-                          key={end.id}
-                          x={end.x + (other.x - end.x) * reach}
-                          y={end.y + (other.y - end.y) * reach - 12}
-                          textAnchor="middle"
-                          fontSize={12}
-                          fontFamily="var(--font-jetbrains)"
-                          fill={INK}
-                          stroke="var(--surface)"
-                          strokeWidth={4}
-                          paintOrder="stroke"
-                        >
-                          {label}
-                        </text>
-                      )
-                    );
-                  })}
-                </g>
-              );
-            })}
-            {net.devices.map((d) => {
-              const end = finished && d.id === run.result.path[last];
-              const fill = end
-                ? run.result.ok
-                  ? "#2e9b57"
-                  : "#7a4b2a"
-                : selected === d.id
-                  ? "#e8731a"
-                  : "var(--surface)";
-              return (
-                <g
-                  key={d.id}
-                  {...press(() => choose(d.id), d.name)}
-                  aria-pressed={selected === d.id}
-                  onPointerDown={() => (dragging.current = d.id)}
-                >
-                  <rect
-                    x={d.x - 36}
-                    y={d.y - 28}
-                    width={72}
-                    height={86}
-                    fill="transparent"
-                  />
-                  <Glyph
-                    kind={d.kind}
-                    x={d.x}
-                    y={d.y}
-                    label={d.name}
-                    fill={fill}
-                  />
-                  {d.kind === "pc" && (
-                    <text
-                      x={d.x}
-                      y={d.y + 56}
-                      textAnchor="middle"
-                      fontSize={12}
-                      fontFamily="var(--font-jetbrains)"
-                      fill={INK}
-                    >
-                      {d.ip || "no address"}
-                    </text>
-                  )}
-                </g>
-              );
-            })}
-            {packetAt && !(finished && run!.result.ok) && (
-              <circle
-                r={9}
-                fill={finished ? "#7a4b2a" : "#e8731a"}
-                stroke={INK}
-                strokeWidth={2}
-                style={{
-                  transform: `translate(${packetAt.x}px, ${packetAt.y - 34}px)`,
-                  transition: "transform 400ms ease-in-out",
-                }}
-              />
-            )}
-          </svg>
-
-          <div className="mt-3 flex flex-wrap items-end gap-3">
-            <label>
-              <span className="block text-base font-bold">Ping from</span>
-              <select
-                value={fromId}
-                onChange={(e) => setFrom(e.target.value)}
-                className="rounded-md border-2 border-ink bg-surface px-2 py-2"
-              >
-                {pcs.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              <span className="block text-base font-bold">to</span>
-              <select
-                value={toIp}
-                onChange={(e) => setTo(e.target.value)}
-                className="rounded-md border-2 border-ink bg-surface px-2 py-2"
-              >
-                {targets.map((t) => (
-                  <option key={`${t.id}${t.ip}`} value={t.ip}>
-                    {t.name} ({t.ip})
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button
-              className="btn"
-              disabled={!fromId || !toIp || (run !== null && !finished)}
-              onClick={send}
-            >
-              Send ping
-            </button>
-            <button
-              className="btn btn-quiet"
-              disabled={net.devices.length === 0}
-              onClick={() => {
-                // In a challenge the goal itself is checked too, so a missing route shows up.
-                const goal = challenge && byId(challenge.from) && byId(challenge.to) ? ping(net, challenge.from, byId(challenge.to)!.ip || "0.0.0.0") : null;
-                setReport([...inspect(net), ...(goal && !goal.ok ? [`The goal is not reached yet. ${goal.why}`] : [])]);
-              }}
-            >
-              Check my network
-            </button>
-          </div>
-          <p role="status" className="mt-3 min-h-[4.5em]">
-            {note}
-            {!note &&
-              !run &&
-              (!fromId || !toIp) &&
-              "To ping you need a PC to send from and a device with an address to send to."}
-            {run && !finished && "Packet on its way."}
-            {finished && (
-              <>
-                <strong>
-                  {run.result.ok ? "Ping succeeded." : "Ping failed."}
-                </strong>{" "}
-                {run.result.why}
-                {run.result.ok &&
-                  challenge &&
-                  progress.done.includes(`lab/${challenge.slug}`) && (
-                    <span className="pop relative ml-2 inline-flex items-center gap-2 rounded-full border-2 border-ink bg-surface px-3 font-bold">
-                      <span className="led led-on" aria-hidden />
-                      Challenge solved
-                      <Burst />
-                    </span>
-                  )}
-              </>
-            )}
+          <p className="mt-3 text-base text-muted sm:hidden">
+            Swipe the bench sideways to see all of it. Drag a device to move it.
           </p>
-          {report && (
-            <div role="status" className="pop mt-2 rounded-xl border-2 border-ink bg-surface p-4">
-              {report.length === 0 ? (
-                <p className="flex items-center gap-2 font-bold">
-                  <span className="led led-on" aria-hidden />
-                  No problems found.{challenge ? " The challenge's goal is reached." : ""}
-                </p>
-              ) : (
-                <>
-                  <p className="font-bold">
-                    {report.length} {report.length === 1 ? "thing" : "things"} to fix
-                  </p>
-                  <ul className="mt-2 space-y-1.5">
-                    {report.map((line) => (
-                      <li key={line} className="border-l-8 border-pair-brown bg-panel px-3 py-1.5">
-                        {line}
-                      </li>
-                    ))}
-                  </ul>
-                </>
+          <div className="mt-3 overflow-x-auto rounded-xl border-2 border-ink bg-surface shadow-[5px_5px_0_var(--color-ink)]">
+            <svg
+              ref={svg}
+              viewBox={`0 0 ${W} ${H}`}
+              className="block w-full max-sm:min-w-[40rem]"
+              onPointerMove={move}
+              onPointerUp={() => (dragging.current = null)}
+              onPointerLeave={() => (dragging.current = null)}
+            >
+              {net.devices.length === 0 && (
+                <text
+                  x={W / 2}
+                  y={H / 2}
+                  textAnchor="middle"
+                  fontSize={20}
+                  fill="var(--muted)"
+                >
+                  The bench is empty. Add a PC to start.
+                </text>
               )}
-            </div>
-          )}
+              {net.links.map((link) => {
+                const a = byId(link.a)!;
+                const b = byId(link.b)!;
+                return (
+                  <g
+                    key={link.id}
+                    {...press(
+                      () => setSelected(link.id),
+                      `Cable between ${a.name} and ${b.name}`,
+                    )}
+                  >
+                    <line
+                      x1={a.x}
+                      y1={a.y}
+                      x2={b.x}
+                      y2={b.y}
+                      stroke="transparent"
+                      strokeWidth={20}
+                    />
+                    <line
+                      x1={a.x}
+                      y1={a.y}
+                      x2={b.x}
+                      y2={b.y}
+                      stroke={selected === link.id ? "#e8731a" : INK}
+                      strokeWidth={selected === link.id ? 5 : 3}
+                    />
+                    {[
+                      [a, b],
+                      [b, a],
+                    ].map(([end, other]) => {
+                      const port = end.ports[link.id];
+                      const vlan = end.vlans?.[link.id] ?? 1;
+                      // What this end of the cable is set to: a router address, or a switch port's VLAN.
+                      const label =
+                        end.kind === "router"
+                          ? port?.ip ||
+                            (port?.subs?.length
+                              ? `${port.subs.length} sub-interfaces`
+                              : "")
+                          : end.kind === "switch" && vlan !== 1
+                            ? vlan === "trunk"
+                              ? "trunk"
+                              : `VLAN ${vlan}`
+                            : "";
+                      const reach = Math.min(
+                        0.45,
+                        (end.kind === "router" ? 80 : 62) /
+                          Math.hypot(other.x - end.x, other.y - end.y),
+                      );
+                      return (
+                        label && (
+                          <text
+                            key={end.id}
+                            x={end.x + (other.x - end.x) * reach}
+                            y={end.y + (other.y - end.y) * reach - 12}
+                            textAnchor="middle"
+                            fontSize={12}
+                            fontFamily="var(--font-jetbrains)"
+                            fill={INK}
+                            stroke="var(--surface)"
+                            strokeWidth={4}
+                            paintOrder="stroke"
+                          >
+                            {label}
+                          </text>
+                        )
+                      );
+                    })}
+                  </g>
+                );
+              })}
+              {net.devices.map((d) => {
+                const end = finished && d.id === run.result.path[last];
+                const fill = end
+                  ? run.result.ok
+                    ? "#2e9b57"
+                    : "#7a4b2a"
+                  : selected === d.id
+                    ? "#e8731a"
+                    : "var(--surface)";
+                return (
+                  <g
+                    key={d.id}
+                    {...press(() => choose(d.id), d.name)}
+                    aria-pressed={selected === d.id}
+                    onPointerDown={() => (dragging.current = d.id)}
+                    style={{ touchAction: "none" }}
+                  >
+                    <rect
+                      x={d.x - 36}
+                      y={d.y - 28}
+                      width={72}
+                      height={86}
+                      fill="transparent"
+                    />
+                    <Glyph
+                      kind={d.kind}
+                      x={d.x}
+                      y={d.y}
+                      label={d.name}
+                      fill={fill}
+                    />
+                    {d.kind === "pc" && (
+                      <text
+                        x={d.x}
+                        y={d.y + 56}
+                        textAnchor="middle"
+                        fontSize={12}
+                        fontFamily="var(--font-jetbrains)"
+                        fill={INK}
+                      >
+                        {d.ip || "no address"}
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
+              {packetAt && !(finished && run!.result.ok) && (
+                <circle
+                  r={9}
+                  fill={finished ? "#7a4b2a" : "#e8731a"}
+                  stroke={INK}
+                  strokeWidth={2}
+                  style={{
+                    transform: `translate(${packetAt.x}px, ${packetAt.y - 34}px)`,
+                    transition: "transform 400ms ease-in-out",
+                  }}
+                />
+              )}
+            </svg>
+          </div>
         </div>
 
         <aside
           key={selected}
-          className="pop space-y-3 self-start rounded-xl border-2 border-ink bg-surface p-4 shadow-[5px_5px_0_var(--color-ink)]"
+          className="pop space-y-3 self-start rounded-xl lg:col-start-2 lg:row-span-2 lg:row-start-1 w-full border-2 border-ink bg-surface p-4 shadow-[5px_5px_0_var(--color-ink)]"
         >
+          {(device || cable) && (
+            <button
+              className="float-right py-1 text-base font-bold underline lg:hidden"
+              onClick={() => setSelected(null)}
+            >
+              Close
+            </button>
+          )}
           {!device && !cable && (
             <p>Select a device or a cable to see its settings.</p>
           )}
@@ -826,6 +766,125 @@ export function Lab() {
             </>
           )}
         </aside>
+
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+          <div className="flex flex-wrap items-end gap-3">
+            <label>
+              <span className="block text-base font-bold">Ping from</span>
+              <select
+                value={fromId}
+                onChange={(e) => setFrom(e.target.value)}
+                className="rounded-md border-2 border-ink bg-surface px-2 py-2"
+              >
+                {pcs.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span className="block text-base font-bold">to</span>
+              <select
+                value={toIp}
+                onChange={(e) => setTo(e.target.value)}
+                className="rounded-md border-2 border-ink bg-surface px-2 py-2"
+              >
+                {targets.map((t) => (
+                  <option key={`${t.id}${t.ip}`} value={t.ip}>
+                    {t.name} ({t.ip})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              className="btn"
+              disabled={!fromId || !toIp || (run !== null && !finished)}
+              onClick={send}
+            >
+              Send ping
+            </button>
+            <button
+              className="btn btn-quiet"
+              disabled={net.devices.length === 0}
+              onClick={() => {
+                // In a challenge the goal itself is checked too, so a missing route shows up.
+                const goal =
+                  challenge && byId(challenge.from) && byId(challenge.to)
+                    ? ping(
+                        net,
+                        challenge.from,
+                        byId(challenge.to)!.ip || "0.0.0.0",
+                      )
+                    : null;
+                setReport([
+                  ...inspect(net),
+                  ...(goal && !goal.ok
+                    ? [`The goal is not reached yet. ${goal.why}`]
+                    : []),
+                ]);
+              }}
+            >
+              Check my network
+            </button>
+          </div>
+          <p role="status" className="mt-3 min-h-[4.5em]">
+            {note}
+            {!note &&
+              !run &&
+              (!fromId || !toIp) &&
+              "To ping you need a PC to send from and a device with an address to send to."}
+            {run && !finished && "Packet on its way."}
+            {finished && (
+              <>
+                <strong>
+                  {run.result.ok ? "Ping succeeded." : "Ping failed."}
+                </strong>{" "}
+                {run.result.why}
+                {run.result.ok &&
+                  challenge &&
+                  progress.done.includes(`lab/${challenge.slug}`) && (
+                    <span className="pop relative ml-2 inline-flex items-center gap-2 rounded-full border-2 border-ink bg-surface px-3 font-bold">
+                      <span className="led led-on" aria-hidden />
+                      Challenge solved
+                      <Burst />
+                    </span>
+                  )}
+              </>
+            )}
+          </p>
+          {report && (
+            <div
+              role="status"
+              className="pop mt-2 rounded-xl border-2 border-ink bg-surface p-4"
+            >
+              {report.length === 0 ? (
+                <p className="flex items-center gap-2 font-bold">
+                  <span className="led led-on" aria-hidden />
+                  No problems found.
+                  {challenge ? " The challenge's goal is reached." : ""}
+                </p>
+              ) : (
+                <>
+                  <p className="font-bold">
+                    {report.length} {report.length === 1 ? "thing" : "things"}{" "}
+                    to fix
+                  </p>
+                  <ul className="mt-2 space-y-1.5">
+                    {report.map((line) => (
+                      <li
+                        key={line}
+                        className="border-l-8 border-pair-brown bg-panel px-3 py-1.5"
+                      >
+                        {line}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

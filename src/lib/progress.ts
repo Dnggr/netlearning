@@ -8,12 +8,31 @@ const EMPTY: Progress = { done: [], quiz: {} };
 let cachedRaw: string | null = null;
 let cached = EMPTY;
 
+// Anything may be in localStorage: a hand-edited value, or something an older
+// version wrote. Keep only what has the right shape, and never throw.
+function clean(value: unknown): Progress {
+  if (typeof value !== "object" || value === null) return EMPTY;
+  const { done, quiz } = value as Partial<Progress>;
+  return {
+    done: Array.isArray(done) ? done.filter((id) => typeof id === "string") : [],
+    quiz:
+      typeof quiz === "object" && quiz !== null
+        ? Object.fromEntries(Object.entries(quiz).filter(([, n]) => typeof n === "number" && Number.isFinite(n)))
+        : {},
+  };
+}
+
 function read() {
-  const raw = localStorage.getItem(KEY);
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(KEY);
+  } catch {
+    return EMPTY; // storage blocked, for example in private browsing
+  }
   if (raw !== cachedRaw) {
     cachedRaw = raw;
     try {
-      cached = raw ? { ...EMPTY, ...JSON.parse(raw) } : EMPTY;
+    cached = raw ? clean(JSON.parse(raw)) : EMPTY;
     } catch {
       cached = EMPTY;
     }
@@ -31,7 +50,11 @@ function subscribe(cb: () => void) {
 }
 
 function write(p: Progress) {
-  localStorage.setItem(KEY, JSON.stringify(p));
+  try {
+    localStorage.setItem(KEY, JSON.stringify(p));
+  } catch {
+    // Storage full or blocked. The lesson still works; only the record is lost.
+  }
   window.dispatchEvent(new Event("progress"));
 }
 

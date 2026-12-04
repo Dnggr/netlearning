@@ -2,14 +2,15 @@
 import { useSyncExternalStore } from "react";
 
 export const THEME_KEY = "netlearning-theme";
+
 export const themes = [
   { id: "light", name: "Daylight", colors: ["#eef3f7", "#14233b"] },
   { id: "dark", name: "Server room", colors: ["#17243a", "#e7eef7"] },
   { id: "terminal", name: "Terminal", colors: ["#050d08", "#b9f7c6"] },
 ];
-
 // Runs in <head> before the page paints, so the saved theme never flashes in late.
-export const themeScript = `document.documentElement.dataset.theme=localStorage.getItem("${THEME_KEY}")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")`;
+// Only an id we know is written to the DOM, whatever happens to be in storage.
+export const themeScript = `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)})}catch(e){}document.documentElement.dataset.theme=${JSON.stringify(themes.map((t) => t.id))}.indexOf(t)<0?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t`;
 
 function subscribe(cb: () => void) {
   window.addEventListener("theme", cb);
@@ -25,7 +26,12 @@ export function useTheme() {
 }
 
 export function setTheme(id: string) {
-  localStorage.setItem(THEME_KEY, id);
+  if (!themes.some((t) => t.id === id)) return;
+  try {
+    localStorage.setItem(THEME_KEY, id);
+  } catch {
+    // Not saved, but the theme still applies for this visit.
+  }
   document.documentElement.dataset.theme = id;
   window.dispatchEvent(new Event("theme"));
 }

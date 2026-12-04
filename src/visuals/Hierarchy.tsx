@@ -106,3 +106,12 @@ export function DesignSize() {
     </div>
   );
 }
+
+const cloud: Row[] = [
+  { name: "Internet", kind: "cloud", count: 1, text: "Users arriving from anywhere. Nothing in your cloud network is reachable from here unless you allow it." },
+  { name: "Internet gateway", kind: "router", count: 1, text: "The door between your virtual network and the internet. A subnet is public only if its route table has a default route to this gateway. Delete that route and the subnet is private." },
+  { name: "Public subnet", kind: "switch", count: 2, text: "Holds the few things that must face the internet: the load balancer, which spreads visitors across the servers, and the NAT gateway, which lets private servers fetch updates without being reachable themselves.\nKeep this subnet as empty as you can." },
+  { name: "Private subnet", kind: "server", count: 3, text: "The application servers. They have private addresses only. Their security group accepts traffic from the load balancer and from nothing else.\nSpread them over more than one availability zone, so that one data centre failing does not stop the service." },
+  { name: "Database subnet", kind: "server", count: 2, text: "The data. Private, with a security group that accepts only the database port, and only from the application servers. No route to the internet at all.\nThis is the same idea as the inside zone behind a firewall in module 7." },
+];
+export const CloudTiers = () => <Tiers rows={cloud} />;

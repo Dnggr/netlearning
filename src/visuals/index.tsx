@@ -34,6 +34,17 @@ import { OspfPath } from "./OspfPath";
 import { Stp } from "./Stp";
 import { SubnetPlanner } from "./SubnetPlanner";
 
+import { SubnetTrainer } from "./SubnetTrainer";
+import { CliAcl, CliErrDisabled, CliHealthy, CliRoute, CliShutdown, CliTrunk, CliWrongVlan, LinuxDns, LinuxExplore, LinuxService } from "./consoles";
+import { CaptureDns, CaptureLoss, CaptureRefused, CaptureTimeout, CaptureWeb } from "./captures";
+import { CloudMatch, FilterMatch, LinuxMatch, ToolMatch } from "./games";
+import { CloudTiers } from "./Hierarchy";
+import { CodeAnsible, CodeJson, CodePython } from "./code";
+import { TemplateTests, TemplateWriteup } from "./templates";
+import { CapstoneChecklist } from "./CcnaChecklist";
+import { BehaviouralCards, TechnicalCards } from "./DefenseCards";
+import { UrlJourney } from "./sequences";
+
 const visuals: Record<VisualKey, ComponentType> = {
   "packet-journey": PacketJourney,
   "hub-vs-switch": HubVsSwitch,
@@ -86,6 +97,36 @@ const visuals: Record<VisualKey, ComponentType> = {
   "acl-tester": AclTester,
   "security-match": SecurityMatch,
   "ccna-checklist": CcnaChecklist,
+  "subnet-trainer": SubnetTrainer,
+  "cli-healthy": CliHealthy,
+  "cli-wrong-vlan": CliWrongVlan,
+  "cli-trunk": CliTrunk,
+  "cli-errdisabled": CliErrDisabled,
+  "cli-shutdown": CliShutdown,
+  "cli-route": CliRoute,
+  "cli-acl": CliAcl,
+  "linux-explore": LinuxExplore,
+  "linux-service": LinuxService,
+  "linux-dns": LinuxDns,
+  "capture-web": CaptureWeb,
+  "capture-dns": CaptureDns,
+  "capture-refused": CaptureRefused,
+  "capture-timeout": CaptureTimeout,
+  "capture-loss": CaptureLoss,
+  "filter-match": FilterMatch,
+  "linux-match": LinuxMatch,
+  "cloud-match": CloudMatch,
+  "tool-match": ToolMatch,
+  "cloud-tiers": CloudTiers,
+  "code-json": CodeJson,
+  "code-python": CodePython,
+  "code-ansible": CodeAnsible,
+  "template-tests": TemplateTests,
+  "template-writeup": TemplateWriteup,
+  "capstone-checklist": CapstoneChecklist,
+  "technical-cards": TechnicalCards,
+  "behavioural-cards": BehaviouralCards,
+  "url-journey": UrlJourney,
 };
 
 export function Visual({ name }: { name: VisualKey }) {

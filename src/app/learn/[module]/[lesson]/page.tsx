@@ -45,6 +45,20 @@ export default async function LessonPage({ params }: PageProps<"/learn/[module]/
         <h1 className="rise mb-6 text-4xl sm:text-5xl">{lesson.title}</h1>
         <div className="space-y-5">{lesson.body.map(renderBlock)}</div>
 
+        {lesson.tricks && (
+          <section className="mt-10 rounded-xl border-2 border-ink bg-surface p-5 shadow-[5px_5px_0_var(--color-pair-green)]">
+            <h2 className="mb-3 text-3xl">Tips and tricks</h2>
+            <ul className="space-y-2">
+              {lesson.tricks.map((trick) => (
+                <li key={trick} className="flex gap-3">
+                  <span className="led led-on mt-2 flex-none" aria-hidden />
+                  <span>{rich(trick)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <section className="mt-12 border-t-2 border-ink pt-6">
           <h2 className="mb-4 text-3xl">Quick check</h2>
           <LessonCheck key={lessonSlug} id={`${slug}/${lessonSlug}`} question={lesson.check} />

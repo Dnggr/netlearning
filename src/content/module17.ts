@@ -1,0 +1,141 @@
+import type { Module } from "./types";
+
+export const module17: Module = {
+  slug: "capstone-project",
+  title: "Capstone project",
+  summary: "Design, build, test and document a complete office network. You finish with a project you can show to an employer.",
+  lessons: [
+    {
+      slug: "the-brief",
+      title: "The brief",
+      body: [
+        "Everything so far has been practice in pieces. This module puts the pieces together into one project of your own, and the result is something you can put in front of an employer.",
+        "**The client.** Northgate Accounting is moving into a two-floor office. There are 45 staff today and the firm expects 70 within three years. Each person has a PC and a desk phone.",
+        "**What they need.** Wi-Fi for staff and separate Wi-Fi for visiting clients. A file server and a print server on site. Six printers. Eight security cameras. An internet connection from one provider. A public website hosted elsewhere, so no public servers on site.",
+        "**What they care about.** Client financial records are on the file server, so visitors must never reach it. The office must keep working if any single cable fails. The partners are not technical and want a design someone else could maintain.",
+        "**What you deliver.** A physical diagram and a logical diagram. An address plan. A working build in Cisco Packet Tracer. A table of tests with results. A two-page write-up. The next three lessons take you through each one.",
+        "You already have every skill this needs: design from module 7, configuration from module 8, fault finding from modules 9 and 12, and subnetting from module 11.",
+        {
+          real: "Hiring managers for junior roles see many certificates and very few finished projects. A candidate who opens a laptop and says \"this is a network I designed, built and tested, let me walk you through it\" is remembered.",
+        },
+      ],
+      tricks: [
+        "Read the brief twice and underline every number and every \"must\". Those lines become your requirements list and, later, your test table.",
+        "Write down your assumptions where the brief is silent, such as how many access points per floor. Stating an assumption is a strength, not a weakness.",
+        "Plan about fifteen hours in total, spread over two or three weeks. A project finished at a steady pace beats an ambitious one abandoned.",
+        "Keep a log as you go: what you did, what broke, how you fixed it. It becomes the best part of your write-up and your best interview story.",
+      ],
+      check: {
+        q: "Which requirement in the brief most directly decides how you separate VLANs?",
+        options: ["The office has two floors", "Visitors must never reach the file server", "There is one internet provider", "The website is hosted elsewhere"],
+        answer: 1,
+        why: "It means guests and servers must be in different VLANs with a rule between them. The other points affect cabling and the edge, not the separation.",
+      },
+    },
+    {
+      slug: "design-it",
+      title: "Design it",
+      body: [
+        "Design on paper before you open any software. An hour here saves five later.",
+        "**Groups and VLANs.** List every kind of device and decide what must be kept apart. A sensible answer for this brief is staff, phones, guests, servers and printers, cameras, and network management: six VLANs.",
+        "**Addresses.** Size each subnet for three years of growth, not for today. Use a pattern a stranger could follow. The planner from module 7 will do the arithmetic for you.",
+        { visual: "subnet-planner" },
+        "**Topology.** Two floors and 70 users point to a collapsed core: a pair of layer 3 switches, with one or two access switches per floor and two uplinks from each. Count ports: users, phones, printers, cameras and access points, plus a quarter spare.",
+        "**Edge and security.** One firewall between the provider and the core. Decide what each VLAN may reach, and write it as a small table: guests to the internet only, cameras to their recorder only, staff to servers and printers.",
+        "**Draw it twice.** The physical diagram shows devices, ports and cables. The logical diagram shows VLANs, subnets and gateways. Free tools such as draw.io are enough.",
+        "For every choice, note the reason in one line. You will need those lines in the write-up and in any interview.",
+        {
+          tip: "Find your own single points of failure now. In this brief there is one firewall and one provider line. That is acceptable for a firm of this size, as long as you say so and say what a second one would cost.",
+        },
+      ],
+      tricks: [
+        "Make the VLAN number visible in the address: VLAN 10 is 10.20.10.0/24, VLAN 20 is 10.20.20.0/24. Troubleshooting becomes much faster.",
+        "Use the same ending for every gateway, usually **.1**, and keep the first twenty addresses of each subnet out of DHCP for fixed devices.",
+        "Label every link in the diagram with the port at each end. An unlabelled diagram cannot be built from.",
+        "When you cannot decide between two options, write down both with their trade-offs and pick one. Being able to explain the choice is worth more than the choice.",
+      ],
+      check: {
+        q: "The brief says the office must keep working if any single cable fails. What does that require in the design?",
+        options: ["A faster internet line", "Two uplinks from every access switch, to two different core switches", "A bigger subnet", "A second Wi-Fi network"],
+        answer: 1,
+        why: "With two uplinks to two cores, no single cable or core switch failure cuts off an access switch.",
+      },
+    },
+    {
+      slug: "build-and-test",
+      title: "Build it and test it",
+      body: [
+        "Build the design in **Cisco Packet Tracer**, which is free through the Cisco Networking Academy. Build in layers and test each layer before starting the next. Finding a fault among ten commands is easy. Finding it among three hundred is not.",
+        "**1.** Place and cable the devices. Check that every link light is green. **2.** Create the VLANs and assign the access ports. Test: two PCs in the same VLAN can ping each other. **3.** Configure the trunks. Test: the same VLAN works across switches.",
+        "**4.** Add the VLAN gateways on the core and switch on routing. Test: PCs in different VLANs reach each other. **5.** Add DHCP. Test: a PC set to automatic gets the right range. **6.** Add the edge, NAT and a default route. Test: a PC reaches a simulated internet server.",
+        "**7.** Add the rules: guests to the internet only. Test that the blocked things really are blocked. **8.** Harden: SSH, passwords, unused ports off, port security. **9.** Save every configuration.",
+        "Then test the whole thing properly, with a table. A test is a row with four parts: what you are checking, the exact command, what should happen, and what did happen.",
+        { visual: "template-tests" },
+        "Include tests that are supposed to fail, such as a guest trying to reach the file server. Proving that something is blocked matters as much as proving that something works.",
+        "Finally, break it on purpose. Unplug an uplink and watch whether traffic keeps flowing. Write down what you saw. If something surprised you, that is the most valuable paragraph in your project.",
+        {
+          real: "If you have no Packet Tracer yet, the lab on this site can rehearse the VLAN, trunk and routing steps. The full project needs Packet Tracer, because it has DHCP, NAT, access lists and real command lines.",
+        },
+      ],
+      tricks: [
+        "Save the Packet Tracer file under a new name at the end of each step: office-step3.pkt, office-step4.pkt. When a step goes wrong you can go back one, not to the beginning.",
+        "Copy each device's **show running-config** into a text file named after the device. Those files are part of what you deliver.",
+        "When a test fails, treat it as a ticket: scope, show commands, cause, fix. Then write those four lines in your log.",
+        "Take screenshots of the important results as you go: the trunk table, a successful ping across VLANs, the blocked guest ping.",
+      ],
+      check: {
+        q: "Why should the test table include a guest PC trying to reach the file server?",
+        options: ["To check the cable", "Because proving that forbidden traffic is blocked is a requirement of the brief", "To test DHCP", "It should not, since the test is expected to fail"],
+        answer: 1,
+        why: "The brief says visitors must never reach the file server. Only a test that tries it, and fails, proves the design meets that.",
+      },
+    },
+    {
+      slug: "write-it-up",
+      title: "Write it up and show it",
+      body: [
+        "A network that exists only in a simulator file helps nobody decide to hire you. The write-up turns the work into something another person can read in five minutes.",
+        "Keep it to two pages. Lead with the requirements, then show how each decision answers one of them. Use the structure from module 7: requirement, decision, reason, trade-off.",
+        { visual: "template-writeup" },
+        "The last section, what you learned, is the one interviewers read most closely. Describe one real problem you hit: the effect, how you found the cause, and the fix. It shows how you think, which a diagram cannot.",
+        "Put everything in one place you can link to: the write-up, both diagrams, the address plan, the test table, the configuration files and the Packet Tracer file. A free GitHub repository is the usual choice, and using one also shows you know Git.",
+        "Then practise presenting it out loud in five minutes: the client and the requirements, the design and why, how you proved it works, what you would improve. Module 7 has the questions you should expect.",
+        "Tick these off as you complete them. Your ticks are saved in this browser.",
+        { visual: "capstone-checklist" },
+        {
+          real: "On your CV this becomes one line with a link: \"Designed, built and tested a six-VLAN office network for 70 users in Packet Tracer, with inter-VLAN routing, DHCP, NAT, access rules and a documented failover test.\" That line starts conversations.",
+        },
+      ],
+      tricks: [
+        "Write the README of your repository for someone with two minutes: one paragraph on what the project is, then the diagram, then links to everything else.",
+        "Remove real passwords from configuration files before you publish them, even in a lab. It is a habit employers notice.",
+        "Record yourself giving the five-minute presentation once. Hearing it back shows you exactly where you ramble.",
+        "When the first project is finished, extend it: add a branch office with a VPN, or a second provider line. Each extension is another story for an interview.",
+      ],
+      check: {
+        q: "Which part of the write-up tells an interviewer most about how you think?",
+        options: ["The list of device models", "The account of a problem you hit and how you found and fixed it", "The number of pages", "The colour of the diagram"],
+        answer: 1,
+        why: "Anyone can list equipment. Explaining how you went from a symptom to a cause shows the skill the job needs.",
+      },
+    },
+  ],
+  quiz: [
+    { q: "What should you do before opening Packet Tracer?", options: ["Buy equipment", "Design on paper: requirements, VLANs, addresses, topology", "Configure the firewall", "Write the test results"], answer: 1, why: "Decisions made on paper are cheap to change. The build should follow a plan." },
+    { q: "Why build and test in layers?", options: ["It looks more professional", "A fault is easy to find when only one thing has changed since the last test", "Packet Tracer requires it", "It uses fewer devices"], answer: 1, why: "If step 3 worked and step 4 does not, the fault is in step 4." },
+    { q: "What are the four parts of a good test?", options: ["Device, model, price, supplier", "What is tested, the command, the expected result, the real result", "Start, stop, restart, save", "Name, date, signature, stamp"], answer: 1, why: "A test must be repeatable and must say in advance what a pass looks like." },
+    { q: "The office has 45 staff and expects 70. What do you size the staff subnet for?", options: ["Exactly 45", "70 and more, so at least a /25 and commonly a /24", "A /30", "It does not matter"], answer: 1, why: "Size for the growth in the brief with room to spare. Renumbering later is expensive." },
+    { q: "What is the difference between a physical and a logical diagram?", options: ["There is none", "Physical shows devices, ports and cables. Logical shows VLANs, subnets and gateways", "Physical is drawn by hand", "Logical is only for cloud networks"], answer: 1, why: "They answer different questions: what is plugged into what, and how traffic is organised." },
+    { q: "Your design has one firewall. How do you handle that in the write-up?", options: ["Do not mention it", "Name it as a single point of failure and explain why you accepted it", "Claim it cannot fail", "Remove the firewall"], answer: 1, why: "Raising your own weak points with a reason is what a strong design defence looks like." },
+    { q: "Why simulate a failure as part of the project?", options: ["To make the project longer", "To prove the redundancy works, and to have evidence of it", "Because Packet Tracer is unreliable", "To reset the switches"], answer: 1, why: "Redundancy that has never been tested is only a drawing." },
+    { q: "Where should the finished project live?", options: ["Only on your own computer", "Somewhere you can link to from a CV, such as a GitHub repository", "In an email to yourself", "On paper"], answer: 1, why: "An employer must be able to open it. A public repository also shows that you can use Git." },
+  ],
+  tips: [
+    "Requirements first. Every later decision should point back to one of them.",
+    "Build one layer, test it, save a copy, then start the next.",
+    "Test what must work and what must be blocked, and record the real result of each.",
+    "Break it on purpose and write down what happened.",
+    "Two pages, a diagram, an address plan, a test table and the configurations. That is a portfolio.",
+    "Practise the five-minute walk-through out loud until you do not need notes.",
+  ],
+};

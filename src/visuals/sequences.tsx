@@ -71,3 +71,22 @@ export const TcpHandshake = () => (
     ]}
   />
 );
+
+export const UrlJourney = () => (
+  <Sequence
+    actors={["Your PC", "DNS server", "Gateway", "Web server"]}
+    steps={[
+      { from: 0, to: 1, label: "DNS: where is example.com?", text: "The browser needs an address, not a name. The PC asks its DNS server, unless the answer is still in its cache." },
+      { from: 1, to: 0, label: "93.184.216.34", text: "DNS returns the address. In an interview, say this first: nothing else can start without it." },
+      { from: 0, to: 0, label: "Local or remote?", text: "The PC compares the address with its own network using the subnet mask. It is a different network, so the packet must go to the default gateway." },
+      { from: 0, to: "all", label: "ARP: who has the gateway?", text: "To send a frame to the gateway the PC needs its MAC address, so it broadcasts an ARP request. The gateway replies." },
+      { from: 0, to: 2, label: "Frame to the gateway's MAC", text: "The packet is addressed to the web server's IP, inside a frame addressed to the gateway's MAC. Mention both: it shows you understand layers 2 and 3." },
+      { from: 2, to: 3, label: "Routed, with NAT", text: "The router swaps the private source address for its public one, then routers forward the packet hop by hop, each choosing the best match in its routing table." },
+      { from: 0, to: 3, label: "TCP SYN", text: "With a path in place, the PC opens a TCP connection to port 443." },
+      { from: 3, to: 0, label: "SYN-ACK, then ACK", text: "The three-way handshake completes." },
+      { from: 0, to: 3, label: "TLS handshake", text: "The two sides agree on encryption, and the server proves its identity with a certificate." },
+      { from: 0, to: 3, label: "HTTP GET /", text: "Finally the browser asks for the page." },
+      { from: 3, to: 0, label: "200 OK and the page", text: "The server sends the page back, and the browser draws it. A strong answer covers all of this in about a minute, then offers to go deeper on any step." },
+    ]}
+  />
+);

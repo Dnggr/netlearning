@@ -10,6 +10,8 @@ const groups = [
   { title: "Foundations", intro: "Start here. How networks work, from the cable up to finding faults.", from: 0, to: 6 },
   { title: "Build and design", intro: "Plan a network, configure the equipment, and reason from symptom to fix.", from: 6, to: 9 },
   { title: "Certification", intro: "The extra topics and the study plan for the CCNA exam.", from: 9, to: 10 },
+  { title: "Job skills", intro: "The practical skills employers test for: fast subnetting, finding faults on real command lines, reading captures, Linux, cloud and automation.", from: 10, to: 16 },
+  { title: "Get hired", intro: "Build a project you can show, and prepare for the interview.", from: 16, to: 18 },
 ];
 
 export function CourseList() {

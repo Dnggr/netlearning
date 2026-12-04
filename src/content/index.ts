@@ -8,6 +8,15 @@ import { module7 } from "./module7";
 import { module8 } from "./module8";
 import { module9 } from "./module9";
 import { module10 } from "./module10";
+import { module11 } from "./module11";
+import { module12 } from "./module12";
+import { module13 } from "./module13";
+import { module14 } from "./module14";
+import { module15 } from "./module15";
+import { module16 } from "./module16";
+import { module17 } from "./module17";
+import { module18 } from "./module18";
+import { tricks } from "./tricks";
 import type { Module, Question } from "./types";
 
 // The questions are written with the right answer wherever it reads best, which
@@ -26,9 +35,9 @@ function mix(question: Question): Question {
   return { ...question, options: order.map((i) => question.options[i]), answer: order.indexOf(question.answer) };
 }
 
-export const modules: Module[] = [module1, module2, module3, module4, module5, module6, module7, module8, module9, module10].map((m) => ({
+export const modules: Module[] = [module1, module2, module3, module4, module5, module6, module7, module8, module9, module10, module11, module12, module13, module14, module15, module16, module17, module18].map((m) => ({
   ...m,
-  lessons: m.lessons.map((l) => ({ ...l, check: mix(l.check) })),
+  lessons: m.lessons.map((l) => ({ ...l, check: mix(l.check), tricks: l.tricks ?? tricks[`${m.slug}/${l.slug}`] })),
   quiz: m.quiz.map(mix),
 }));
 

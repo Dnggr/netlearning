@@ -96,3 +96,63 @@ export const SecurityMatch = () => (
     ]}
   />
 );
+
+export const FilterMatch = () => (
+  <SortGame
+    prompt="Which display filter shows it?"
+    choices={["ip.addr == 10.0.0.5", "dns", "tcp.port == 443", "tcp.flags.reset == 1", "tcp.analysis.retransmission", "arp"]}
+    items={[
+      { name: "Everything to or from one server", answer: 0, why: "ip.addr matches the address as source or destination. Use ip.src or ip.dst for one direction only." },
+      { name: "Only name lookups", answer: 1, why: "Typing a protocol name by itself shows only that protocol." },
+      { name: "Only HTTPS traffic", answer: 2, why: "tcp.port matches the port on either side of the connection." },
+      { name: "Connections that were refused or aborted", answer: 3, why: "A reset flag is the fast no. This filter finds every one in a large capture at once." },
+      { name: "Signs of packet loss", answer: 4, why: "The tool marks packets it recognises as resent. A screen full of them means loss on the path." },
+      { name: "Who is asking for whose MAC address", answer: 5, why: "ARP requests and replies. Useful for finding duplicate addresses and missing gateways." },
+    ]}
+  />
+);
+
+export const LinuxMatch = () => (
+  <SortGame
+    prompt="Which Linux command does the job?"
+    choices={["ip addr", "ip route", "ss -tlnp", "dig", "systemctl status", "journalctl -u", "curl -I"]}
+    items={[
+      { name: "See this machine's IP addresses", answer: 0, why: "ip addr lists every interface with its addresses. It replaces the older ifconfig." },
+      { name: "See the default gateway", answer: 1, why: "ip route prints the routing table. The line starting with default is the gateway." },
+      { name: "See which ports programs are listening on", answer: 2, why: "ss lists sockets: t for TCP, l for listening, n for numbers, p for the program name." },
+      { name: "Ask a DNS server for a name", answer: 3, why: "dig shows the answer, which server gave it and how long it took. dig @1.1.1.1 asks a specific server." },
+      { name: "Find out whether a service is running", answer: 4, why: "systemctl status shows whether a service is active, since when, and its last few log lines." },
+      { name: "Read the log of one service", answer: 5, why: "journalctl -u nginx shows everything that service has logged. Add -f to follow it live." },
+      { name: "Test whether a web server answers", answer: 6, why: "curl -I fetches only the response headers. A 200 means the web server works, whatever the browser says." },
+    ]}
+  />
+);
+
+export const CloudMatch = () => (
+  <SortGame
+    prompt="Which cloud part does the job?"
+    choices={["Security group", "Route table", "Internet gateway", "NAT gateway", "Load balancer", "VPN gateway"]}
+    items={[
+      { name: "Allow only port 443 in to the web servers", answer: 0, why: "A security group is a stateful firewall around an instance. Allow the request in and the reply is let out automatically." },
+      { name: "Decide where a subnet sends traffic for other networks", answer: 1, why: "Each subnet is tied to a route table. It is the same idea as a router's routing table." },
+      { name: "Make a subnet reachable from the internet", answer: 2, why: "A subnet is public only when its route table sends 0.0.0.0/0 to an internet gateway." },
+      { name: "Let private servers download updates without being reachable", answer: 3, why: "A NAT gateway lets connections out from private subnets and lets only the replies back in." },
+      { name: "Spread visitors over four servers and skip a broken one", answer: 4, why: "A load balancer shares connections out and runs health checks, so a failed server stops receiving traffic." },
+      { name: "Join the office network to the cloud network privately", answer: 5, why: "A site-to-site VPN builds an encrypted tunnel between the office router and the cloud network." },
+    ]}
+  />
+);
+
+export const ToolMatch = () => (
+  <SortGame
+    prompt="Which tool fits best?"
+    choices={["Python with Netmiko", "Ansible", "Terraform", "Git", "A REST API"]}
+    items={[
+      { name: "Log in to 200 switches and collect one show command", answer: 0, why: "A short script that loops over devices and sends commands over SSH is exactly what Netmiko is for." },
+      { name: "Make sure the same VLANs and settings exist on every switch, and keep them that way", answer: 1, why: "Ansible describes the state you want and changes only what differs. It needs no software on the devices." },
+      { name: "Build a cloud network with subnets, gateways and firewalls from a file", answer: 2, why: "Terraform creates and changes infrastructure from a description, and can show you the plan before it acts." },
+      { name: "Keep every version of your configurations and see who changed what", answer: 3, why: "Git records every change with an author, a date and a message, and lets you go back." },
+      { name: "Let a monitoring program read interface counters from a controller", answer: 4, why: "A REST API lets programs ask for data with GET and receive it as JSON." },
+    ]}
+  />
+);

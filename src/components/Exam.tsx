@@ -8,8 +8,8 @@ import { Review } from "./Review";
 
 const PASS = 70;
 const sizes = [
-  { name: "Quick test", perModule: 2, minutes: 15 },
-  { name: "Full test", perModule: 4, minutes: 30 },
+  { name: "Quick test", perModule: 2, minutes: 20 },
+  { name: "Full test", perModule: 4, minutes: 45 },
 ];
 
 type ExamQuestion = Question & { module: string; slug: string };

@@ -49,14 +49,45 @@ export type VisualKey =
   | "ospf-path"
   | "acl-tester"
   | "security-match"
-  | "ccna-checklist";
+  | "ccna-checklist"
+  | "subnet-trainer"
+  | "cli-healthy"
+  | "cli-wrong-vlan"
+  | "cli-trunk"
+  | "cli-errdisabled"
+  | "cli-shutdown"
+  | "cli-route"
+  | "cli-acl"
+  | "linux-explore"
+  | "linux-service"
+  | "linux-dns"
+  | "capture-web"
+  | "capture-dns"
+  | "capture-refused"
+  | "capture-timeout"
+  | "capture-loss"
+  | "filter-match"
+  | "linux-match"
+  | "cloud-match"
+  | "tool-match"
+  | "cloud-tiers"
+  | "code-json"
+  | "code-python"
+  | "code-ansible"
+  | "template-tests"
+  | "template-writeup"
+  | "capstone-checklist"
+  | "technical-cards"
+  | "behavioural-cards"
+  | "url-journey";
 
 export type Question = { q: string; options: string[]; answer: number; why: string };
 
 // A plain string is a paragraph; **double stars** mark a key term.
 export type Block = string | { visual: VisualKey } | { tip: string } | { real: string };
 
-export type Lesson = { slug: string; title: string; body: Block[]; check: Question };
+// tricks: short, practical tips and memory aids for this lesson, shown before the quick check.
+export type Lesson = { slug: string; title: string; body: Block[]; check: Question; tricks?: string[] };
 
 export type Module = {
   slug: string;

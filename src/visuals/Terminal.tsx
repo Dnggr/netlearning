@@ -112,7 +112,7 @@ export function Terminal({ scenario }: { scenario: Scenario }) {
       <div ref={screen} role="log" aria-label="Command output" className="h-72 overflow-y-auto rounded-t-lg bg-ink p-3 font-mono text-sm whitespace-pre-wrap text-white">
         {history.length === 0 && <p className="text-line">Type a command below, or select one of the suggestions. Try ipconfig first.</p>}
         {history.map((entry, i) => (
-          <div key={i} className="mb-3">
+          <div key={i} className="pop mb-3">
             <p className="text-pair-orange">C:\&gt; {entry.input}</p>
             {entry.output.map((line, j) => (
               <p key={j} className="min-h-[1.2em]">
@@ -134,11 +134,11 @@ export function Terminal({ scenario }: { scenario: Scenario }) {
           <span className="sr-only">Command</span>
           <input value={input} onChange={(e) => setInput(e.target.value)} autoCapitalize="off" autoCorrect="off" spellCheck={false} className="w-full min-w-0 py-2 outline-none" />
         </label>
-        <button className="btn rounded-none rounded-br-md">Run</button>
+        <button className="btn btn-flat rounded-none rounded-br-md">Run</button>
       </form>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {suggestions.map((s) => (
-          <button key={s} className="rounded-md border-2 border-line bg-surface px-2 py-1 font-mono text-sm hover:border-ink" onClick={() => submit(s)}>
+          <button key={s} className="cursor-pointer rounded-md border-2 border-line bg-surface px-2 py-1 font-mono text-sm transition-transform hover:-translate-y-0.5 hover:border-ink" onClick={() => submit(s)}>
             {s}
           </button>
         ))}

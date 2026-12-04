@@ -19,7 +19,7 @@ export function LessonList({ slug, current }: { slug: string; current?: string }
             <Link
               href={`/learn/${slug}/${lesson.slug}`}
               aria-current={lesson.slug === current ? "page" : undefined}
-              className={lesson.slug === current ? "font-bold" : "underline underline-offset-4"}
+              className={`inline-block transition-transform hover:translate-x-1 ${lesson.slug === current ? "font-bold" : "underline underline-offset-4"}`}
             >
               {lesson.title}
               {done && <span className="sr-only"> (done)</span>}

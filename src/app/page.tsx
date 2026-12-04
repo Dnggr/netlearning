@@ -1,31 +1,44 @@
-import Link from "next/link";
-import { CourseList } from "@/components/CourseList";
-import { ready } from "@/content";
+import { Hardware } from "@/components/Hardware";
+import { ContinueButton, HomePanels } from "@/components/HomePanels";
+import { NetworkArt } from "@/components/NetworkArt";
 import { Visual } from "@/visuals";
 
 export default function Home() {
-  const first = ready[0];
   return (
     <>
-      <section>
-        <h1 className="max-w-3xl text-5xl sm:text-7xl">Send your first packet.</h1>
-        <p className="mt-5 max-w-[58ch] text-xl">
-          Type a message and watch it cross a network. Then learn why each step works the way it does, with
-          something to click, break or build in every lesson.
-        </p>
-        <Visual name="packet-journey" />
-        <Link className="btn text-xl" href={`/learn/${first.slug}/${first.lessons[0].slug}`}>
-          Start the first lesson
-        </Link>
+      <section className="grid items-center gap-8 md:grid-cols-[1.2fr_1fr]">
+        <div>
+          <h1 className="rise text-5xl sm:text-7xl">Send your first packet.</h1>
+          <p className="rise mt-5 max-w-[52ch] text-xl" style={{ animationDelay: "120ms" }}>
+            Learn how networks work by using one. Every lesson has something to click, break or build, and nothing
+            to install.
+          </p>
+          <div className="rise mt-7" style={{ animationDelay: "240ms" }}>
+            <ContinueButton />
+          </div>
+        </div>
+        <div className="rise" style={{ animationDelay: "200ms" }}>
+          <NetworkArt />
+        </div>
       </section>
 
-      <section id="course" className="mt-20 scroll-mt-6">
-        <h2 className="text-4xl">The course</h2>
-        <p className="mt-3 mb-6 max-w-[58ch]">
-          A network cable has eight wires, and this course has eight parts. A light turns green for every lesson
-          you finish.
-        </p>
-        <CourseList />
+      <div className="cable my-14 rounded-full" aria-hidden />
+
+      <section className="reveal">
+        <h2 className="text-4xl">Try it now</h2>
+        <p className="mt-3 max-w-[58ch]">Type a message, send it, and follow it from your computer to a server.</p>
+        <Visual name="packet-journey" />
+      </section>
+
+      <section className="reveal mt-20">
+        <h2 className="mb-6 text-4xl">Pick where to go</h2>
+        <HomePanels />
+      </section>
+
+      <section className="reveal mt-20">
+        <h2 className="text-4xl">Meet the hardware</h2>
+        <p className="mt-3 mb-6 max-w-[58ch]">Five things make up almost every network. Select one to see what it does.</p>
+        <Hardware />
       </section>
     </>
   );

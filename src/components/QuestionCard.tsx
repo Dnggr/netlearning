@@ -23,8 +23,8 @@ export function QuestionCard({
       <div className="mt-3 grid gap-2">
         {question.options.map((option, i) => {
           let border = "border-line";
-          if (reveal && i === question.answer) border = "border-pair-green";
-          else if (picked === i) border = "border-pair-brown";
+          if (reveal && i === question.answer) border = "border-pair-green bg-pair-green/10 pop";
+          else if (picked === i) border = "border-pair-brown shake";
           return (
             <button
               key={option}
@@ -33,7 +33,7 @@ export function QuestionCard({
                 setPicked(i);
                 onAnswer?.(i === question.answer);
               }}
-              className={`rounded-lg border-2 bg-surface px-4 py-3 text-left ${border} ${picked === null ? "cursor-pointer hover:border-ink" : ""}`}
+              className={`rounded-lg border-2 bg-surface px-4 py-3 text-left transition-transform ${border} ${picked === null ? "cursor-pointer hover:translate-x-1 hover:border-ink" : ""}`}
             >
               {option}
             </button>
@@ -42,7 +42,7 @@ export function QuestionCard({
       </div>
       <div role="status" className="mt-3">
         {picked !== null && (
-          <p>
+          <p className="pop">
             <strong>{correct ? "Correct." : "Not quite."}</strong> {reveal && question.why}
           </p>
         )}

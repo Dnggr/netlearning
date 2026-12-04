@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ready } from "@/content";
 import type { Question } from "@/content/types";
 import { markDone, saveQuiz, useProgress } from "@/lib/progress";
+import { Burst } from "./Burst";
 
 const PER_MODULE = 4;
 const MINUTES = 20;
@@ -56,9 +57,21 @@ export function Exam() {
   if (!paper) {
     return (
       <div className="max-w-[65ch]">
+        <dl className="mb-6 grid grid-cols-3 gap-3 text-center">
+          {[
+            [ready.length * PER_MODULE, "questions"],
+            [MINUTES, "minutes"],
+            [`${PASS}%`, "to pass"],
+          ].map(([value, label], i) => (
+            <div key={label} className="card rise p-3" style={{ animationDelay: `${i * 90}ms` }}>
+              <dd className="font-display text-4xl font-bold sm:text-5xl">{value}</dd>
+              <dt className="text-base">{label}</dt>
+            </div>
+          ))}
+        </dl>
         <p>
-          {ready.length * PER_MODULE} questions, {PER_MODULE} from each module, in {MINUTES} minutes. You see your score
-          and the explanations at the end, not after each question. You need {PASS}% to pass.
+          {PER_MODULE} questions come from each module. You see your score and the explanations at the end, not after
+          each question.
         </p>
         {best !== undefined && <p className="mt-2 font-bold">Your best score so far: {best}%</p>}
         <button className="btn mt-6 text-xl" onClick={start}>
@@ -75,7 +88,9 @@ export function Exam() {
     return (
       <div className="max-w-3xl">
         <div role="status">
-          <p className="font-display text-6xl font-bold">{percent}%</p>
+          <p className="pop relative inline-block font-display text-7xl font-bold">
+            {percent}%{percent >= PASS && <Burst />}
+          </p>
           <p className="mt-2 text-xl">
             {correct} of {paper.length} correct. {percent >= PASS ? "You passed." : `You need ${PASS}% to pass.`}
           </p>
@@ -150,17 +165,19 @@ export function Exam() {
         </span>
       </p>
       <div className="mt-1 h-2 rounded-full bg-line" aria-hidden>
-        <div className="h-2 rounded-full bg-ink" style={{ width: `${(index / paper.length) * 100}%` }} />
+        <div className="h-2 rounded-full bg-ink transition-[width] duration-500" style={{ width: `${(index / paper.length) * 100}%` }} />
       </div>
 
-      <p className="mt-6 text-xl font-bold">{question.q}</p>
+      <p key={index} className="pop mt-6 text-xl font-bold">
+        {question.q}
+      </p>
       <div className="mt-4 grid gap-2">
         {question.options.map((option, i) => (
           <button
             key={option}
             aria-pressed={picked === i}
             onClick={() => setPicked(i)}
-            className={`cursor-pointer rounded-lg border-2 px-4 py-3 text-left ${picked === i ? "border-ink bg-ink text-white" : "border-line bg-surface hover:border-ink"}`}
+            className={`cursor-pointer rounded-lg border-2 px-4 py-3 text-left transition-transform hover:translate-x-1 ${picked === i ? "border-ink bg-ink text-white" : "border-line bg-surface hover:border-ink"}`}
           >
             {option}
           </button>

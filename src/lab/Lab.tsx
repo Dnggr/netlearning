@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { Burst } from "@/components/Burst";
 import { markDone, useProgress } from "@/lib/progress";
 import { Device as Glyph, press } from "@/visuals/Device";
 import { blank, challenges } from "./challenges";
@@ -195,7 +196,7 @@ export function Lab() {
           <svg
             ref={svg}
             viewBox={`0 0 ${W} ${H}`}
-            className="mt-3 w-full touch-none rounded-xl border-2 border-ink bg-surface"
+            className="mt-3 w-full touch-none rounded-xl border-2 border-ink bg-surface shadow-[5px_5px_0_var(--color-ink)]"
             onPointerMove={move}
             onPointerUp={() => (dragging.current = null)}
             onPointerLeave={() => (dragging.current = null)}
@@ -301,13 +302,19 @@ export function Lab() {
             {finished && (
               <>
                 <strong>{run.result.ok ? "Ping succeeded." : "Ping failed."}</strong> {run.result.why}
-                {run.result.ok && challenge && progress.done.includes(`lab/${challenge.slug}`) && " Challenge solved."}
+                {run.result.ok && challenge && progress.done.includes(`lab/${challenge.slug}`) && (
+                  <span className="pop relative ml-2 inline-flex items-center gap-2 rounded-full border-2 border-ink bg-surface px-3 font-bold">
+                    <span className="led led-on" aria-hidden />
+                    Challenge solved
+                    <Burst />
+                  </span>
+                )}
               </>
             )}
           </p>
         </div>
 
-        <aside className="space-y-3 self-start rounded-xl border-2 border-ink bg-surface p-4">
+        <aside key={selected} className="pop space-y-3 self-start rounded-xl border-2 border-ink bg-surface p-4 shadow-[5px_5px_0_var(--color-ink)]">
           {!device && !cable && <p>Select a device or a cable to see its settings.</p>}
 
           {cable && (

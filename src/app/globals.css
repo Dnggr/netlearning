@@ -16,7 +16,7 @@
 }
 
 body {
-  background: var(--color-panel);
+  background: var(--color-panel) radial-gradient(var(--color-line) 1px, transparent 1.5px) 0 0 / 22px 22px;
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: 1.125rem;
@@ -39,9 +39,10 @@ h3 {
 }
 
 @layer components {
+  /* Buttons sit on a hard shadow and press down into it. */
   .btn {
-    white-space: nowrap;
     display: inline-block;
+    white-space: nowrap;
     border-radius: 0.5rem;
     border: 2px solid var(--color-ink);
     background: var(--color-ink);
@@ -49,15 +50,55 @@ h3 {
     padding: 0.5rem 1.1rem;
     font-weight: 700;
     cursor: pointer;
+    box-shadow: 0 4px 0 var(--color-pair-orange);
+    transition: transform 90ms, box-shadow 90ms;
   }
   .btn-quiet {
     background: var(--color-surface);
     color: var(--color-ink);
+    box-shadow: 0 4px 0 var(--color-ink);
+  }
+  .btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 var(--color-pair-orange);
+  }
+  .btn-quiet:hover:not(:disabled) {
+    box-shadow: 0 6px 0 var(--color-ink);
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 var(--color-ink);
   }
   .btn:disabled {
     opacity: 0.4;
     cursor: default;
+    box-shadow: none;
   }
+  .btn-flat,
+  .btn-flat:hover:not(:disabled),
+  .btn-flat:active:not(:disabled) {
+    box-shadow: none;
+    transform: none;
+  }
+
+  .card {
+    display: block;
+    border: 2px solid var(--color-ink);
+    border-radius: 0.75rem;
+    background: var(--color-surface);
+    box-shadow: 5px 5px 0 var(--color-ink);
+    transition: transform 140ms, box-shadow 140ms;
+  }
+  a.card:hover,
+  .card-lift:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 8px 8px 0 var(--color-pair-orange);
+  }
+  a.card:active {
+    transform: translate(3px, 3px);
+    box-shadow: 2px 2px 0 var(--color-ink);
+  }
+
   .led {
     display: inline-block;
     width: 0.75rem;
@@ -69,12 +110,122 @@ h3 {
   .led-on {
     background: var(--color-pair-green);
     box-shadow: 0 0 0 3px rgb(46 155 87 / 0.25);
+    animation: led-on 600ms ease-out;
+  }
+  /* Flickers like the activity light on a network port. */
+  .led-blink {
+    animation: blink 2.6s steps(1) infinite;
+  }
+
+  /* A strip of the four pair colours that slides, like data moving down a cable. */
+  .cable {
+    height: 10px;
+    border-block: 2px solid var(--color-ink);
+    background: repeating-linear-gradient(
+        90deg,
+        var(--color-pair-orange) 0 40px,
+        #fff 40px 52px,
+        var(--color-pair-green) 52px 92px,
+        #fff 92px 104px,
+        var(--color-pair-blue) 104px 144px,
+        #fff 144px 156px,
+        var(--color-pair-brown) 156px 196px,
+        #fff 196px 208px
+      )
+      0 0 / 208px 100%;
+    animation: flow 3s linear infinite;
+  }
+
+  .pop {
+    animation: pop 320ms cubic-bezier(0.2, 1.6, 0.4, 1);
+  }
+  .shake {
+    animation: shake 380ms;
+  }
+  .rise {
+    animation: rise 600ms ease-out both;
+  }
+  .wiggle:hover svg {
+    animation: wiggle 500ms;
+  }
+  .spin-slow {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: spin 8s linear infinite;
+  }
+
+  .burst {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    pointer-events: none;
+  }
+  .burst i {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    border: 1.5px solid var(--color-ink);
+    animation: burst 1000ms ease-out forwards;
+  }
+}
+
+@keyframes led-on {
+  0% {
+    transform: scale(0.4);
+    box-shadow: 0 0 0 0 rgb(46 155 87 / 0.9);
+  }
+  60% {
+    transform: scale(1.5);
+    box-shadow: 0 0 0 10px rgb(46 155 87 / 0);
+  }
+}
+@keyframes blink {
+  0%, 12%, 20%, 46%, 54%, 100% { opacity: 1; }
+  8%, 16%, 50% { opacity: 0.25; }
+}
+@keyframes flow {
+  to { background-position: 208px 0; }
+}
+@keyframes pop {
+  from { transform: scale(0.85); opacity: 0; }
+}
+@keyframes shake {
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
+}
+@keyframes rise {
+  from { transform: translateY(24px); opacity: 0; }
+}
+@keyframes wiggle {
+  25% { transform: rotate(-8deg) scale(1.1); }
+  75% { transform: rotate(8deg) scale(1.1); }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes burst {
+  from { transform: rotate(var(--angle)) translateX(0) scale(1); opacity: 1; }
+  to { transform: rotate(var(--angle)) translateX(var(--reach)) scale(0.4); opacity: 0; }
+}
+
+/* Sections slide up as they scroll into view, where the browser supports it. */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 45%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .motion-only {
+    display: none;
+  }
   * {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-timeline: auto !important;
   }
 }

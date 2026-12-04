@@ -17,7 +17,7 @@ function renderBlock(block: Block, i: number) {
   if ("visual" in block) return <Visual key={i} name={block.visual} />;
   const tip = "tip" in block;
   return (
-    <aside key={i} className={`border-l-8 bg-surface px-5 py-4 ${tip ? "border-pair-green" : "border-pair-orange"}`}>
+    <aside key={i} className={`reveal border-l-8 bg-surface px-5 py-4 ${tip ? "border-pair-green" : "border-pair-orange"}`}>
       <p className="font-bold">{tip ? "Tip" : "In real life"}</p>
       <p>{tip ? block.tip : block.real}</p>
     </aside>
@@ -42,7 +42,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[module]/
       </nav>
 
       <article className="max-w-3xl min-w-0">
-        <h1 className="mb-6 text-4xl sm:text-5xl">{lesson.title}</h1>
+        <h1 className="rise mb-6 text-4xl sm:text-5xl">{lesson.title}</h1>
         <div className="space-y-5">{lesson.body.map(renderBlock)}</div>
 
         <section className="mt-12 border-t-2 border-ink pt-6">

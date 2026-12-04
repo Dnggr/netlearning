@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Burst } from "@/components/Burst";
 import { wires, wireStyle } from "@/lib/wire";
 
 export function CableBuilder() {
@@ -26,7 +27,7 @@ export function CableBuilder() {
                 onClick={() => pick(pin)}
                 aria-pressed={selected === pin}
                 aria-label={`Pin ${pin + 1}: ${wires[wire].name}`}
-                className={`block h-28 w-7 cursor-pointer rounded-b border-2 border-t-0 border-ink sm:w-9 ${selected === pin ? "outline-3 outline-offset-2 outline-pair-blue" : ""}`}
+                className={`block h-28 w-7 cursor-pointer rounded-b border-2 border-t-0 border-ink transition-transform hover:translate-y-1 sm:w-9 ${selected === pin ? "translate-y-3 outline-3 outline-offset-2 outline-pair-blue" : ""}`}
                 style={wireStyle(wires[wire])}
               />
               <span className="font-mono text-sm">{pin + 1}</span>
@@ -34,8 +35,9 @@ export function CableBuilder() {
           ))}
         </div>
       </div>
-      <p role="status" className="mt-3 flex items-center gap-2 font-bold">
+      <p role="status" className="relative mt-3 flex w-fit items-center gap-2 font-bold">
         <span className={`led ${inPlace === 8 ? "led-on" : ""}`} aria-hidden />
+        {inPlace === 8 && <Burst />}
         {inPlace === 8 ? "Link up. You wired a T568B plug." : `${inPlace} of 8 wires in place`}
       </p>
       <p className="mt-1 text-base text-muted">

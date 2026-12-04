@@ -55,6 +55,6 @@ const visuals: Record<VisualKey, ComponentType> = {
 
 export function Visual({ name }: { name: VisualKey }) {
   return (
-    <figure className="my-8 rounded-xl border-2 border-ink bg-surface p-4 sm:p-6">{createElement(visuals[name])}</figure>
+    <figure className="my-8 rounded-xl border-2 border-ink bg-surface p-4 shadow-[5px_5px_0_var(--color-ink)] sm:p-6">{createElement(visuals[name])}</figure>
   );
 }

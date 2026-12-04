@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Question } from "@/content/types";
 import { saveQuiz } from "@/lib/progress";
+import { Burst } from "./Burst";
 import { QuestionCard } from "./QuestionCard";
 
 const PASS = 70;
@@ -16,8 +17,9 @@ export function Quiz({ slug, questions }: { slug: string; questions: Question[] 
     const percent = Math.round((score / questions.length) * 100);
     return (
       <div role="status">
-        <p className="font-display text-5xl font-bold">
+        <p className="pop relative inline-block font-display text-6xl font-bold">
           {score} of {questions.length}
+          {percent >= PASS && <Burst />}
         </p>
         <p className="mt-3">
           {percent >= PASS
@@ -48,7 +50,10 @@ export function Quiz({ slug, questions }: { slug: string; questions: Question[] 
       <p className="text-base text-muted">
         Question {index + 1} of {questions.length}
       </p>
-      <div className="mt-2">
+      <div className="mt-1 h-2 rounded-full bg-line" aria-hidden>
+        <div className="h-2 rounded-full bg-ink transition-[width] duration-500" style={{ width: `${(index / questions.length) * 100}%` }} />
+      </div>
+      <div key={index} className="pop mt-4">
         <QuestionCard
           key={index}
           question={questions[index]}

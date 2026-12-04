@@ -22,9 +22,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <span className="led led-on" aria-hidden />
               NetLearning
             </Link>
-            <Link href="/#course" className="font-bold underline underline-offset-4">
-              Course
-            </Link>
+            <nav className="flex gap-5 font-bold underline underline-offset-4">
+              <Link href="/#course">Course</Link>
+              <Link href="/lab">Lab</Link>
+            </nav>
           </div>
         </header>
         <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10">{children}</main>

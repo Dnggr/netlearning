@@ -1,12 +1,23 @@
 "use client";
 import Link from "next/link";
 import { modules } from "@/content";
+import { challenges } from "@/lab/challenges";
 import { useProgress } from "@/lib/progress";
 import { wires, wireStyle } from "@/lib/wire";
 
 const extras = [
-  { title: "The lab", summary: "Build your own network: place devices, cable them, set addresses and send a ping." },
-  { title: "Final exam", summary: "A timed exam drawn from every module, with a score for each one." },
+  {
+    title: "The lab",
+    summary: "Build your own network: place devices, cable them, set addresses and send a ping.",
+    href: "/lab" as string | undefined,
+    lessons: challenges.map((c) => `lab/${c.slug}`),
+  },
+  {
+    title: "Final exam",
+    summary: "A timed exam drawn from every module, with a score for each one.",
+    href: undefined,
+    lessons: [],
+  },
 ];
 
 // Eight parts of the course, one per wire of a network cable, in pin order.
@@ -19,7 +30,7 @@ export function CourseList() {
       href: m.lessons.length ? `/learn/${m.slug}` : undefined,
       lessons: m.lessons.map((l) => `${m.slug}/${l.slug}`),
     })),
-    ...extras.map((e) => ({ ...e, href: undefined, lessons: [] as string[] })),
+    ...extras,
   ];
 
   return (

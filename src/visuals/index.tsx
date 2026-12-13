@@ -1,132 +1,126 @@
 "use client";
+import dynamic from "next/dynamic";
 import { createElement, type ComponentType } from "react";
 import type { VisualKey } from "@/content/types";
-import { BitFlipper } from "./BitFlipper";
-import { CableBuilder } from "./CableBuilder";
-import { Encapsulation } from "./Encapsulation";
-import { HubVsSwitch } from "./HubVsSwitch";
-import { LayerDepth } from "./LayerDepth";
-import { LayerStack } from "./LayerStack";
-import { NetworkScale } from "./NetworkScale";
-import { PacketJourney } from "./PacketJourney";
-import { TopologyBreaker } from "./TopologyBreaker";
-import { FaultLadder } from "./FaultLadder";
-import { FaultRouting, FaultSwitching, LayerSort, PortMatch, SecurityMatch, StandardsMatch } from "./games";
-import { IpAnatomy } from "./IpAnatomy";
-import { Ipv6Shortener } from "./Ipv6Shortener";
-import { MacLearning } from "./MacLearning";
-import { RouteLookup } from "./RouteLookup";
-import { SameNetwork } from "./SameNetwork";
-import { Arp, Dhcp, Dns, Nat, TcpHandshake } from "./sequences";
-import { SubnetSlicer } from "./SubnetSlicer";
-import { FreeTerminal, TicketDhcp, TicketDns, TicketGateway } from "./terminals";
-import { Vlan } from "./Vlan";
-import { AclTester } from "./AclTester";
-import { CcnaChecklist } from "./CcnaChecklist";
-import { CcnaMap } from "./CcnaMap";
-import { DefenseCards } from "./DefenseCards";
-import { EtherChannel } from "./EtherChannel";
-import { FaultLibrary } from "./FaultLibrary";
-import { FirewallZones } from "./FirewallZones";
-import { DesignSize, Hierarchy } from "./Hierarchy";
-import { IosBasics, IosDhcp, IosRouter, IosSecure, IosStick, IosTrunk, IosVlans } from "./ios";
-import { OspfPath } from "./OspfPath";
-import { Stp } from "./Stp";
-import { SubnetPlanner } from "./SubnetPlanner";
 
-import { SubnetTrainer } from "./SubnetTrainer";
-import { CliAcl, CliErrDisabled, CliHealthy, CliRoute, CliShutdown, CliTrunk, CliWrongVlan, LinuxDns, LinuxExplore, LinuxService } from "./consoles";
-import { CaptureDns, CaptureLoss, CaptureRefused, CaptureTimeout, CaptureWeb } from "./captures";
-import { CloudMatch, FilterMatch, LinuxMatch, ToolMatch } from "./games";
-import { CloudTiers } from "./Hierarchy";
-import { CodeAnsible, CodeJson, CodePython } from "./code";
-import { TemplateTests, TemplateWriteup } from "./templates";
-import { CapstoneChecklist } from "./CcnaChecklist";
-import { BehaviouralCards, TechnicalCards } from "./DefenseCards";
-import { UrlJourney } from "./sequences";
-
+// Every visual is loaded on demand, so a lesson sends the browser the code for its own visuals
+// and not for all of them. Each one is still drawn on the server first, so nothing pops in late.
 const visuals: Record<VisualKey, ComponentType> = {
-  "packet-journey": PacketJourney,
-  "hub-vs-switch": HubVsSwitch,
-  "cable-builder": CableBuilder,
-  "topology-breaker": TopologyBreaker,
-  "network-scale": NetworkScale,
-  "layer-stack": LayerStack,
-  "encapsulation": Encapsulation,
-  "layer-depth": LayerDepth,
-  "layer-sort": LayerSort,
-  "bit-flipper": BitFlipper,
-  "ip-anatomy": IpAnatomy,
-  "subnet-slicer": SubnetSlicer,
-  "same-network": SameNetwork,
-  "ipv6-shortener": Ipv6Shortener,
-  "mac-learning": MacLearning,
-  "arp": Arp,
-  "vlan": Vlan,
-  "route-lookup": RouteLookup,
-  "nat": Nat,
-  "dhcp": Dhcp,
-  "dns": Dns,
-  "tcp-handshake": TcpHandshake,
-  "port-match": PortMatch,
-  "fault-ladder": FaultLadder,
-  "terminal": FreeTerminal,
-  "ticket-dns": TicketDns,
-  "ticket-dhcp": TicketDhcp,
-  "ticket-gateway": TicketGateway,
-  "hierarchy": Hierarchy,
-  "design-size": DesignSize,
-  "firewall-zones": FirewallZones,
-  "subnet-planner": SubnetPlanner,
-  "standards-match": StandardsMatch,
-  "defense-cards": DefenseCards,
-  "ios-basics": IosBasics,
-  "ios-vlans": IosVlans,
-  "ios-trunk": IosTrunk,
-  "ios-stick": IosStick,
-  "ios-router": IosRouter,
-  "ios-dhcp": IosDhcp,
-  "ios-secure": IosSecure,
-  "fault-library": FaultLibrary,
-  "fault-switching": FaultSwitching,
-  "fault-routing": FaultRouting,
-  "ccna-map": CcnaMap,
-  "stp": Stp,
-  "etherchannel": EtherChannel,
-  "ospf-path": OspfPath,
-  "acl-tester": AclTester,
-  "security-match": SecurityMatch,
-  "ccna-checklist": CcnaChecklist,
-  "subnet-trainer": SubnetTrainer,
-  "cli-healthy": CliHealthy,
-  "cli-wrong-vlan": CliWrongVlan,
-  "cli-trunk": CliTrunk,
-  "cli-errdisabled": CliErrDisabled,
-  "cli-shutdown": CliShutdown,
-  "cli-route": CliRoute,
-  "cli-acl": CliAcl,
-  "linux-explore": LinuxExplore,
-  "linux-service": LinuxService,
-  "linux-dns": LinuxDns,
-  "capture-web": CaptureWeb,
-  "capture-dns": CaptureDns,
-  "capture-refused": CaptureRefused,
-  "capture-timeout": CaptureTimeout,
-  "capture-loss": CaptureLoss,
-  "filter-match": FilterMatch,
-  "linux-match": LinuxMatch,
-  "cloud-match": CloudMatch,
-  "tool-match": ToolMatch,
-  "cloud-tiers": CloudTiers,
-  "code-json": CodeJson,
-  "code-python": CodePython,
-  "code-ansible": CodeAnsible,
-  "template-tests": TemplateTests,
-  "template-writeup": TemplateWriteup,
-  "capstone-checklist": CapstoneChecklist,
-  "technical-cards": TechnicalCards,
-  "behavioural-cards": BehaviouralCards,
-  "url-journey": UrlJourney,
+  "packet-journey": dynamic(() => import("./PacketJourney").then((m) => m.PacketJourney)),
+  "hub-vs-switch": dynamic(() => import("./HubVsSwitch").then((m) => m.HubVsSwitch)),
+  "cable-builder": dynamic(() => import("./CableBuilder").then((m) => m.CableBuilder)),
+  "topology-breaker": dynamic(() => import("./TopologyBreaker").then((m) => m.TopologyBreaker)),
+  "network-scale": dynamic(() => import("./NetworkScale").then((m) => m.NetworkScale)),
+  "layer-stack": dynamic(() => import("./LayerStack").then((m) => m.LayerStack)),
+  "encapsulation": dynamic(() => import("./Encapsulation").then((m) => m.Encapsulation)),
+  "layer-depth": dynamic(() => import("./LayerDepth").then((m) => m.LayerDepth)),
+  "layer-sort": dynamic(() => import("./games").then((m) => m.LayerSort)),
+  "bit-flipper": dynamic(() => import("./BitFlipper").then((m) => m.BitFlipper)),
+  "ip-anatomy": dynamic(() => import("./IpAnatomy").then((m) => m.IpAnatomy)),
+  "subnet-slicer": dynamic(() => import("./SubnetSlicer").then((m) => m.SubnetSlicer)),
+  "same-network": dynamic(() => import("./SameNetwork").then((m) => m.SameNetwork)),
+  "ipv6-shortener": dynamic(() => import("./Ipv6Shortener").then((m) => m.Ipv6Shortener)),
+  "mac-learning": dynamic(() => import("./MacLearning").then((m) => m.MacLearning)),
+  "arp": dynamic(() => import("./sequences").then((m) => m.Arp)),
+  "vlan": dynamic(() => import("./Vlan").then((m) => m.Vlan)),
+  "route-lookup": dynamic(() => import("./RouteLookup").then((m) => m.RouteLookup)),
+  "nat": dynamic(() => import("./sequences").then((m) => m.Nat)),
+  "dhcp": dynamic(() => import("./sequences").then((m) => m.Dhcp)),
+  "dns": dynamic(() => import("./sequences").then((m) => m.Dns)),
+  "tcp-handshake": dynamic(() => import("./sequences").then((m) => m.TcpHandshake)),
+  "port-match": dynamic(() => import("./games").then((m) => m.PortMatch)),
+  "fault-ladder": dynamic(() => import("./FaultLadder").then((m) => m.FaultLadder)),
+  "terminal": dynamic(() => import("./terminals").then((m) => m.FreeTerminal)),
+  "ticket-dns": dynamic(() => import("./terminals").then((m) => m.TicketDns)),
+  "ticket-dhcp": dynamic(() => import("./terminals").then((m) => m.TicketDhcp)),
+  "ticket-gateway": dynamic(() => import("./terminals").then((m) => m.TicketGateway)),
+  "hierarchy": dynamic(() => import("./Hierarchy").then((m) => m.Hierarchy)),
+  "design-size": dynamic(() => import("./Hierarchy").then((m) => m.DesignSize)),
+  "firewall-zones": dynamic(() => import("./FirewallZones").then((m) => m.FirewallZones)),
+  "subnet-planner": dynamic(() => import("./SubnetPlanner").then((m) => m.SubnetPlanner)),
+  "standards-match": dynamic(() => import("./games").then((m) => m.StandardsMatch)),
+  "defense-cards": dynamic(() => import("./DefenseCards").then((m) => m.DefenseCards)),
+  "ios-basics": dynamic(() => import("./ios").then((m) => m.IosBasics)),
+  "ios-vlans": dynamic(() => import("./ios").then((m) => m.IosVlans)),
+  "ios-trunk": dynamic(() => import("./ios").then((m) => m.IosTrunk)),
+  "ios-stick": dynamic(() => import("./ios").then((m) => m.IosStick)),
+  "ios-router": dynamic(() => import("./ios").then((m) => m.IosRouter)),
+  "ios-dhcp": dynamic(() => import("./ios").then((m) => m.IosDhcp)),
+  "ios-secure": dynamic(() => import("./ios").then((m) => m.IosSecure)),
+  "fault-library": dynamic(() => import("./FaultLibrary").then((m) => m.FaultLibrary)),
+  "fault-switching": dynamic(() => import("./games").then((m) => m.FaultSwitching)),
+  "fault-routing": dynamic(() => import("./games").then((m) => m.FaultRouting)),
+  "ccna-map": dynamic(() => import("./CcnaMap").then((m) => m.CcnaMap)),
+  "stp": dynamic(() => import("./Stp").then((m) => m.Stp)),
+  "etherchannel": dynamic(() => import("./EtherChannel").then((m) => m.EtherChannel)),
+  "ospf-path": dynamic(() => import("./OspfPath").then((m) => m.OspfPath)),
+  "acl-tester": dynamic(() => import("./AclTester").then((m) => m.AclTester)),
+  "security-match": dynamic(() => import("./games").then((m) => m.SecurityMatch)),
+  "ccna-checklist": dynamic(() => import("./CcnaChecklist").then((m) => m.CcnaChecklist)),
+  "subnet-trainer": dynamic(() => import("./SubnetTrainer").then((m) => m.SubnetTrainer)),
+  "cli-healthy": dynamic(() => import("./consoles").then((m) => m.CliHealthy)),
+  "cli-wrong-vlan": dynamic(() => import("./consoles").then((m) => m.CliWrongVlan)),
+  "cli-trunk": dynamic(() => import("./consoles").then((m) => m.CliTrunk)),
+  "cli-errdisabled": dynamic(() => import("./consoles").then((m) => m.CliErrDisabled)),
+  "cli-shutdown": dynamic(() => import("./consoles").then((m) => m.CliShutdown)),
+  "cli-route": dynamic(() => import("./consoles").then((m) => m.CliRoute)),
+  "cli-acl": dynamic(() => import("./consoles").then((m) => m.CliAcl)),
+  "linux-explore": dynamic(() => import("./consoles").then((m) => m.LinuxExplore)),
+  "linux-service": dynamic(() => import("./consoles").then((m) => m.LinuxService)),
+  "linux-dns": dynamic(() => import("./consoles").then((m) => m.LinuxDns)),
+  "capture-web": dynamic(() => import("./captures").then((m) => m.CaptureWeb)),
+  "capture-dns": dynamic(() => import("./captures").then((m) => m.CaptureDns)),
+  "capture-refused": dynamic(() => import("./captures").then((m) => m.CaptureRefused)),
+  "capture-timeout": dynamic(() => import("./captures").then((m) => m.CaptureTimeout)),
+  "capture-loss": dynamic(() => import("./captures").then((m) => m.CaptureLoss)),
+  "filter-match": dynamic(() => import("./games").then((m) => m.FilterMatch)),
+  "linux-match": dynamic(() => import("./games").then((m) => m.LinuxMatch)),
+  "cloud-match": dynamic(() => import("./games").then((m) => m.CloudMatch)),
+  "tool-match": dynamic(() => import("./games").then((m) => m.ToolMatch)),
+  "cloud-tiers": dynamic(() => import("./Hierarchy").then((m) => m.CloudTiers)),
+  "code-json": dynamic(() => import("./code").then((m) => m.CodeJson)),
+  "code-python": dynamic(() => import("./code").then((m) => m.CodePython)),
+  "code-ansible": dynamic(() => import("./code").then((m) => m.CodeAnsible)),
+  "template-tests": dynamic(() => import("./templates").then((m) => m.TemplateTests)),
+  "template-writeup": dynamic(() => import("./templates").then((m) => m.TemplateWriteup)),
+  "capstone-checklist": dynamic(() => import("./CcnaChecklist").then((m) => m.CapstoneChecklist)),
+  "technical-cards": dynamic(() => import("./DefenseCards").then((m) => m.TechnicalCards)),
+  "behavioural-cards": dynamic(() => import("./DefenseCards").then((m) => m.BehaviouralCards)),
+  "url-journey": dynamic(() => import("./sequences").then((m) => m.UrlJourney)),
+  "linux-where": dynamic(() => import("./linux").then((m) => m.LinuxWhere)),
+  "command-anatomy": dynamic(() => import("./linux").then((m) => m.CommandAnatomy)),
+  "shell-first-steps": dynamic(() => import("./shells").then((m) => m.ShellFirstSteps)),
+  "fs-tree": dynamic(() => import("./linux").then((m) => m.FsTree)),
+  "shell-files": dynamic(() => import("./shells").then((m) => m.ShellFiles)),
+  "pipe-builder": dynamic(() => import("./linux").then((m) => m.PipeBuilder)),
+  "shell-search": dynamic(() => import("./shells").then((m) => m.ShellSearch)),
+  "permission-builder": dynamic(() => import("./linux").then((m) => m.PermissionBuilder)),
+  "shell-permissions": dynamic(() => import("./shells").then((m) => m.ShellPermissions)),
+  "shell-script": dynamic(() => import("./shells").then((m) => m.ShellScript)),
+  "linux-process": dynamic(() => import("./shells").then((m) => m.ShellProcesses)),
+  "linux-packages": dynamic(() => import("./shells").then((m) => m.ShellPackages)),
+  "code-bash": dynamic(() => import("./linux").then((m) => m.CodeBash)),
+  "linux-basics-match": dynamic(() => import("./linux").then((m) => m.LinuxBasicsMatch)),
+  "cia-sort": dynamic(() => import("./security").then((m) => m.CiaSort)),
+  "defence-layers": dynamic(() => import("./Layers").then((m) => m.DefenceLayers)),
+  "password-lab": dynamic(() => import("./PasswordLab").then((m) => m.PasswordLab)),
+  "factor-sort": dynamic(() => import("./security").then((m) => m.FactorSort)),
+  "phish-spotter": dynamic(() => import("./security").then((m) => m.PhishSpotter)),
+  "link-check": dynamic(() => import("./LinkCheck").then((m) => m.LinkCheck)),
+  "malware-match": dynamic(() => import("./security").then((m) => m.MalwareMatch)),
+  "cipher-lab": dynamic(() => import("./CryptoLabs").then((m) => m.CipherLab)),
+  "hash-lab": dynamic(() => import("./CryptoLabs").then((m) => m.HashLab)),
+  "tls-handshake": dynamic(() => import("./security").then((m) => m.TlsHandshake)),
+  "security-checklist": dynamic(() => import("./security").then((m) => m.SecurityChecklist)),
+  "attack-chain": dynamic(() => import("./Layers").then((m) => m.AttackChain)),
+  "on-path": dynamic(() => import("./security").then((m) => m.OnPath)),
+  "attack-match": dynamic(() => import("./security").then((m) => m.AttackMatch)),
+  "exposure": dynamic(() => import("./Exposure").then((m) => m.Exposure)),
+  "server-audit": dynamic(() => import("./security").then((m) => m.ServerAudit)),
+  "shell-firewall": dynamic(() => import("./shells").then((m) => m.ShellFirewall)),
+  "shell-logs": dynamic(() => import("./shells").then((m) => m.ShellLogs)),
+  "incident-order": dynamic(() => import("./security").then((m) => m.IncidentOrder)),
+  "security-roles": dynamic(() => import("./security").then((m) => m.SecurityRoles)),
 };
 
 export function Visual({ name }: { name: VisualKey }) {

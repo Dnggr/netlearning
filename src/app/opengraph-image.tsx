@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { totals } from "@/content";
 import { SITE } from "@/lib/site";
 
 export const alt = `${SITE.name}: ${SITE.tagline}`;
@@ -18,14 +19,14 @@ export default function Image() {
         </div>
         <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center" }}>
           <div style={{ fontSize: 104, fontWeight: 700, letterSpacing: -2 }}>{SITE.name}</div>
-          <div style={{ fontSize: 46, color: "#9fb8d8", marginTop: 8 }}>{SITE.tagline}</div>
+          <div style={{ fontSize: 44, color: "#9fb8d8", marginTop: 8 }}>{SITE.tagline}</div>
         </div>
         <div style={{ display: "flex", gap: 20, fontSize: 30, color: "#cfdcec" }}>
-          <span>18 modules</span>
+          <span>{totals.modules} modules</span>
           <span style={{ color: "#5a7196" }}>/</span>
-          <span>82 lessons</span>
+          <span>{totals.lessons} lessons</span>
           <span style={{ color: "#5a7196" }}>/</span>
-          <span>a lab in your browser</span>
+          <span>nothing to install</span>
           <span style={{ color: "#5a7196" }}>/</span>
           <span>free</span>
         </div>

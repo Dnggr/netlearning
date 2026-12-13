@@ -1,7 +1,7 @@
 export const SITE = {
   url: "https://netlearning.vercel.app",
   name: "NetLearning",
-  tagline: "Learn networking by doing",
+  tagline: "Learn networking, Linux and cybersecurity by doing",
   description:
-    "A free, visual networking course: 18 modules from your first packet to designing, configuring and troubleshooting real networks, with a browser lab, a subnetting drill, CCNA preparation and interview practice.",
+    "A free, visual course in networking, Linux and cybersecurity. Start from zero and learn by doing: a network lab, a practice Linux terminal and hands-on security exercises in your browser, with CCNA preparation and interview practice.",
 };

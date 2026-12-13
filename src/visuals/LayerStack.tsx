@@ -3,10 +3,10 @@ import { useState } from "react";
 
 // `row` is the grid row where the block starts (row 1 holds the column titles).
 const groups = [
-  { name: "Application", color: "#2563c9", row: 2, span: 3 },
-  { name: "Transport", color: "#2e9b57", row: 5, span: 1 },
-  { name: "Internet", color: "#e8731a", row: 6, span: 1 },
-  { name: "Network access", color: "#7a4b2a", row: 7, span: 2 },
+  { name: "Application", color: "blue", row: 2, span: 3 },
+  { name: "Transport", color: "green", row: 5, span: 1 },
+  { name: "Internet", color: "orange", row: 6, span: 1 },
+  { name: "Network access", color: "brown", row: 7, span: 2 },
 ];
 
 // Top to bottom. `group` indexes into groups above.
@@ -34,7 +34,7 @@ export function LayerStack() {
             key={l.n}
             aria-pressed={selected === i}
             onClick={() => setSelected(i)}
-            style={{ gridRow: i + 2, gridColumn: 1, borderLeftColor: groups[l.group].color }}
+            style={{ gridRow: i + 2, gridColumn: 1, borderLeftColor: `var(--${groups[l.group].color})` }}
             className={`cursor-pointer rounded-md border-2 border-l-8 border-ink px-3 py-2 text-left ${selected === i ? "bg-ink text-on-ink" : "bg-surface"}`}
           >
             <span className="font-mono">{l.n}</span> {l.name}
@@ -43,8 +43,8 @@ export function LayerStack() {
         {groups.map((g, i) => (
           <div
             key={g.name}
-            style={{ gridRow: `${g.row} / span ${g.span}`, gridColumn: 2, background: g.color }}
-            className={`flex items-center rounded-md px-3 font-bold text-white ${layer.group === i ? "outline-3 outline-offset-1 outline-ink" : ""}`}
+            style={{ gridRow: `${g.row} / span ${g.span}`, gridColumn: 2, background: `var(--${g.color})`, color: `var(--on-${g.color})` }}
+            className={`flex items-center rounded-md px-3 font-bold ${layer.group === i ? "outline-3 outline-offset-1 outline-ink" : ""}`}
           >
             {g.name}
           </div>
@@ -52,9 +52,9 @@ export function LayerStack() {
       </div>
 
       <div role="status">
-        <h3 className="text-2xl">
+        <p className="font-display text-2xl font-bold">
           Layer {layer.n}: {layer.name}
-        </h3>
+        </p>
         <p className="mt-2">{layer.job}</p>
         <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
           <dt className="font-bold">Examples</dt>

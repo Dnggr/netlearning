@@ -31,7 +31,7 @@ export function EtherChannel() {
           const y = 55 + i * 30;
           const s = state(i);
           return (
-            <g key={i} {...press(() => setDown(down === i ? null : i), `${down === i ? "Repair" : "Cut"} link ${i + 1}`)}>
+            <g key={i} {...press(() => setDown(down === i ? null : i), `1 Gbps, ${s === "on" ? "carrying traffic" : s === "blocked" ? "blocked by spanning tree" : "cut"}. ${down === i ? "Repair" : "Cut"} link ${i + 1}`)}>
               <line x1={110} y1={y} x2={410} y2={y} stroke="transparent" strokeWidth={22} />
               <line x1={110} y1={y} x2={410} y2={y} stroke={s === "on" ? "#2e9b57" : s === "blocked" ? "#e8731a" : "var(--brown)"} strokeWidth={s === "on" ? 6 : 3} strokeDasharray={s === "on" ? undefined : s === "blocked" ? "10 7" : "3 10"} />
               <text x={260} y={y - 9} textAnchor="middle" fontSize={12} fill="var(--ink)" stroke="var(--surface)" strokeWidth={4} paintOrder="stroke">

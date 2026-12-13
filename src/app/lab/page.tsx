@@ -1,3 +1,4 @@
+import { PageTransition } from "@/components/PageTransition";
 import { Lab } from "@/lab/Lab";
 
 export const metadata = {
@@ -7,9 +8,9 @@ export const metadata = {
 
 export default function LabPage() {
   return (
-    <>
+    <PageTransition>
       <h1 className="mb-6 text-4xl sm:text-5xl">The lab</h1>
       <Lab />
-    </>
+    </PageTransition>
   );
 }

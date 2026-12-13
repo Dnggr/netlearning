@@ -46,7 +46,7 @@ export function IpAnatomy() {
         {[0, 8, 16, 24].map((start) => (
           <span key={start} className="flex">
             {[...bits.slice(start, start + 8)].map((bit, i) => (
-              <span key={i} className={`px-[3px] text-white ${start + i < prefix ? "bg-pair-blue" : "bg-pair-orange"}`}>
+              <span key={i} className={`px-[3px] ${start + i < prefix ? "bg-pair-blue text-on-blue" : "bg-pair-orange text-on-orange"}`}>
                 {bit}
               </span>
             ))}
@@ -54,12 +54,13 @@ export function IpAnatomy() {
         ))}
       </div>
       <p className="mt-2 text-base">
-        <strong className="bg-pair-blue px-1 text-white">Blue bits</strong> name the network.{" "}
-        <strong className="bg-pair-orange px-1 text-white">Orange bits</strong>{" "}
+        <strong className="bg-pair-blue px-1 text-on-blue">Blue bits</strong> name the network.{" "}
+        <strong className="bg-pair-orange px-1 text-on-orange">Orange bits</strong>{" "}
         name the device inside it.
       </p>
 
-      <dl role="status" className="mt-4 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1">
+      <div role="status">
+      <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1">
         {facts.map(([name, value]) => (
           <div key={name} className="contents">
             <dt className="font-bold">{name}</dt>
@@ -67,6 +68,7 @@ export function IpAnatomy() {
           </div>
         ))}
       </dl>
+      </div>
     </div>
   );
 }

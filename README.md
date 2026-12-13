@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NetLearning
 
-## Getting Started
+Learn networking, Linux and cybersecurity by doing. Every lesson is short, written in plain words, and has something to try in the page: a diagram to click, a practice terminal, a quick check. Nothing to install and no account; progress is kept in the browser.
 
-First, run the development server:
+## What is inside
+
+| Track | Modules | Covers |
+| --- | --- | --- |
+| Networking | 1 to 18 | How networks work, the layers, addressing and subnetting, switching and routing, Wi-Fi, services, troubleshooting, packet captures, a CCNA track and a capstone project |
+| Linux | 19 | The terminal, files and folders, permissions, pipes, processes, services and Linux networking, practised in a simulated shell |
+| Cybersecurity | 20 and 21 | What security protects, passwords and MFA, phishing, malware, encryption, then firewalls, hardening, logs and how attacks unfold |
+
+Also: a Start here page, a glossary of over 270 words (tap a dotted word in any lesson to see its meaning), search, module quizzes, a timed test, a router lab and a progress page. Three themes: Daylight, Server room and Terminal.
+
+The security lessons are defensive. Only ever test systems you own or have written permission to test.
+
+## Run it
+
+Needs Node.js 22.18 or later (the tests run TypeScript directly).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Check it
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run lint
+npx tsc --noEmit
+npm test           # shell simulator and content checks (node --test)
+npm run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`npm test` checks every module's lessons, quizzes and glossary links, and plays through each practice terminal scenario.
 
-## Learn More
+## Where things live
 
-To learn more about Next.js, take a look at the following resources:
+- `src/content/` the lessons, one file per module, plus the glossary, tracks and plain-word summaries. Server only.
+- `src/visuals/` the interactive diagrams and labs, loaded one by one as a lesson needs them. `src/visuals/shell/` is the practice terminal engine.
+- `src/components/` shared page parts. `src/app/` the routes.
+- `src/lab/` the router lab simulator.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Built with Next.js (App Router, Cache Components), React and Tailwind CSS.

@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ready } from "@/content";
 import { useProgress } from "@/lib/progress";
+import { useLessons } from "./Course";
 import { Logo } from "./Logo";
 import { setTheme, themes, useTheme } from "@/lib/theme";
 
@@ -12,16 +12,17 @@ const links = [
   { href: "/lab", label: "Lab" },
   { href: "/exam", label: "Exam" },
 ];
-const lessonIds = ready.flatMap((m) => m.lessons.map((l) => `${m.slug}/${l.slug}`));
 
 export function Nav() {
   const path = usePathname();
   const theme = useTheme();
-  const done = useProgress().done.filter((id) => lessonIds.includes(id)).length;
+  const lessons = useLessons();
+  const progress = useProgress();
+  const done = lessons.filter((lesson) => progress.done.includes(lesson.id)).length;
   const here = (href: string) => (href === "/" ? path === "/" : path.startsWith(href) || (href === "/courses" && path.startsWith("/learn")));
 
   return (
-    <header className="top-0 sm:sticky z-10 border-b-2 border-ink bg-surface">
+    <header className="site-header top-0 z-20 border-b-2 border-ink bg-surface sm:sticky">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 sm:px-5 sm:py-2.5">
         <Link href="/" className="flex items-center gap-2 font-display text-xl font-bold">
           <Logo />
@@ -54,7 +55,10 @@ export function Nav() {
           {themes.map((t) => (
             <button
               key={t.id}
-              onClick={() => setTheme(t.id)}
+              onClick={(event) => {
+                const box = event.currentTarget.getBoundingClientRect();
+                setTheme(t.id, { x: box.left + box.width / 2, y: box.top + box.height / 2 });
+              }}
               aria-pressed={theme === t.id}
               aria-label={`${t.name} theme`}
               title={`${t.name} theme`}
@@ -64,8 +68,8 @@ export function Nav() {
           ))}
         </span>
       </div>
-      <div className="h-1.5 bg-panel" role="img" aria-label={`${done} of ${lessonIds.length} lessons done`}>
-        <div className="h-full bg-pair-green transition-[width] duration-700" style={{ width: `${(done / lessonIds.length) * 100}%` }} />
+      <div className="h-1.5 bg-panel" role="img" aria-label={`${done} of ${lessons.length} lessons done`}>
+        <div className="h-full bg-pair-green transition-[width] duration-700" style={{ width: `${(done / lessons.length) * 100}%` }} />
       </div>
     </header>
   );

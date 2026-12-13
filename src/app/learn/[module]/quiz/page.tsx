@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageTransition } from "@/components/PageTransition";
 import { Quiz } from "@/components/Quiz";
-import { getModule, ready } from "@/content";
+import { getModule, numberOf, ready } from "@/content";
 import { SITE } from "@/lib/site";
 
 export const generateStaticParams = () => ready.map((m) => ({ module: m.slug }));
@@ -21,9 +23,19 @@ export default async function QuizPage({ params }: PageProps<"/learn/[module]/qu
   if (!mod) notFound();
 
   return (
-    <div className="max-w-2xl">
-      <h1 className="mb-8 text-4xl sm:text-5xl">{mod.title} quiz</h1>
-      <Quiz slug={slug} questions={mod.quiz} />
-    </div>
+    <PageTransition>
+      <div className="max-w-2xl">
+        <p className="mb-3 text-base text-muted">
+          <Link href={`/learn/${slug}`} transitionTypes={["nav-back"]} className="underline underline-offset-4">
+            Module {numberOf(slug)}: {mod.title}
+          </Link>
+        </p>
+        <h1 className="text-4xl sm:text-5xl">{mod.title} quiz</h1>
+        <p className="mt-3 mb-8 text-muted">
+          {mod.quiz.length} questions. Take your time: there is no clock. You pass with 70%, and only your best score is kept.
+        </p>
+        <Quiz slug={slug} questions={mod.quiz} />
+      </div>
+    </PageTransition>
   );
 }

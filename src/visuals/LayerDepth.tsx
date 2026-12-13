@@ -48,7 +48,7 @@ export function LayerDepth() {
             {[1, 2, 3, 4, 5, 6, 7].map((n) => (
               <span
                 key={n}
-                className={`flex h-9 w-9 items-center justify-center rounded border-2 border-ink font-mono text-base ${n <= stop.reads ? "bg-pair-green text-white" : "bg-surface"}`}
+                className={`flex h-9 w-9 items-center justify-center rounded border-2 border-ink font-mono text-base ${n <= stop.reads ? "bg-pair-green text-on-green" : "bg-surface"}`}
               >
                 {n}
               </span>

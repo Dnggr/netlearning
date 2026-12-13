@@ -17,7 +17,7 @@ export function FaultLadder() {
       <p>Run these tests from the top. Select the first one that fails.</p>
       <ol className="mt-3 grid gap-1.5">
         {rungs.map((rung, i) => {
-          const state = failed === null ? "" : i < failed ? "bg-pair-green text-white" : i === failed ? "bg-pair-brown text-white" : "bg-panel text-muted";
+          const state = failed === null ? "" : i < failed ? "bg-pair-green text-on-green" : i === failed ? "bg-pair-brown text-on-brown" : "bg-panel text-muted";
           return (
             <li key={rung.test}>
               <button aria-pressed={failed === i} onClick={() => setFailed(i)} className={`flex w-full cursor-pointer flex-wrap items-baseline justify-between gap-x-4 rounded-md border-2 border-ink px-4 py-2 text-left ${state || "bg-surface"}`}>

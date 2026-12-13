@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { Question } from "@/content/types";
+import { rich } from "@/lib/rich";
 
 // retry: a wrong pick hides the answer and offers another go (lesson checks).
 // Without it the right answer is revealed and the card locks (quizzes).
@@ -19,7 +20,7 @@ export function QuestionCard({
 
   return (
     <div>
-      <p className="font-bold">{question.q}</p>
+      <p className="font-bold">{rich(question.q)}</p>
       <div className="mt-3 grid gap-2">
         {question.options.map((option, i) => {
           let border = "border-line";
@@ -35,7 +36,7 @@ export function QuestionCard({
               }}
               className={`rounded-lg border-2 bg-surface px-4 py-3 text-left transition-transform ${border} ${picked === null ? "cursor-pointer hover:translate-x-1 hover:border-ink" : ""}`}
             >
-              {option}
+              {rich(option)}
             </button>
           );
         })}
@@ -43,7 +44,7 @@ export function QuestionCard({
       <div role="status" className="mt-3">
         {picked !== null && (
           <p className="pop">
-            <strong>{correct ? "Correct." : "Not quite."}</strong> {reveal && question.why}
+            <strong>{correct ? "Correct." : "Not quite."}</strong> {reveal && rich(question.why)}
           </p>
         )}
         {picked !== null && !reveal && (

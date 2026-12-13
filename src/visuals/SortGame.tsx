@@ -48,8 +48,8 @@ export function SortGame({ prompt, choices, items }: { prompt: string; choices: 
       <div className="mt-4 grid max-w-sm gap-1.5">
         {choices.map((name, i) => {
           let style = "bg-surface";
-          if (picked !== null && i === item.answer) style = "bg-pair-green text-white";
-          else if (picked === i) style = "bg-pair-brown text-white";
+          if (picked !== null && i === item.answer) style = "bg-pair-green text-on-green";
+          else if (picked === i) style = "bg-pair-brown text-on-brown";
           return (
             <button
               key={name}

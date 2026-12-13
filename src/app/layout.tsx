@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Atkinson_Hyperlegible, Bricolage_Grotesque, JetBrains_Mono } from "next/font/google";
+import { CourseProvider } from "@/components/Course";
+import { Logo } from "@/components/Logo";
 import { Nav } from "@/components/Nav";
+import { outline } from "@/content";
+import { tracks } from "@/content/tracks";
 import { SITE } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
@@ -19,6 +23,22 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
+const footer = [
+  {
+    title: "Learn",
+    links: [{ href: "/start", label: "Start here" }, ...tracks.map((t) => ({ href: `/courses#${t.id}`, label: t.name }))],
+  },
+  {
+    title: "Practise",
+    links: [
+      { href: "/lab", label: "The network lab" },
+      { href: "/exam", label: "Test yourself" },
+      { href: "/glossary", label: "Glossary" },
+      { href: "/search", label: "Search" },
+    ],
+  },
+];
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" suppressHydrationWarning className={`${bricolage.variable} ${atkinson.variable} ${jetbrains.variable} h-full antialiased`}>
@@ -26,12 +46,52 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-full flex flex-col">
-        <Nav />
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-5 sm:py-10">{children}</main>
-        <footer className="border-t border-line px-5 py-6 text-center text-base text-muted">
-          <Link className="underline underline-offset-4" href="/progress">
-            Your progress is saved in this browser only.
-          </Link>
+        <a href="#main" className="skip-link">
+          Skip to the content
+        </a>
+        <CourseProvider outline={outline}>
+          <Nav />
+          <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none sm:px-5 sm:py-10">
+            {children}
+          </main>
+        </CourseProvider>
+        <footer className="mt-10 border-t-2 border-ink bg-surface">
+          <div className="flex h-1.5" aria-hidden>
+            <span className="flex-1 bg-pair-orange" />
+            <span className="flex-1 bg-pair-green" />
+            <span className="flex-1 bg-pair-blue" />
+            <span className="flex-1 bg-pair-brown" />
+          </div>
+          <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 text-base sm:grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr_1.4fr]">
+            <div>
+              <p className="flex items-center gap-2 font-display text-xl font-bold">
+                <Logo />
+                {SITE.name}
+              </p>
+              <p className="mt-2 max-w-[36ch] text-muted">Free lessons in networking, Linux and cybersecurity that you learn by doing. No account and nothing to install.</p>
+            </div>
+            {footer.map((group) => (
+              <nav key={group.title} aria-label={group.title}>
+                <h2 className="font-sans text-base font-bold tracking-normal">{group.title}</h2>
+                <ul className="mt-2 space-y-1">
+                  {group.links.map((link) => (
+                    <li key={link.href}>
+                      <Link className="inline-block py-1 underline-offset-4 hover:underline" href={link.href}>
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+            <div>
+              <h2 className="font-sans text-base font-bold tracking-normal">Your progress</h2>
+              <p className="mt-2 text-muted">It is saved in this browser only. There are no accounts and no tracking.</p>
+              <Link className="mt-1 inline-block py-1 font-bold underline underline-offset-4" href="/progress">
+                See it, save it or move it
+              </Link>
+            </div>
+          </div>
         </footer>
       </body>
     </html>

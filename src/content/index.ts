@@ -1,3 +1,4 @@
+import "server-only";
 import { module1 } from "./module1";
 import { module2 } from "./module2";
 import { module3 } from "./module3";
@@ -16,8 +17,13 @@ import { module15 } from "./module15";
 import { module16 } from "./module16";
 import { module17 } from "./module17";
 import { module18 } from "./module18";
+import { module19 } from "./module19";
+import { module20 } from "./module20";
+import { module21 } from "./module21";
+import { plain } from "./plain";
+import { levels, trackOf } from "./tracks";
 import { tricks } from "./tricks";
-import type { Block, Module, Question } from "./types";
+import type { Block, Lesson, Level, Module, OutlineModule, Question } from "./types";
 
 // The questions are written with the right answer wherever it reads best, which
 // ends up in second place far too often. Reorder the options, seeded by the
@@ -35,9 +41,18 @@ function mix(question: Question): Question {
   return { ...question, options: order.map((i) => question.options[i]), answer: order.indexOf(question.answer) };
 }
 
-export const modules: Module[] = [module1, module2, module3, module4, module5, module6, module7, module8, module9, module10, module11, module12, module13, module14, module15, module16, module17, module18].map((m) => ({
+// New modules go on the end. A module's number is its place in this list, and lessons
+// refer to each other as "module 6", so the order of the existing ones never changes.
+const written = [module1, module2, module3, module4, module5, module6, module7, module8, module9, module10, module11, module12, module13, module14, module15, module16, module17, module18, module19, module20, module21];
+
+export const modules: Module[] = written.map((m) => ({
   ...m,
-  lessons: m.lessons.map((l) => ({ ...l, check: mix(l.check), tricks: l.tricks ?? tricks[`${m.slug}/${l.slug}`] })),
+  lessons: m.lessons.map((l) => ({
+    ...l,
+    check: mix(l.check),
+    tricks: l.tricks ?? tricks[`${m.slug}/${l.slug}`],
+    plain: l.plain ?? plain[`${m.slug}/${l.slug}`],
+  })),
   quiz: m.quiz.map(mix),
 }));
 
@@ -46,16 +61,74 @@ export const ready = modules.filter((m) => m.lessons.length > 0);
 
 export const getModule = (slug: string) => modules.find((m) => m.slug === slug);
 
+// "Module 6": a module's place in the whole course, counted from 1.
+export const numberOf = (slug: string) => modules.findIndex((m) => m.slug === slug) + 1;
+
+export const levelOf = (slug: string): Level => levels[slug] ?? "Beginner";
+
+// The same text with the **bold** and `code` marks taken out.
+const strip = (text: string) => text.replace(/\*\*|`/g, "");
+
+// The words of a block that a person reads. Diagrams and screens of code have none.
+function prose(block: Block): string {
+  if (typeof block === "string") return block;
+  if ("tip" in block) return block.tip;
+  if ("real" in block) return block.real;
+  if ("warn" in block) return block.warn;
+  if ("rows" in block) return [...(block.head ?? []), ...block.rows.flat()].join(" ");
+  return "";
+}
+
 // The first sentences of a lesson, as plain text, for search results and page descriptions.
 export function summarise(blocks: Block[], limit = 155): string {
-  const text = blocks
-    .filter((b): b is string => typeof b === "string")
-    .join(" ")
-    .replace(/\*\*/g, "");
+  const text = strip(blocks.filter((b): b is string => typeof b === "string").join(" "));
   if (text.length <= limit) return text;
   const cut = text.slice(0, limit);
   return cut.slice(0, cut.lastIndexOf(" ")) + "...";
 }
+
+// The exercises that take real time: a command line to work through, or a drill.
+const HANDS_ON = /^(shell-|ios-|cli-|ticket-|capture-|linux-(explore|service|dns|process|packages)$|terminal$|subnet-trainer$|subnet-planner$)/;
+
+// A fair guess at how long a lesson takes: reading at an unhurried pace, plus time to
+// play with each diagram and to work through each exercise, plus the quick check.
+export function minutes(lesson: Lesson): number {
+  let words = 0;
+  let doing = 1;
+  for (const block of lesson.body) {
+    if (typeof block !== "string" && "visual" in block) doing += HANDS_ON.test(block.visual) ? 5 : 2;
+    else if (typeof block !== "string" && "code" in block) doing += 0.5;
+    else words += prose(block).split(/\s+/).length;
+  }
+  for (const trick of lesson.tricks ?? []) words += trick.split(/\s+/).length;
+  return Math.max(3, Math.round(words / 160 + doing));
+}
+
+// The course without its text: what client components are given to draw menus and progress.
+// The lessons themselves stay on the server. That is what the "server-only" line at the top enforces.
+export const outline: OutlineModule[] = ready.map((m) => {
+  const lessons = m.lessons.map((l) => ({ slug: l.slug, title: l.title, minutes: minutes(l) }));
+  return {
+    slug: m.slug,
+    title: m.title,
+    summary: m.summary,
+    number: numberOf(m.slug),
+    level: levelOf(m.slug),
+    track: trackOf(m.slug)?.id ?? "network",
+    minutes: lessons.reduce((sum, l) => sum + l.minutes, 0),
+    questions: m.quiz.length,
+    lessons,
+  };
+});
+
+// What the whole course adds up to, so that no page has to hard-code a number.
+export const totals = {
+  modules: ready.length,
+  lessons: ready.reduce((sum, m) => sum + m.lessons.length, 0),
+  questions: ready.reduce((sum, m) => sum + m.quiz.length + m.lessons.length, 0),
+  exercises: ready.reduce((sum, m) => sum + m.lessons.reduce((n, l) => n + l.body.filter((b) => typeof b !== "string" && "visual" in b).length, 0), 0),
+  minutes: ready.reduce((sum, m) => sum + m.lessons.reduce((n, l) => n + minutes(l), 0), 0),
+};
 
 // Every lesson as one searchable record. Imported by the search page only.
 export const searchIndex = ready.flatMap((m) =>
@@ -63,8 +136,6 @@ export const searchIndex = ready.flatMap((m) =>
     module: m.title,
     slug: `${m.slug}/${l.slug}`,
     title: l.title,
-    text: [...l.body.filter((b): b is string => typeof b === "string"), ...(l.tricks ?? []), l.check.q]
-      .join(" ")
-      .replace(/\*\*/g, ""),
+    text: strip([l.plain ?? "", ...l.body.map((b) => (typeof b !== "string" && "code" in b ? `${b.title ?? ""} ${b.code}` : prose(b))), ...(l.tricks ?? []), l.check.q].join(" ")),
   })),
 );

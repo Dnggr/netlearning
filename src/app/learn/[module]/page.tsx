@@ -1,8 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { CSSProperties } from "react";
 import { LessonList } from "@/components/LessonList";
-import { getModule, ready } from "@/content";
+import { ModuleStart } from "@/components/ModuleStart";
+import { PageTransition } from "@/components/PageTransition";
+import { getModule, outline, ready } from "@/content";
+import { needs, trackOf } from "@/content/tracks";
+import { rich } from "@/lib/rich";
 import { SITE } from "@/lib/site";
+import { duration } from "@/lib/time";
 
 export const generateStaticParams = () => ready.map((m) => ({ module: m.slug }));
 
@@ -19,25 +25,72 @@ export async function generateMetadata({ params }: PageProps<"/learn/[module]">)
 export default async function ModulePage({ params }: PageProps<"/learn/[module]">) {
   const { module: slug } = await params;
   const mod = getModule(slug);
-  if (!mod) notFound();
+  const info = outline.find((m) => m.slug === slug);
+  if (!mod || !info) notFound();
+  const track = trackOf(slug);
+  // The module that follows this one in its subject. That is not always the next number.
+  const order = track?.groups.flatMap((group) => group.modules) ?? [];
+  const after = outline.find((m) => m.slug === order[order.indexOf(slug) + 1]);
 
   return (
-    <div className="max-w-3xl">
-      <h1 className="text-4xl sm:text-5xl">{mod.title}</h1>
-      <p className="mt-4 text-xl">{mod.summary}</p>
+    <PageTransition>
+      <div className="max-w-3xl" style={{ "--track": `var(--color-pair-${track?.color ?? "orange"})` } as CSSProperties}>
+        <p className="rise mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-base text-muted">
+          {track && (
+            <>
+              <Link href={`/courses#${track.id}`} transitionTypes={["nav-back"]} className="inline-flex items-center gap-1.5 font-bold text-ink underline-offset-4 hover:underline">
+                <span className="h-3 w-3 rounded-full border-2 border-ink bg-(--track)" aria-hidden />
+                {track.name}
+              </Link>
+              <span aria-hidden>/</span>
+            </>
+          )}
+          Module {info.number}
+        </p>
+        <h1 className="rise text-4xl sm:text-5xl">{mod.title}</h1>
+        <p className="rise mt-4 text-xl" style={{ animationDelay: "80ms" }}>
+          {mod.summary}
+        </p>
+        <ul className="rise mt-5 flex flex-wrap gap-2" style={{ animationDelay: "160ms" }}>
+          <li className="chip">{info.level}</li>
+          <li className="chip">{info.lessons.length} lessons</li>
+          <li className="chip">About {duration(info.minutes)}</li>
+          <li className="chip">{info.questions} quiz questions</li>
+        </ul>
 
-      <h2 className="mt-12 mb-4 text-3xl">Lessons</h2>
-      <LessonList slug={slug} />
-      <Link className="btn mt-6" href={`/learn/${slug}/${mod.lessons[0].slug}`}>
-        Start the first lesson
-      </Link>
+        <div className="rise mt-6 rounded-xl border-2 border-ink bg-surface px-5 py-4 shadow-[5px_5px_0_var(--track)]" style={{ animationDelay: "240ms" }}>
+          <p className="text-sm font-bold tracking-wide text-muted uppercase">What you need first</p>
+          <p className="mt-1">{needs(slug)}</p>
+        </div>
 
-      <h2 className="mt-12 mb-4 text-3xl">Tips worth keeping</h2>
-      <ul className="list-disc space-y-3 pl-6">
-        {mod.tips.map((tip) => (
-          <li key={tip}>{tip}</li>
-        ))}
-      </ul>
-    </div>
+        <div className="mt-7">
+          <ModuleStart slug={slug} />
+        </div>
+
+        <h2 className="mt-12 mb-4 text-3xl">Lessons</h2>
+        <LessonList slug={slug} times />
+
+        <section className="mt-12 rounded-xl border-2 border-ink bg-surface p-5 shadow-[5px_5px_0_var(--color-pair-green)]">
+          <h2 className="mb-3 text-3xl">Tips worth keeping</h2>
+          <ul className="space-y-2">
+            {mod.tips.map((tip) => (
+              <li key={tip} className="flex gap-3">
+                <span className="led led-on mt-2 flex-none" aria-hidden />
+                <span>{rich(tip)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {after && track && (
+          <Link className="card mt-10 block p-4" href={`/learn/${after.slug}`} transitionTypes={["nav-forward"]}>
+            <span className="block text-sm font-bold text-muted">Next in {track.name}</span>
+            <span className="block font-bold">
+              Module {after.number}: {after.title}
+            </span>
+          </Link>
+        )}
+      </div>
+    </PageTransition>
   );
 }

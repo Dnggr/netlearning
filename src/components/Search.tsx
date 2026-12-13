@@ -1,18 +1,19 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
-import { searchIndex } from "@/content";
+import { useId, useState } from "react";
 
-type Hit = { slug: string; title: string; module: string; score: number; snippet: string };
+export type SearchRecord = { slug: string; title: string; module: string; text: string };
+export type SearchWord = { term: string; means: string; href: string };
+type Hit = SearchRecord & { score: number; snippet: string };
 
 // A hit needs every word of the query somewhere. Words in the title count for
 // much more than words in the body, so the lesson about a thing beats the
 // lessons that merely mention it.
-function find(query: string): Hit[] {
+function find(index: SearchRecord[], query: string): Hit[] {
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (!terms.length) return [];
   const hits: Hit[] = [];
-  for (const lesson of searchIndex) {
+  for (const lesson of index) {
     const title = lesson.title.toLowerCase();
     const group = lesson.module.toLowerCase();
     const text = lesson.text.toLowerCase();
@@ -55,23 +56,28 @@ function Highlight({ text, terms }: { text: string; terms: string[] }) {
   );
 }
 
-export function Search() {
+// index: every lesson as searchable text. words: the glossary, so that a search for a
+// single term can answer with its meaning before listing the lessons.
+export function Search({ index, words }: { index: SearchRecord[]; words: SearchWord[] }) {
   const [query, setQuery] = useState("");
-  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const hits = find(query);
+  const id = useId();
+  const asked = query.trim().toLowerCase();
+  const terms = asked.split(/\s+/).filter(Boolean);
+  const hits = find(index, query);
+  const meanings = asked.length < 2 ? [] : words.filter((word) => word.term.toLowerCase() === asked || (asked.length > 2 && word.term.toLowerCase().startsWith(asked))).slice(0, 3);
 
   return (
     <div className="max-w-2xl">
-      <label className="block text-xl font-bold" htmlFor="q">
+      <label className="block text-xl font-bold" htmlFor={id}>
         What are you looking for?
       </label>
       <input
-        id="q"
+        id={id}
         type="search"
         autoFocus
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="ARP, subnet mask, trunk, DHCP..."
+        placeholder="ARP, subnet mask, chmod, phishing..."
         className="mt-2 w-full rounded-lg border-2 border-ink bg-surface px-4 py-3 text-xl"
       />
 
@@ -79,25 +85,47 @@ export function Search() {
         <div className="mt-6">
           <p className="text-muted">Try one of these.</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            {["ARP", "subnet mask", "trunk", "DHCP", "default gateway", "spanning tree", "NAT", "wireshark"].map((s) => (
+            {["ARP", "subnet mask", "default gateway", "DHCP", "chmod", "sudo", "phishing", "firewall", "ransomware"].map((s) => (
               <button key={s} className="btn btn-quiet font-mono text-base" onClick={() => setQuery(s)}>
                 {s}
               </button>
             ))}
           </div>
+          <p className="mt-6">
+            Looking for what a word means?{" "}
+            <Link className="font-bold underline underline-offset-4" href="/glossary">
+              Open the glossary
+            </Link>
+          </p>
         </div>
+      )}
+
+      {meanings.length > 0 && (
+        <ul className="mt-5 space-y-3">
+          {meanings.map((word) => (
+            <li key={word.href} className="pop border-l-8 border-pair-orange bg-surface px-5 py-4">
+              <p className="text-sm font-bold tracking-wide text-muted uppercase">What it means</p>
+              <p className="mt-1">
+                <strong>{word.term}.</strong> {word.means}{" "}
+                <Link className="font-bold whitespace-nowrap underline underline-offset-4" href={word.href}>
+                  Glossary
+                </Link>
+              </p>
+            </li>
+          ))}
+        </ul>
       )}
 
       {query && (
         <p className="mt-5 text-muted" role="status">
-          {hits.length === 0 ? "Nothing found. Try a shorter or more common word." : `${hits.length} lesson${hits.length === 1 ? "" : "s"}`}
+          {hits.length === 0 ? "No lesson found. Try a shorter or more common word." : `${hits.length} lesson${hits.length === 1 ? "" : "s"}`}
         </p>
       )}
 
       <ul className="mt-3 space-y-3">
         {hits.map((hit) => (
           <li key={hit.slug}>
-            <Link href={`/learn/${hit.slug}`} className="card block p-4 transition-transform hover:-translate-y-0.5">
+            <Link href={`/learn/${hit.slug}`} className="card block p-4">
               <p className="text-base text-muted">{hit.module}</p>
               <p className="text-xl font-bold">
                 <Highlight text={hit.title} terms={terms} />

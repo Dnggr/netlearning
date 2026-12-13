@@ -1,3 +1,4 @@
+import { PageTransition } from "@/components/PageTransition";
 import { ProgressPanel } from "@/components/ProgressPanel";
 
 export const metadata = {
@@ -7,9 +8,9 @@ export const metadata = {
 
 export default function ProgressPage() {
   return (
-    <>
+    <PageTransition>
       <h1 className="mb-6 text-4xl sm:text-5xl">Your progress</h1>
       <ProgressPanel />
-    </>
+    </PageTransition>
   );
 }

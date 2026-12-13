@@ -25,13 +25,25 @@ export function useTheme() {
   );
 }
 
-export function setTheme(id: string) {
+// origin: where on the screen the change was asked for. The new colours spread out from there.
+export function setTheme(id: string, origin?: { x: number; y: number }) {
   if (!themes.some((t) => t.id === id)) return;
   try {
     localStorage.setItem(THEME_KEY, id);
   } catch {
     // Not saved, but the theme still applies for this visit.
   }
-  document.documentElement.dataset.theme = id;
-  window.dispatchEvent(new Event("theme"));
+  const root = document.documentElement;
+  const apply = () => {
+    root.dataset.theme = id;
+    window.dispatchEvent(new Event("theme"));
+  };
+  if (!origin || root.dataset.theme === id || !document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return apply();
+  root.style.setProperty("--spread-x", `${origin.x}px`);
+  root.style.setProperty("--spread-y", `${origin.y}px`);
+  root.classList.add("theme-change");
+  document
+    .startViewTransition(apply)
+    .finished.catch(() => {})
+    .then(() => root.classList.remove("theme-change"));
 }

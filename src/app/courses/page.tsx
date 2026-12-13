@@ -1,19 +1,27 @@
+import Link from "next/link";
 import { CourseList } from "@/components/CourseList";
+import { PageTransition } from "@/components/PageTransition";
+import { totals } from "@/content";
 
 export const metadata = {
   title: "Courses",
-  description: "All 18 modules, from how networks work to designing, configuring and troubleshooting them, plus the job skills employers test for.",
+  description: `All ${totals.modules} modules in three subjects: networking from the first packet to a full office design, Linux from the first command, and cybersecurity from passwords to reading logs.`,
 };
 
 export default function CoursesPage() {
   return (
-    <>
+    <PageTransition>
       <h1 className="text-4xl sm:text-5xl">Courses</h1>
-      <p className="mt-4 mb-8 max-w-[60ch] text-xl">
-        Work through the modules in order, or open any one to jump straight to a lesson. Each module ends with a
-        quiz and a list of tips.
+      <p className="mt-4 max-w-[62ch] text-xl">
+        {totals.modules} modules in three subjects. Each subject starts from zero. Work through a subject in order, or open any module to jump straight to a lesson. Every module ends with a quiz and a list of tips.
+      </p>
+      <p className="mt-3 mb-8">
+        Not sure where to begin?{" "}
+        <Link href="/start" transitionTypes={["nav-forward"]} className="font-bold underline underline-offset-4">
+          Start here
+        </Link>
       </p>
       <CourseList />
-    </>
+    </PageTransition>
   );
 }

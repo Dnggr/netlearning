@@ -46,7 +46,7 @@ export function RouteLookup() {
             {table.map((row, i) => {
               const wins = row === winner;
               return (
-                <tr key={row.net + row.prefix} className={`border-b border-line ${wins ? "bg-pair-green text-white" : matches[i] ? "" : "text-muted"}`}>
+                <tr key={row.net + row.prefix} className={`border-b border-line ${wins ? "bg-pair-green text-on-green" : matches[i] ? "" : "text-muted"}`}>
                   <td className="py-1.5 pr-3 pl-2 font-mono whitespace-nowrap">
                     {row.net}/{row.prefix}
                   </td>

@@ -2,10 +2,10 @@
 import { useState } from "react";
 
 const headers = {
-  eth: { label: "Ethernet header", color: "#e8731a", lines: ["to: router's MAC", "from: your MAC"] },
-  ip: { label: "IP header", color: "#2563c9", lines: ["to: 203.0.113.9", "from: 192.168.1.10"] },
-  tcp: { label: "TCP header", color: "#2e9b57", lines: ["to port: 443", "from port: 51000"] },
-  fcs: { label: "Check", color: "#7a4b2a", lines: ["error check"] },
+  eth: { label: "Ethernet header", color: "orange", lines: ["to: router's MAC", "from: your MAC"] },
+  ip: { label: "IP header", color: "blue", lines: ["to: 203.0.113.9", "from: 192.168.1.10"] },
+  tcp: { label: "TCP header", color: "green", lines: ["to port: 443", "from port: 51000"] },
+  fcs: { label: "Check", color: "brown", lines: ["error check"] },
 };
 type Part = keyof typeof headers | "data";
 
@@ -52,7 +52,7 @@ export function Encapsulation() {
                 {message || "(empty)"}
               </div>
             ) : (
-              <div key={part} style={{ background: headers[part].color }} className="flex-none border-2 border-ink px-2 py-1 text-white">
+              <div key={part} style={{ background: `var(--${headers[part].color})`, color: `var(--on-${headers[part].color})` }} className="flex-none border-2 border-ink px-2 py-1">
                 <p className="text-base font-bold whitespace-nowrap">{headers[part].label}</p>
                 {headers[part].lines.map((line) => (
                   <p key={line} className="font-mono text-xs whitespace-nowrap">

@@ -4,7 +4,9 @@ import { QuestionCard } from "@/components/QuestionCard";
 import type { Question } from "@/content/types";
 
 export type Packet = { time: string; src: string; dst: string; proto: string; info: string; note: string; bad?: boolean };
-const tint: Record<string, string> = { DNS: "#2563c9", TCP: "#2e9b57", TLS: "#7a4b2a", HTTP: "#2e9b57", ARP: "#e8731a", ICMP: "#e8731a", DHCP: "#2563c9" };
+// Each protocol gets a wire colour; the text on it is the colour that stays readable in every theme.
+const tint: Record<string, string> = { DNS: "blue", TCP: "green", TLS: "brown", HTTP: "green", ARP: "orange", ICMP: "orange", DHCP: "blue" };
+const chip = (p: Packet) => (p.bad ? { background: "#b3261e", color: "#ffffff" } : tint[p.proto] ? { background: `var(--${tint[p.proto]})`, color: `var(--on-${tint[p.proto]})` } : { background: "#14233b", color: "#ffffff" });
 
 // A packet list in the style of a capture tool. Select a row to have it explained.
 export function Capture({ intro, packets, diagnosis }: { intro: string; packets: Packet[]; diagnosis?: Question }) {
@@ -37,7 +39,7 @@ export function Capture({ intro, packets, diagnosis }: { intro: string; packets:
                 <td className="px-2">{p.src}</td>
                 <td className="px-2">{p.dst}</td>
                 <td className="px-2">
-                  <span className="rounded px-1.5 py-0.5 text-white" style={{ background: p.bad ? "#b3261e" : (tint[p.proto] ?? "#14233b") }}>
+                  <span className="rounded px-1.5 py-0.5" style={chip(p)}>
                     {p.proto}
                   </span>
                 </td>

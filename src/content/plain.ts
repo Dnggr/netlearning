@@ -1,0 +1,126 @@
+// Every lesson in one or two everyday sentences, shown above the lesson as "In plain words".
+// The key is "module-slug/lesson-slug". No jargon here that the lesson has not explained yet.
+export const plain: Record<string, string> = {
+  "how-networks-work/what-is-a-network": "A network is devices joined together so they can pass messages. Each message is chopped into small labelled pieces called packets, and every piece finds its own way.",
+  "how-networks-work/devices": "Some devices are the ones you use, and others sit in the middle and pass the data along. A switch delivers each message only to the device it is for. An old-fashioned hub copies it to everyone.",
+  "how-networks-work/cables": "Data travels as electricity in copper cable, as light in fibre, or as radio waves through the air. Each one is good at something different.",
+  "how-networks-work/topologies": "The shape of a network decides what happens when a cable or a device fails. Some shapes shrug off a break, and others take everybody down.",
+  "how-networks-work/lan-wan": "A LAN is the network in one building. A WAN joins places that are far apart, and the internet is the biggest one of all.",
+
+  "the-layers/why-layers": "Networking is too big a job for one program, so the work is split into layers, each with a single task. You can change one layer without disturbing the rest.",
+  "the-layers/encapsulation": "Each layer wraps the data in its own envelope with its own label. The other end opens the envelopes in reverse order.",
+  "the-layers/who-reads-what": "A switch reads only the outer envelope, and a router opens one more. Only the sender and the receiver read the message inside.",
+  "the-layers/thinking-in-layers": "When something breaks, check from the bottom up: the cable first, then the addresses, then the application. The layers tell you where to look.",
+
+  "addressing/binary": "Computers count with only 0 and 1. Learn to read eight of them as an ordinary number and IP addresses stop being mysterious.",
+  "addressing/ipv4": "An IP address is a postal address in two parts: the street, which is the network, and the house, which is the device. The mask says where one part ends and the other begins.",
+  "addressing/subnetting": "Subnetting cuts one big network into smaller ones, like dividing a floor into rooms. Each extra bit in the mask halves the size.",
+  "addressing/mac-and-ip": "A MAC address names the network card and never changes. An IP address says where the device is right now. To reach another network, a device hands its data to the gateway.",
+  "addressing/ipv6": "The world ran out of IPv4 addresses, so IPv6 uses far longer ones. They look frightening, but simple rules make them shorter.",
+
+  "switching-and-routing/mac-tables": "A switch learns which device is on which port just by watching the traffic go by. Nobody has to tell it.",
+  "switching-and-routing/arp": "Before a device can send to a neighbour, it shouts a question to everyone nearby: who has this IP address? The owner answers with its MAC address.",
+  "switching-and-routing/vlans": "A VLAN splits one physical switch into several separate networks, so the guests and the accounts department never see each other's traffic.",
+  "switching-and-routing/routing-tables": "A router is a signpost. For every packet, it looks up the destination in its table and sends the packet out of the matching port.",
+  "switching-and-routing/nat": "Your home has many devices and only one public address. The router swaps addresses on the way out and remembers who asked, so each reply gets back to the right device.",
+
+  "services/dhcp": "DHCP hands your device an address, and the other settings it needs, automatically, the moment you join a network.",
+  "services/dns": "DNS is the internet's phone book. It turns a name you can remember into the number that computers actually use.",
+  "services/tcp-and-udp": "TCP checks that everything arrived and puts it in order. UDP just sends and hopes, which is faster. Each suits a different kind of job.",
+  "services/ports": "The IP address gets data to the right computer. The port number gets it to the right program on that computer.",
+
+  "troubleshooting/the-method": "Do not guess. Test from the nearest thing to the furthest, and the first test that fails shows you where the fault is.",
+  "troubleshooting/the-tools": "Four built-in commands answer most questions: what are my settings, can I reach it, where does the path stop, and does the name work?",
+  "troubleshooting/ticket-connected-no-internet": "A real support ticket: the Wi-Fi is connected but nothing loads. You run the commands and prove the cause.",
+  "troubleshooting/ticket-nothing-works": "A second ticket, where nothing works at all. The clue is in the PC's own settings, so that is where you start.",
+  "troubleshooting/ticket-only-me": "A third ticket, where only one person has the problem. What still works tells you as much as what is broken.",
+
+  "network-design/three-layers": "Big networks give every switch one of three jobs: connect the users, join the floors together, or carry everything at speed in the middle.",
+  "network-design/right-size": "A ten-person shop and a campus need different designs. Pick the smallest one that does the job and still leaves room to grow.",
+  "network-design/firewall-placement": "A firewall can only inspect the traffic that flows through it, so where you put it matters as much as its rules.",
+  "network-design/planning": "A design starts with questions, not with equipment: who needs what, how much of it, and what must never go down?",
+  "network-design/standards": "Equipment from different makers works together because everyone follows the same published standards. These are the ones worth knowing by name.",
+  "network-design/defending-your-design": "Sooner or later you have to explain your design to people who are looking for holes in it. Every choice needs a reason you can say out loud.",
+
+  "configuring-devices/cli-basics": "Business switches and routers are set up by typing commands. The prompt shows which mode you are in, and each mode lets you do different things.",
+  "configuring-devices/switch-vlans": "Setting up a VLAN takes two steps: create it, then put ports in it. You type both on a practice switch.",
+  "configuring-devices/trunks-and-inter-vlan": "A trunk carries several VLANs over one cable between switches. A router then lets those VLANs talk to each other, under your control.",
+  "configuring-devices/router-setup": "A new router does nothing until you give its ports addresses, switch them on, and tell it about the networks it cannot see for itself.",
+  "configuring-devices/servers-and-dhcp": "A server needs an address that never changes. Everything else gets one handed out automatically. You set up both.",
+  "configuring-devices/securing-devices": "A switch with no password is an open door to the whole network. A handful of commands close it.",
+
+  "cause-effect-solution/the-chain": "Users report what they see, not what is wrong. Work backwards from the effect to the real cause, or the problem comes back tomorrow.",
+  "cause-effect-solution/switching-faults": "Faults inside one local network leave a recognisable pattern. Four commands tell you which one you are looking at.",
+  "cause-effect-solution/routing-faults": "When the local network is fine and something further away is not, the fault is in routing or in a service. A conversation needs a route in both directions.",
+  "cause-effect-solution/fix-and-prevent": "Finding the cause is not the end. Fix one thing, prove that it worked, and make sure it cannot happen again.",
+
+  "ccna-track/the-exam": "The CCNA is the best-known first certificate in networking. Here is what the exam covers, how it is run, and how this course lines up with it.",
+  "ccna-track/spanning-tree": "Spare links between switches create loops that would freeze the network. Spanning tree blocks the extra links until one is needed.",
+  "ccna-track/etherchannel": "EtherChannel ties several cables into one fast link, so that none of them sits idle.",
+  "ccna-track/ospf": "With OSPF, routers tell each other what they can reach and work out the best path themselves, so nobody types every route by hand.",
+  "ccna-track/acls": "An access list is a set of permit and deny lines read from the top. The first line that matches decides, and anything that matches nothing is refused.",
+  "ccna-track/security": "Know which defence answers which threat. That is most of what the exam asks about security.",
+  "ccna-track/wireless-and-automation": "Company Wi-Fi is run from a central controller, and networks are more and more often configured by programs. The exam wants the ideas, not the commands.",
+  "ccna-track/study-plan": "People pass by practising, not by reading. Here is a step-by-step plan and a checklist to track it.",
+
+  "subnetting-at-speed/the-magic-number": "A shortcut for subnetting in your head: find one number, count up in steps of it, and the answer drops out.",
+  "subnetting-at-speed/hosts-and-masks": "The question in reverse: how many devices fit in a subnet, and which size do you need for a given number of them?",
+  "subnetting-at-speed/the-drill": "Speed comes from repetition. This is an endless trainer that shows the working whenever you slip.",
+
+  "cli-troubleshooting/reading-show-output": "On a real device nobody tells you what to type. A few show commands answer nearly every question, once you know how to read them.",
+  "cli-troubleshooting/switch-tickets": "Three broken switches and a command line. Read the ticket, look around, then fix it.",
+  "cli-troubleshooting/router-tickets": "Two router faults: one where everybody is cut off, and one where a single destination cannot be reached.",
+  "cli-troubleshooting/the-acl-ticket": "Ping works but the website does not. A filter can let one kind of traffic through and block another.",
+
+  "packet-captures/what-a-capture-shows": "A capture records the actual packets going past. It is the closest thing networking has to proof.",
+  "packet-captures/filters": "A capture holds thousands of packets a second. Filters cut it down to the one conversation you care about.",
+  "packet-captures/three-ways-to-fail": "It does not work looks like one of three pictures in a capture: the name was never found, the server refused, or nothing came back at all. Each one points at a different culprit.",
+  "packet-captures/slow-is-a-fault-too": "When everything works, but slowly, a capture shows the lost and repeated packets that explain why.",
+
+  "linux-networking/the-linux-toolkit": "The troubleshooting questions you already know, asked with Linux commands.",
+  "linux-networking/ports-and-services": "The website is down. Is the network failing, or is no program answering? One command tells you which.",
+  "linux-networking/dns-and-routes": "Servers fail in the same three ways as PCs: no address, no gateway or no DNS. You work out which from the output.",
+  "linux-networking/firewall-and-ssh": "A Linux server has a firewall of its own. When a port is listening and still cannot be reached, look there next.",
+
+  "cloud-networking/same-ideas-new-names": "A cloud network is the network you already know, rented by the hour and given new names.",
+  "cloud-networking/security-groups": "In the cloud, every server carries its own small firewall: a list of what is allowed, with everything else refused.",
+  "cloud-networking/connecting-it-all": "How a cloud network reaches the office, other cloud networks and the public internet.",
+
+  "network-automation/why-and-json": "Typing the same thing into three hundred devices is slow and full of mistakes. Automation does it once, the same way every time. First, learn to read the format the tools speak.",
+  "network-automation/a-first-script": "A short Python script logs in to a device and types the commands for you. Here you read one line by line.",
+  "network-automation/ansible": "With Ansible you describe how things should be, and it works out the steps to get there.",
+  "network-automation/apis-git-and-safe-habits": "Programs talk to devices through APIs, changes are tracked in Git, and a few habits stop automation from breaking everything at once.",
+
+  "capstone-project/the-brief": "Your own project from start to finish: a client, an office and a list of what they need.",
+  "capstone-project/design-it": "Plan the VLANs, the addresses and the equipment on paper before you touch any software.",
+  "capstone-project/build-and-test": "Build the network in a free simulator one layer at a time, and test as you go.",
+  "capstone-project/write-it-up": "Turn the project into two pages that an employer can read in five minutes.",
+
+  "getting-hired/the-roles": "The jobs people really start in, and what each one expects you to be able to do.",
+  "getting-hired/technical-questions": "The technical questions interviewers ask most often, with strong answers to practise out loud.",
+  "getting-hired/telling-your-story": "Questions about how you work and how you handle pressure, and a simple structure for answering them.",
+  "getting-hired/proof-without-experience": "No experience yet? Replace it with proof: things an employer can open, read and ask you about.",
+
+  "linux-basics/what-is-linux": "Linux is the free operating system that runs most servers, phones, routers and clouds. You use it by typing commands, and this module teaches you how, starting from nothing.",
+  "linux-basics/the-terminal": "You type a command, press Enter, and the computer answers. Every command has the same simple shape.",
+  "linux-basics/files-and-folders": "Everything lives in one big tree of folders. A path is the route to a file, and a few short commands make, copy, move and delete things.",
+  "linux-basics/reading-and-searching": "Most of Linux is plain text. A few small commands read it and search it, and the pipe joins them into something powerful.",
+  "linux-basics/users-and-permissions": "Every file has an owner, and rules about who may read it, change it or run it. The sudo command lends you the administrator's power for one command at a time.",
+  "linux-basics/processes-and-services": "A running program is called a process. A service is a program that runs all the time in the background, and one command starts, stops and checks it.",
+  "linux-basics/installing-software": "On Linux, one command installs software from a trusted store and another updates everything you have. Updating is security.",
+  "linux-basics/your-first-script": "Put the commands you keep typing into a file, and you have a script. It is the first step into automation.",
+
+  "security-basics/what-security-protects": "Security keeps information secret, correct and available. Nothing is ever perfectly safe, so you build several layers and expect any one of them to fail.",
+  "security-basics/passwords-and-mfa": "Long, unique passwords kept in a password manager, plus a second proof such as a code from your phone. Together they stop most account break-ins.",
+  "security-basics/phishing": "Most attacks start with a message that tricks a person. Learn the warning signs, and how to read where a link really goes.",
+  "security-basics/malware": "Harmful software gets in through attachments, fake downloads and missing updates. Updates, an ordinary user account and backups stop most of it.",
+  "security-basics/encryption": "Encryption scrambles data so that only someone with the key can read it. A hash is a one-way fingerprint. HTTPS uses both to protect what you send.",
+  "security-basics/safe-habits": "Ten habits that make you a hard target, and what to do in the first hour when something goes wrong.",
+
+  "network-defence/how-attacks-unfold": "A break-in is a chain of steps, not one moment. The attacker needs every step to work. You only need to break one.",
+  "network-defence/network-attacks": "Many network attacks are simply lies told to old protocols that never check. A small set of defences stops nearly all of them.",
+  "network-defence/know-your-exposure": "Every listening port is a door. Find out which doors you have, close the ones nobody needs, and guard the rest.",
+  "network-defence/hardening-a-server": "A new server is built for convenience, not safety. Update it, switch off what it does not need, turn on the firewall and lock down SSH.",
+  "network-defence/logs-and-detection": "Logs are the diary a system keeps. Reading them is how you notice a break-in, and here you investigate one yourself.",
+  "network-defence/responding-and-careers": "What to do when an attack succeeds, the one rule that separates a professional from a criminal, and the jobs this subject leads to.",
+};

@@ -79,15 +79,66 @@ export type VisualKey =
   | "capstone-checklist"
   | "technical-cards"
   | "behavioural-cards"
-  | "url-journey";
+  | "url-journey"
+  // Linux from zero
+  | "linux-where"
+  | "command-anatomy"
+  | "shell-first-steps"
+  | "fs-tree"
+  | "shell-files"
+  | "pipe-builder"
+  | "shell-search"
+  | "permission-builder"
+  | "shell-permissions"
+  | "shell-script"
+  | "linux-process"
+  | "linux-packages"
+  | "code-bash"
+  | "linux-basics-match"
+  // Cybersecurity basics
+  | "cia-sort"
+  | "defence-layers"
+  | "password-lab"
+  | "factor-sort"
+  | "phish-spotter"
+  | "link-check"
+  | "malware-match"
+  | "cipher-lab"
+  | "hash-lab"
+  | "tls-handshake"
+  | "security-checklist"
+  // Attacks and defences
+  | "attack-chain"
+  | "on-path"
+  | "attack-match"
+  | "exposure"
+  | "server-audit"
+  | "shell-firewall"
+  | "shell-logs"
+  | "incident-order"
+  | "security-roles";
 
 export type Question = { q: string; options: string[]; answer: number; why: string };
 
-// A plain string is a paragraph; **double stars** mark a key term.
-export type Block = string | { visual: VisualKey } | { tip: string } | { real: string };
+// A plain string is a paragraph. Inside any text, **double stars** mark a key term
+// and `backticks` mark something you would type.
+export type Block =
+  | string
+  | { visual: VisualKey }
+  | { tip: string }
+  | { real: string }
+  | { warn: string }
+  // What a screen would show: commands and their output, in a fixed-width font.
+  | { code: string; title?: string }
+  // A two-column table, for example a command and what it does.
+  | { rows: [string, string][]; head?: [string, string] };
+
+export type Level = "Beginner" | "Intermediate" | "Advanced";
+export type TrackId = "network" | "linux" | "security";
 
 // tricks: short, practical tips and memory aids for this lesson, shown before the quick check.
-export type Lesson = { slug: string; title: string; body: Block[]; check: Question; tricks?: string[] };
+// plain: the whole lesson in one or two everyday sentences, shown first. Filled in from plain.ts.
+export type Lesson = { slug: string; title: string; body: Block[]; check: Question; tricks?: string[]; plain?: string };
 
 export type Module = {
   slug: string;
@@ -96,4 +147,19 @@ export type Module = {
   lessons: Lesson[];
   quiz: Question[];
   tips: string[];
+};
+
+// What the menus, progress bars and course lists need to know about the course: everything
+// except the lessons' text, so that the text is only ever sent to the page that shows it.
+export type OutlineLesson = { slug: string; title: string; minutes: number };
+export type OutlineModule = {
+  slug: string;
+  title: string;
+  summary: string;
+  number: number;
+  level: Level;
+  track: TrackId;
+  minutes: number;
+  questions: number;
+  lessons: OutlineLesson[];
 };

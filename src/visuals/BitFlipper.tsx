@@ -21,9 +21,9 @@ export function BitFlipper() {
             <span className="font-mono text-sm sm:text-base">{place}</span>
             <button
               aria-pressed={bits[i]}
-              aria-label={`Bit worth ${place}`}
+              aria-label={`${bits[i] ? 1 : 0}, bit worth ${place}`}
               onClick={() => setBits(bits.map((b, j) => (j === i ? !b : b)))}
-              className={`block h-16 w-full cursor-pointer rounded-md border-2 border-ink font-mono text-2xl font-bold ${bits[i] ? "bg-pair-blue text-white" : "bg-surface"}`}
+              className={`block h-16 w-full cursor-pointer rounded-md border-2 border-ink font-mono text-2xl font-bold ${bits[i] ? "bg-pair-blue text-on-blue" : "bg-surface"}`}
             >
               {bits[i] ? 1 : 0}
             </button>

@@ -31,9 +31,9 @@ export function AclTester() {
         ))}
       </div>
 
-      <ol key={picked} className="mt-4 overflow-x-auto rounded-lg border-2 border-ink bg-[#0b1220] p-3 font-mono text-sm text-white">
+      <ol key={picked} tabIndex={0} aria-label="Access list" className="mt-4 overflow-x-auto rounded-lg border-2 border-ink bg-[#0b1220] p-3 font-mono text-sm text-white">
         {[...lines, "   (deny ip any any, added automatically)"].map((line, i) => (
-          <li key={line} className={`rise px-2 py-1 whitespace-pre ${i === packet.hit ? (permitted ? "bg-[#2e9b57]" : "bg-[#a8693c]") : i < packet.hit ? "opacity-50" : "opacity-25"}`} style={{ animationDelay: `${i * 120}ms` }}>
+          <li key={line} className={`rise px-2 py-1 whitespace-pre ${i === packet.hit ? (permitted ? "bg-[#2e9b57] font-bold text-[#0b1220]" : "bg-[#9c6035] font-bold") : i < packet.hit ? "text-[#a9b6c9]" : "text-[#8391a7]"}`} style={{ animationDelay: `${i * 120}ms` }}>
             {line}
             {i < packet.hit && "   no match"}
             {i === packet.hit && "   MATCH"}

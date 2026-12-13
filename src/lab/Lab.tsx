@@ -313,7 +313,7 @@ export function Lab() {
           <p className="mt-3 text-base text-muted sm:hidden">
             Swipe the bench sideways to see all of it. Drag a device to move it.
           </p>
-          <div className="mt-3 overflow-x-auto rounded-xl border-2 border-ink bg-surface shadow-[5px_5px_0_var(--color-ink)]">
+          <div tabIndex={0} role="region" aria-label="Lab bench" className="mt-3 overflow-x-auto rounded-xl border-2 border-ink bg-surface shadow-[5px_5px_0_var(--color-ink)]">
             <svg
               ref={svg}
               viewBox={`0 0 ${W} ${H}`}

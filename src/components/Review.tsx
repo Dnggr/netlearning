@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Question } from "@/content/types";
+import { rich } from "@/lib/rich";
 
 export type Missed = { question: Question; given?: number; module?: { slug: string; title: string } };
 
@@ -18,14 +19,14 @@ export function Review({ missed }: { missed: Missed[] }) {
       <ol className="max-w-3xl space-y-5">
         {missed.map(({ question, given, module }) => (
           <li key={question.q} className="border-l-8 border-pair-brown bg-surface px-5 py-4">
-            <p className="font-bold">{question.q}</p>
+            <p className="font-bold">{rich(question.q)}</p>
             <p className="mt-2">
-              <span className="font-bold text-warn">Your answer:</span> {given === undefined ? "none, you ran out of time." : question.options[given]}
+              <span className="font-bold text-warn">Your answer:</span> {given === undefined ? "none, you ran out of time." : rich(question.options[given])}
             </p>
             <p>
-              <span className="font-bold text-pair-green">Correct answer:</span> {question.options[question.answer]}
+              <span className="font-bold text-pair-green">Correct answer:</span> {rich(question.options[question.answer])}
             </p>
-            <p className="mt-2">{question.why}</p>
+            <p className="mt-2">{rich(question.why)}</p>
             {module && (
               <p className="mt-2 text-base">
                 Go over it again in{" "}

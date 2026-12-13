@@ -10,9 +10,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   });
   return [
     page("", 1),
+    page("/start", 0.9),
     page("/courses", 0.9),
     page("/lab", 0.9),
     page("/exam", 0.7),
+    page("/glossary", 0.7),
     page("/search", 0.5),
     page("/progress", 0.4),
     ...ready.flatMap((m) => [

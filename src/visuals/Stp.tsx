@@ -59,10 +59,13 @@ export function Stp() {
           </text>
         )}
         {switches.map((sw, i) => (
-          <g key={sw.name} {...press(() => setLow(i), `Give ${sw.name} the lowest priority`)}>
-            <rect x={sw.x - 50} y={sw.y - 26} width={100} height={84} fill="transparent" />
-            <Device kind="switch" x={sw.x} y={sw.y} label={`${sw.name}${i === root ? " (root)" : ""}`} fill={i === root ? "#e8731a" : "var(--surface)"} />
-            <text x={sw.x} y={sw.y + 57} textAnchor="middle" fontSize={12} fontFamily="var(--font-jetbrains)" fill="var(--ink)">
+          <g key={sw.name}>
+            <g {...press(() => setLow(i), `${sw.name}${i === root ? " (root)" : ""}, priority ${low === i ? 4096 : 32768}, MAC ending ${sw.mac}. Give it the lowest priority`)}>
+              <rect x={sw.x - 50} y={sw.y - 26} width={100} height={84} fill="transparent" />
+              <Device kind="switch" x={sw.x} y={sw.y} label={`${sw.name}${i === root ? " (root)" : ""}`} fill={i === root ? "#e8731a" : "var(--surface)"} />
+            </g>
+            {/* Outside the button, so the button's name can start with exactly what it shows. */}
+            <text aria-hidden x={sw.x} y={sw.y + 57} textAnchor="middle" fontSize={12} fontFamily="var(--font-jetbrains)" fill="var(--ink)" pointerEvents="none">
               {low === i ? 4096 : 32768} / {sw.mac}
             </text>
           </g>

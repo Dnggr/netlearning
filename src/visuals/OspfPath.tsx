@@ -32,7 +32,7 @@ export function OspfPath() {
           const to = routers[b];
           const next = speeds[(speeds.indexOf(speed[i]) + 1) % speeds.length];
           return (
-            <g key={i} {...press(() => setSpeed(speed.map((s, j) => (j === i ? next : s))), `Link ${from.name} to ${to.name}, ${speed[i]} megabits. Change speed`)}>
+            <g key={i} {...press(() => setSpeed(speed.map((s, j) => (j === i ? next : s))), `${speed[i] === 1000 ? "1 Gbps" : `${speed[i]} Mbps`}, cost ${cost(speed[i])}. Link ${from.name} to ${to.name}, change speed`)}>
               <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke="transparent" strokeWidth={26} />
               <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke={used(i) ? "#2e9b57" : "var(--line)"} strokeWidth={used(i) ? 6 : 3} />
               <text x={(from.x + to.x) / 2} y={(from.y + to.y) / 2 + (i < 2 ? -12 : 24)} textAnchor="middle" fontSize={13} fontWeight={700} fill="var(--ink)" stroke="var(--surface)" strokeWidth={5} paintOrder="stroke">

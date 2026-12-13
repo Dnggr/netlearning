@@ -116,7 +116,31 @@ export type VisualKey =
   | "shell-firewall"
   | "shell-logs"
   | "incident-order"
-  | "security-roles";
+  | "security-roles"
+  | "shell-shortcuts"
+  | "glob-tester"
+  | "shell-find"
+  | "field-picker"
+  | "shell-text"
+  | "nano-trainer"
+  | "code-bashrc"
+  | "shell-environment"
+  | "command-line-match"
+  | "ssh-order"
+  | "shell-ssh"
+  | "shell-users"
+  | "shell-disk"
+  | "cron-builder"
+  | "shell-cron"
+  | "shell-backup"
+  | "admin-match"
+  | "script-args"
+  | "shell-decisions"
+  | "shell-loops"
+  | "code-safe-script"
+  | "script-safe"
+  | "script-health"
+  | "scripting-match";
 
 export type Question = { q: string; options: string[]; answer: number; why: string };
 

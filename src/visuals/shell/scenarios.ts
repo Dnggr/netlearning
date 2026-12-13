@@ -1,7 +1,7 @@
 // The practice-terminal exercises: a file tree, a list of small tasks, and a check for each task.
 // No React in here, so every exercise can be played through by a test.
 
-import { dir, exists, file, isDir, modeOf, own, textOf, type Commands, type DirEntry, type Entry, type Result, type Shell } from "./engine.ts";
+import { dir, exists, file, isDir, lookup, modeOf, own, textOf, type Commands, type DirEntry, type Entry, type Result, type Shell } from "./engine.ts";
 import { machine, machineOf, tools, type Machine } from "./tools.ts";
 
 export type Mission = {
@@ -774,4 +774,604 @@ export const logs: ShellScenario = {
   outro: "You found the attack, proved the break-in, and contained it in seven commands.",
 };
 
-export const scenarios = { firstSteps, files, search, permissions, processes, packages, scripting, firewall, logs };
+// ---- Helpers for the later Linux modules ----
+
+// Everything the last command put on the screen, errors included.
+const said = (last: Result) => last.lines.map((line) => line.map((seg) => seg.text).join("")).join("\n");
+const big = (text: string, size: number): Entry => ({ ...file(text), size }) as Entry;
+const GROUPS = "root:x:0:\nadm:x:4:sam\nsudo:x:27:sam\nwww-data:x:33:\nsam:x:1000:";
+const withEtc = (tree: DirEntry, extra: Record<string, Entry>) => {
+  Object.assign((tree.items.etc as DirEntry).items, extra);
+  return tree;
+};
+const groupLine = (now: Shell, name: string) => textOf(now, "/etc/group")?.split("\n").find((line) => line.startsWith(`${name}:`)) ?? "";
+
+// ---- 22. Command line power tools ----
+
+export const shortcuts: ShellScenario = {
+  label: "Wildcards and aliases",
+  brief: "Your home directory is a mess of reports and photos. Use **wildcards** to pick out groups of files without typing every name, then save yourself some typing for good with an **alias**.",
+  files: () =>
+    system(
+      home({
+        "report-jan.txt": file("January: 41 tickets closed"),
+        "report-feb.txt": file("February: 38 tickets closed"),
+        "report-mar.txt": file("March: 52 tickets closed"),
+        "report-q1.csv": file("month,closed\njan,41\nfeb,38\nmar,52"),
+        "photo1.jpg": file("(a photo)"),
+        "photo2.jpg": file("(a photo)"),
+        "photo10.jpg": file("(a photo)"),
+        archive: dir({}),
+      }),
+    ),
+  missions: [
+    {
+      goal: "List only the files whose names end in `.txt`.",
+      hint: "`*` matches any run of characters, so `*.txt` matches every name that ends in .txt.",
+      show: "ls *.txt",
+      learned: "The shell expanded `*.txt` into every matching name **before** `ls` ran. `ls` never saw the star. That is true of every command: wildcards are the shell's job.",
+      done: (_, last) => ran(last, "ls") && last.stdout.includes("report-feb.txt") && !last.stdout.includes("jpg") && !last.stdout.includes("archive"),
+    },
+    {
+      goal: "List `photo1.jpg` and `photo2.jpg` but not `photo10.jpg`.",
+      hint: "`?` matches exactly one character. `photo?.jpg` needs one character between photo and .jpg.",
+      show: "ls photo?.jpg",
+      learned: "`?` is one character, no more and no fewer, so `photo10.jpg` with its two digits does not match. `[12]` would also work: it means one character that is 1 or 2.",
+      done: (_, last) => ran(last, "ls") && last.stdout.includes("photo2.jpg") && !last.stdout.includes("photo10"),
+    },
+    {
+      goal: "Copy every report, the .txt ones and the .csv, into `archive` with one command.",
+      hint: "All four names start with `report-`. Put a star after that, then give the directory to copy into.",
+      show: "cp report-* archive/",
+      learned: "One pattern, four files. With forty reports the command would be the same length. Check a pattern with `ls` before you hand it to `rm`: `ls report-*` first, then `rm report-*`.",
+      done: (now) => ["report-jan.txt", "report-q1.csv"].every((name) => exists(now, `${HOME}/archive/${name}`)),
+    },
+    {
+      goal: "Make an alias called `la` that runs `ls -la`.",
+      hint: "`alias name='command'`. No spaces around the equals sign, and keep the quotes.",
+      show: "alias la='ls -la'",
+      learned: "Now typing `la` runs `ls -la`. An alias typed at the prompt lasts until the terminal closes. To keep it, add the same line to `~/.bashrc`, as the `ll` alias already is.",
+      done: (now) => (now.aliases.la ?? "").replace(/\s+/g, " ").trim() === "ls -la",
+    },
+    {
+      goal: "Ask the shell what `la` really is.",
+      hint: "`type` followed by a name says whether it is an alias, a builtin or a program on disk.",
+      show: "type la",
+      learned: "`type` is how you find out why a command behaves oddly: sometimes the name you typed is an alias somebody set up years ago.",
+      done: (_, last) => ran(last, "type", (args) => args.includes("la")) && last.stdout.includes("aliased"),
+    },
+  ],
+  outro: "Wildcards pick out files by pattern, and aliases shorten what you type every day. Press the up arrow to bring back an earlier command, and Tab to finish a name.",
+};
+
+const NGINX_CONF = "user www-data;\nworker_processes auto;\ninclude /etc/nginx/sites-enabled/*;";
+export const finding: ShellScenario = {
+  label: "Finding files",
+  brief: "A colleague left in a hurry. Somewhere on **web01** there is a config file with the old database password in it, a huge leftover file, and a backups directory nobody can find. Track them all down.",
+  files: () => {
+    const tree = withEtc(system(home({ projects: dir({ "README.md": file("# My projects"), shop: dir({ "settings.py": file("DEBUG = False\nDB_PASSWORD = 'Winter2024'"), "app.py": file("print('shop')") }), "old-site": dir({ "config.php": file("<?php $db = 'localhost';") }) }) })), {
+      hostname: file("web01"),
+      nginx: dir({ "nginx.conf": file(NGINX_CONF), "mime.types": file("types { text/html html; }"), "sites-enabled": dir({ "shop.conf": file("server { listen 80; }") }) }),
+      "ssh-backup": dir({ "sshd_config": file("Port 22") }),
+    });
+    Object.assign((tree.items.var as DirEntry).items, {
+      tmp: dir({ "core.dump": big("(a crash dump)", 6.2 * 2 ** 30), "session.txt": file("abc") }, 0o777),
+      backups: dir({ "site-2026-12-01.tar.gz": big("(an archive)", 220 * 2 ** 20) }),
+    });
+    return tree;
+  },
+  options: { host: "web01" },
+  missions: [
+    {
+      goal: "Find every file under `/etc/nginx` whose name ends in `.conf`.",
+      hint: "`find` takes a starting directory, then `-name` and a pattern. Put the pattern in quotes.",
+      show: 'find /etc/nginx -name "*.conf"',
+      learned: "`find` walked every directory below `/etc/nginx` and printed the full path of each match. The quotes stop the shell expanding the star itself, so `find` gets the pattern.",
+      done: (_, last) => ran(last, "find") && last.stdout.includes("/etc/nginx/sites-enabled/shop.conf"),
+    },
+    {
+      goal: "Find the directory called `backups`, wherever it is under `/var`.",
+      hint: "`-type d` means directories only. Add `-name backups`.",
+      show: "find /var -type d -name backups",
+      learned: "`-type d` for directories, `-type f` for files. Tests you put side by side must all be true, so this means: a directory, and called backups.",
+      done: (_, last) => ran(last, "find") && printed(last).includes("/var/backups"),
+    },
+    {
+      goal: "Find any file under `/var` bigger than 1 GB.",
+      hint: "`-size +1G` means more than one gigabyte. `-size +100M` would mean more than 100 megabytes.",
+      show: "find /var -size +1G",
+      learned: "A 6 GB crash dump in `/var/tmp`, left behind by a program that fell over. This is the first command to reach for when a disk is suddenly full.",
+      done: (_, last) => ran(last, "find") && last.stdout.includes("/var/tmp/core.dump"),
+    },
+    {
+      goal: "Search inside every file in `projects` for the word `PASSWORD`, and list only the names of the files that contain it.",
+      hint: "`grep -r` searches a whole directory. `-l` prints file names instead of the matching lines.",
+      show: "grep -rl PASSWORD projects",
+      learned: "`find` searches names, `grep -r` searches what is inside. A password written into a code file is a real finding: it belongs in a secrets store, and this one should be changed today.",
+      done: (_, last) => ran(last, "grep", (args) => flag(args, "r")) && last.stdout.includes("settings.py"),
+    },
+    {
+      goal: "Find out where the program `ls` lives on disk.",
+      hint: "`which` searches the directories in your PATH and prints the first match.",
+      show: "which ls",
+      learned: "Commands are files too, mostly in `/usr/bin`. `which` answers the question: when I type this name, which file runs?",
+      done: (_, last) => ran(last, "which") && last.stdout.includes("/usr/bin/ls"),
+    },
+  ],
+  outro: "find for names, sizes and types. grep -r for what is inside. which for commands.",
+};
+
+const HOSTS_CSV = "web01,10.0.0.11,ubuntu\nweb02,10.0.0.12,ubuntu\ndb01,10.0.0.21,rocky\nmail01,10.0.0.31,ubuntu\nbackup01,10.0.0.41,debian";
+const WEB_LOG = [
+  "203.0.113.50 - - [12/Dec/2026:09:00:01] \"GET / HTTP/1.1\" 200 512",
+  "198.51.100.7 - - [12/Dec/2026:09:00:03] \"GET /shop HTTP/1.1\" 200 2048",
+  "203.0.113.50 - - [12/Dec/2026:09:00:04] \"GET /wp-login.php HTTP/1.1\" 404 128",
+  "203.0.113.50 - - [12/Dec/2026:09:00:04] \"GET /.env HTTP/1.1\" 404 128",
+  "192.0.2.44 - - [12/Dec/2026:09:00:09] \"GET / HTTP/1.1\" 200 512",
+  "203.0.113.50 - - [12/Dec/2026:09:00:05] \"GET /admin HTTP/1.1\" 404 128",
+  "198.51.100.7 - - [12/Dec/2026:09:01:12] \"GET /cart HTTP/1.1\" 200 1024",
+  "203.0.113.50 - - [12/Dec/2026:09:00:06] \"GET /backup.zip HTTP/1.1\" 404 128",
+].join("\n");
+export const textTools: ShellScenario = {
+  label: "Text tools",
+  brief: "Two files to make sense of: `hosts.csv`, a list of servers, and `access.log`, from a web server. Pull out columns, count things and change text, without opening an editor.",
+  files: () => system(home({ "hosts.csv": file(HOSTS_CSV), "access.log": file(WEB_LOG), "app.conf": file("# shop settings\nport=8080\nworkers=4\nlog=/var/log/shop.log") })),
+  missions: [
+    {
+      goal: "Print just the server names: the first column of `hosts.csv`.",
+      hint: "`cut -d , -f 1`: the delimiter is a comma, and you want field 1.",
+      show: "cut -d , -f 1 hosts.csv",
+      learned: "`-d` says what separates the columns and `-f` says which ones you want. `-f 1,3` would give names and systems.",
+      done: (_, last) => ran(last, "cut") && printed(last)[0] === "web01" && !last.stdout.includes("10.0.0"),
+    },
+    {
+      goal: "Count how many servers run each operating system. The system is column 3.",
+      hint: "Cut out column 3, then `sort`, then `uniq -c` to count each run of identical lines.",
+      show: "cut -d , -f 3 hosts.csv | sort | uniq -c",
+      learned: "`uniq` only merges identical lines that sit next to each other, which is why `sort` always comes first. Three Ubuntu, one Rocky, one Debian.",
+      done: (_, last) => ran(last, "uniq", (args) => flag(args, "c")) && /3 ubuntu/.test(last.stdout),
+    },
+    {
+      goal: "Find the address that made the most requests in `access.log`. The address is the first word of each line.",
+      hint: "`awk '{print $1}'` prints the first word. Then `sort`, `uniq -c`, and `sort -nr` to put the biggest count on top.",
+      show: "awk '{print $1}' access.log | sort | uniq -c | sort -nr",
+      learned: "`203.0.113.50` made five requests, and four of them asked for files that do not exist: `/wp-login.php`, `/.env`, `/admin`, `/backup.zip`. That is a scanner looking for mistakes, not a customer.",
+      done: (_, last) => ran(last, "awk") && (printed(last)[0] ?? "").includes("203.0.113.50"),
+    },
+    {
+      goal: "Preview a change: show `app.conf` with port 8080 changed to 9090, without touching the file yet.",
+      hint: "`sed 's/old/new/' file` prints the changed text and leaves the file alone.",
+      show: "sed 's/8080/9090/' app.conf",
+      learned: "Without `-i`, `sed` only prints. That is the safe way to try a change: look at the output, and only then make it for real.",
+      done: (now, last) => ran(last, "sed", (args) => !flag(args, "i")) && last.stdout.includes("port=9090") && (textOf(now, `${HOME}/app.conf`) ?? "").includes("8080"),
+    },
+    {
+      goal: "Now make the change in the file itself.",
+      hint: "The same command, with `-i` added before the quotes.",
+      show: "sed -i 's/8080/9090/' app.conf",
+      learned: "`-i` means in place: the file is rewritten. On a real server, copy the file first (`cp app.conf app.conf.bak`) so that a typo is never a disaster.",
+      done: (now) => (textOf(now, `${HOME}/app.conf`) ?? "").includes("port=9090"),
+    },
+  ],
+  outro: "cut and awk take columns, sort and uniq count, sed changes text. Joined with pipes they answer most questions about a file.",
+};
+
+export const environment: ShellScenario = {
+  label: "Variables and PATH",
+  brief: "Every shell carries a set of **environment variables**. One of them, **PATH**, decides where commands are found. Look at it, put a tool of your own on it, and make a setting that survives a new terminal.",
+  files: () => system(home({ bin: dir({ hello: file('#!/bin/bash\necho "Hello from your own command, $USER"', 0o644) }) })),
+  missions: [
+    {
+      goal: "Print the PATH variable.",
+      hint: "Put a dollar sign in front of a variable's name to use its value. `echo` prints it.",
+      show: "echo $PATH",
+      learned: "PATH is a list of directories with colons between them. When you type a command, bash looks in each one, left to right, and runs the first match. Your own `~/bin` is first.",
+      done: (_, last) => ran(last, "echo") && last.stdout.includes("/usr/bin:"),
+    },
+    {
+      goal: "There is a script called `hello` in `~/bin`, but it is not allowed to run. Make it executable.",
+      hint: "`chmod +x` adds the right to run. The file is `~/bin/hello`.",
+      show: "chmod +x ~/bin/hello",
+      learned: "PATH only finds files that are allowed to run. Without the x bit, bash skips the file as if it were not there.",
+      done: (now) => ((modeOf(now, `${HOME}/bin/hello`) ?? 0) & 0o100) !== 0,
+    },
+    {
+      goal: "Run it by name only, from anywhere.",
+      hint: "Just type its name. No `./` needed, because `~/bin` is on your PATH.",
+      show: "hello",
+      learned: "That is all a command is: a runnable file in one of the PATH directories. Put your own scripts in `~/bin` and they work like any other command.",
+      done: (_, last) => last.stdout.includes("Hello from your own command"),
+    },
+    {
+      goal: "Set a variable called `EDITOR` to `nano`, and export it so that programs you start can see it.",
+      hint: "`export NAME=value`. No spaces around the equals sign.",
+      show: "export EDITOR=nano",
+      learned: "Programs such as `crontab -e` and `git commit` read EDITOR to decide which editor to open. But this only lasts until you close the terminal.",
+      done: (now) => now.env.EDITOR === "nano",
+    },
+    {
+      goal: "Make it permanent: add the same line to the end of `~/.bashrc`.",
+      hint: "`echo 'line' >> file` adds a line to the end. Two arrows, or you replace the whole file.",
+      show: "echo 'export EDITOR=nano' >> ~/.bashrc",
+      learned: "`~/.bashrc` runs every time a terminal opens, so whatever is in it is set up for you each time. Check you used `>>`: the `ll` alias should still be there too.",
+      done: (now) => {
+        const rc = textOf(now, `${HOME}/.bashrc`) ?? "";
+        return rc.includes("export EDITOR=nano") && rc.includes("alias ll=");
+      },
+    },
+    {
+      goal: "Load the changed `.bashrc` into this terminal without opening a new one.",
+      hint: "`source` runs a file's lines in the shell you are in.",
+      show: "source ~/.bashrc",
+      learned: "`source` (or its short form, a single dot) is how you apply a change to `.bashrc` straight away. Running `bash ~/.bashrc` would not work: that starts a new shell, which forgets everything when it ends.",
+      done: (_, last) => ran(last, "source") || ran(last, "."),
+    },
+  ],
+  outro: "Variables hold settings, PATH finds commands, and ~/.bashrc makes it all stick.",
+};
+
+// ---- 23. Running a Linux server ----
+
+export const sshKeys: ShellScenario = {
+  label: "SSH keys",
+  brief: "You need to log in to the web server **web1**. It refuses passwords, which is good practice. Make a key pair, put the public half on the server, and log in.",
+  files: () => system(home()),
+  commands: { ...tools.ssh },
+  state: state(machine({ remote: { web1: { keys: [], os: "Ubuntu 24.04 LTS" } } })),
+  missions: [
+    {
+      goal: "Try to log in to `web1` as you are.",
+      hint: "`ssh` followed by the machine's name.",
+      show: "ssh web1",
+      learned: "Refused: web1 only accepts **keys**. This is the setting you want on every server, because a key cannot be guessed the way a password can.",
+      done: (_, last) => ran(last, "ssh") && said(last).includes("Permission denied (publickey)"),
+    },
+    {
+      goal: "Make a key pair of the modern ed25519 type.",
+      hint: "`ssh-keygen -t` and the type.",
+      show: "ssh-keygen -t ed25519",
+      learned: "Two files: `id_ed25519` is the **private key** and never leaves this machine. `id_ed25519.pub` is the **public key**, safe to give to any server.",
+      done: (now) => exists(now, `${HOME}/.ssh/id_ed25519.pub`),
+    },
+    {
+      goal: "Look at the permissions of the files in `~/.ssh`.",
+      hint: "`ls -l` on the directory.",
+      show: "ls -l ~/.ssh",
+      learned: "The private key is `-rw-------` (600): readable by you alone. If anyone else could read it, ssh refuses to use it and tells you so. Keep it that way.",
+      done: (_, last) => ran(last, "ls", (args) => args.some((arg) => arg.includes(".ssh"))) && last.stdout.includes("id_ed25519"),
+    },
+    {
+      goal: "Copy your public key to `web1`.",
+      hint: "`ssh-copy-id` followed by `user@machine`.",
+      show: "ssh-copy-id sam@web1",
+      learned: "The key went into `~/.ssh/authorized_keys` on web1. In real life you need one other way in for this step, such as a password that is switched off afterwards, or a cloud provider adding the key when it builds the machine.",
+      done: (now) => (machineOf(now).remote.web1?.keys.length ?? 0) > 0,
+    },
+    {
+      goal: "Run `uptime` on `web1` without logging in to a full session.",
+      hint: "Put the command after the machine's name: `ssh machine command`.",
+      show: "ssh web1 uptime",
+      learned: "In with no password. Running one command over ssh is how scripts check on a hundred servers in a loop.",
+      done: (_, last) => ran(last, "ssh") && last.stdout.includes("load average"),
+    },
+  ],
+  outro: "Make a key once, copy the public half to each server, and switch password logins off.",
+};
+
+export const users: ShellScenario = {
+  label: "Users and groups",
+  brief: "A new developer, **maya**, starts today and needs an account that can edit the website. An old contractor account, **temp**, should have been removed months ago.",
+  files: () => {
+    const tree = system(home());
+    const etc = (tree.items.etc as DirEntry).items;
+    etc.passwd = file("root:x:0:0:root:/root:/bin/bash\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsam:x:1000:1000:Sam Rivera:/home/sam:/bin/bash\ntemp:x:1001:1001:Contractor:/home/temp:/bin/bash");
+    etc.group = file(`${GROUPS}\ntemp:x:1001:`);
+    (tree.items.home as DirEntry).items.temp = own(dir({ "notes.txt": file("old work") }), "temp");
+    (tree.items.var as DirEntry).items.www = dir({ site: dir({ "index.html": file("<h1>Shop</h1>") }, 0o775, "www-data") });
+    return tree;
+  },
+  commands: { ...tools.accounts },
+  missions: [
+    {
+      goal: "Create an account for `maya`, with a home directory.",
+      hint: "`adduser` is the friendly one on Ubuntu. Changing accounts needs sudo.",
+      show: "sudo adduser maya",
+      learned: "One command made the account, a group of the same name and `/home/maya`. The lower-level `useradd` does less: without `-m` it makes no home directory at all.",
+      done: (now) => (textOf(now, "/etc/passwd") ?? "").includes("\nmaya:") && exists(now, "/home/maya"),
+    },
+    {
+      goal: "Create a group called `developers`.",
+      hint: "`groupadd` and the name, with sudo.",
+      show: "sudo groupadd developers",
+      learned: "A **group** is a named set of users. Give rights to the group, not to people one by one, and adding the next developer is a single command.",
+      done: (now) => groupLine(now, "developers") !== "",
+    },
+    {
+      goal: "Add `maya` to `developers`, keeping any groups she is already in.",
+      hint: "`usermod -aG group user`. The `a` means append: leave it out and she loses her other groups.",
+      show: "sudo usermod -aG developers maya",
+      learned: "`-aG` adds. A plain `-G` replaces the whole list, which is how people accidentally remove someone from `sudo`.",
+      done: (now) => groupLine(now, "developers").split(":")[3]?.split(",").includes("maya") ?? false,
+    },
+    {
+      goal: "Give the website directory to the `developers` group, so its members can work on it.",
+      hint: "`chown -R :group directory` changes only the group, all the way down. The directory is `/var/www/site`.",
+      show: "sudo chown -R :developers /var/www/site",
+      learned: "The directory is group-writable (775), so everyone in `developers` can now edit the site, and nobody else can. Maya sees the change the next time she logs in.",
+      done: (now) => (lookup(now, "/var/www/site") as Entry | undefined)?.group === "developers",
+    },
+    {
+      goal: "Check which groups `maya` is in.",
+      hint: "`groups` followed by the user name.",
+      show: "groups maya",
+      learned: "Always check after a change to accounts. It takes a second and catches the missing `a` in `-aG`.",
+      done: (_, last) => ran(last, "groups") && last.stdout.includes("developers"),
+    },
+    {
+      goal: "Remove the old `temp` account and its home directory.",
+      hint: "`userdel -r` removes the account and its home.",
+      show: "sudo userdel -r temp",
+      learned: "Old accounts are a favourite way in for attackers: nobody notices when they are used. Remove them the day the person leaves. Without `-r` the files would stay behind.",
+      done: (now) => !(textOf(now, "/etc/passwd") ?? "").includes("\ntemp:") && !exists(now, "/home/temp"),
+    },
+  ],
+  outro: "Accounts for people, groups for rights, and nothing left behind when someone goes.",
+};
+
+export const disk: ShellScenario = {
+  label: "The disk is full",
+  brief: "The shop on **web01** has stopped taking orders. The error says **No space left on device**. Find what filled the disk and free the space, without deleting anything important.",
+  files: () => {
+    const tree = withEtc(system(home()), { hostname: file("web01") });
+    const log = (tree.items.var as DirEntry).items.log as DirEntry;
+    Object.assign(log.items, {
+      shop: dir({ "debug.log": big("09:00:01 DEBUG cart loaded\n09:00:01 DEBUG cart loaded\n09:00:02 DEBUG cart loaded", 24 * 2 ** 30), "error.log": big("09:14:55 ERROR could not write order: No space left on device", 40 * 2 ** 10) }),
+      nginx: dir({ "access.log": big("192.0.2.44 GET /", 180 * 2 ** 20) }),
+    });
+    (tree.items.var as DirEntry).items.lib = dir({ mysql: dir({ "shop.ibd": big("(the shop's database: do not touch)", 2.5 * 2 ** 30) }, 0o750, "root") });
+    return tree;
+  },
+  options: { host: "web01" },
+  missions: [
+    {
+      goal: "See how full the disk is, in sizes you can read.",
+      hint: "`df` reports disks. `-h` means human-readable: G and M instead of long numbers.",
+      show: "df -h",
+      learned: "The `/` disk is at 100 per cent, with nothing left. `df` tells you that there is a problem, but not what caused it.",
+      done: (_, last) => ran(last, "df", (args) => flag(args, "h")),
+    },
+    {
+      goal: "Find which directory under `/var` is using the space.",
+      hint: "`du -sh` gives one total per thing you name. `/var/*` names everything in /var. Some directories need sudo to read.",
+      show: "sudo du -sh /var/*",
+      learned: "`/var/log` is huge. `/var` is where things that grow live: logs, databases, caches. It is the first place to look.",
+      done: (_, last) => ran(last, "du") && /G\t\/var\/log/.test(last.stdout),
+    },
+    {
+      goal: "Go one level deeper: which directory inside `/var/log`?",
+      hint: "The same command, on `/var/log/*`.",
+      show: "sudo du -sh /var/log/*",
+      learned: "`/var/log/shop`. Drill down one level at a time like this and you find the culprit in a few commands, however big the disk.",
+      done: (_, last) => ran(last, "du") && /G\t\/var\/log\/shop/.test(last.stdout),
+    },
+    {
+      goal: "Find the exact file: anything under `/var/log` over 1 GB.",
+      hint: "`find` with `-size +1G`.",
+      show: "sudo find /var/log -size +1G",
+      learned: "`debug.log`, at 24 GB. Someone left debug logging switched on, and the shop wrote the same line thousands of times a second.",
+      done: (_, last) => ran(last, "find") && last.stdout.includes("/var/log/shop/debug.log"),
+    },
+    {
+      goal: "Empty that file without deleting it.",
+      hint: "`truncate -s 0` sets a file's size to zero.",
+      show: "sudo truncate -s 0 /var/log/shop/debug.log",
+      learned: "Why not `rm`? The shop still has the file open. Delete it and the space is not freed until the program restarts, because the program is still writing into the deleted file. Emptying it frees the space at once.",
+      done: (now) => textOf(now, "/var/log/shop/debug.log") === "",
+    },
+    {
+      goal: "Check the disk again.",
+      hint: "The same command as at the start.",
+      show: "df -h /",
+      learned: "Space is back and orders can be written again. Now fix the cause: switch debug logging off, and make sure **logrotate** is set up so that logs are trimmed every day.",
+      done: (now, last) => ran(last, "df") && textOf(now, "/var/log/shop/debug.log") === "",
+    },
+  ],
+  outro: "df says the disk is full, du says which directory, find says which file. Empty logs a program has open, never delete them.",
+};
+
+const BACKUP_SH = '#!/bin/bash\n# Pack the website into an archive with today\'s date in its name\ntar -czf /home/sam/backups/site-$(date +%F).tar.gz -C /var/www site\necho "Backup done"';
+export const cronJobs: ShellScenario = {
+  label: "Scheduled jobs",
+  brief: "There is a backup script, `backup.sh`, that you keep forgetting to run. Ask **cron** to run it for you every night at 02:30.",
+  files: () => {
+    const tree = system(home({ "backup.sh": file(BACKUP_SH, 0o755), backups: dir({}) }));
+    (tree.items.var as DirEntry).items.www = dir({ site: dir({ "index.html": file("<h1>Shop</h1>") }) });
+    return tree;
+  },
+  commands: { ...tools.cron, ...tools.archives },
+  missions: [
+    {
+      goal: "List the jobs you already have scheduled.",
+      hint: "`crontab -l` lists.",
+      show: "crontab -l",
+      learned: "None yet. Each user has their own **crontab**: a list of commands and the times to run them.",
+      done: (_, last) => ran(last, "crontab", (args) => args[0] === "-l"),
+    },
+    {
+      goal: "Run the backup script once by hand, to check it works before you schedule it.",
+      hint: "It is in your home directory and already executable: `./` and its name.",
+      show: "./backup.sh",
+      learned: "Always run a job by hand first. If it fails at 02:30 nobody is watching, so it has to be right before cron ever sees it.",
+      done: (now) => (lookup(now, `${HOME}/backups`) as DirEntry | undefined)?.items !== undefined && Object.keys((lookup(now, `${HOME}/backups`) as DirEntry).items).length > 0,
+    },
+    {
+      goal: "Write the schedule line into a file called `jobs.txt`: minute 30, hour 2, every day, then the full path of the script.",
+      hint: "Five time fields, then the command: `30 2 * * * /home/sam/backup.sh`. Put the whole line in single quotes and send it into the file with `>`.",
+      show: "echo '30 2 * * * /home/sam/backup.sh' > jobs.txt",
+      learned: "Minute, hour, day of the month, month, day of the week. A `*` means every. Use the full path: cron does not start in your home directory, and its PATH is much shorter than yours.",
+      done: (now) => /^30 2 \* \* \* \S*backup\.sh$/m.test(textOf(now, `${HOME}/jobs.txt`) ?? ""),
+    },
+    {
+      goal: "Install that file as your crontab.",
+      hint: "`crontab` followed by the file name.",
+      show: "crontab jobs.txt",
+      learned: "cron checked every line before installing it. On a real system you would usually type `crontab -e`, which opens the list in an editor and checks it when you save.",
+      done: (now) => machineOf(now).cron.some((line) => line.includes("backup.sh")),
+    },
+    {
+      goal: "List your jobs again to confirm it is there.",
+      hint: "The same command as the first task.",
+      show: "crontab -l",
+      learned: "Scheduled. Tomorrow morning, check that a new archive appeared in `~/backups`. A job nobody checks is a job that fails silently for months.",
+      done: (now, last) => ran(last, "crontab", (args) => args[0] === "-l") && machineOf(now).cron.length > 0,
+    },
+  ],
+  outro: "Test by hand, use full paths, schedule it, and check that it really ran.",
+};
+
+export const backups: ShellScenario = {
+  label: "Backups with tar",
+  brief: "Before an upgrade you want a backup of the `projects` directory, a test that you can really restore it, and a copy somewhere other than this machine. A USB drive is plugged in at `/mnt/usb`.",
+  files: () => {
+    const tree = system(home());
+    tree.items.mnt = dir({ usb: own(dir({}), "sam") });
+    return tree;
+  },
+  commands: { ...tools.archives },
+  missions: [
+    {
+      goal: "Pack `projects` into a compressed archive called `projects.tar.gz`.",
+      hint: "`tar -czf archive-name what-to-pack`: c create, z compress, f the file name comes next.",
+      show: "tar -czf projects.tar.gz projects",
+      learned: "One file holding the whole directory tree, permissions and all, squeezed with gzip. The name order trips everyone up: the archive's name comes straight after `f`, then what goes in it.",
+      done: (now) => (lookup(now, `${HOME}/projects.tar.gz`) as { archive?: unknown } | undefined)?.archive !== undefined,
+    },
+    {
+      goal: "List what is inside the archive without unpacking it.",
+      hint: "Swap `c` for `t`: t lists.",
+      show: "tar -tzf projects.tar.gz",
+      learned: "Every file you expected is there. Listing takes seconds and catches the classic mistake: an archive of an empty or wrong directory.",
+      done: (_, last) => ran(last, "tar") && last.stdout.includes("projects/website/index.html"),
+    },
+    {
+      goal: "Make a directory called `restore-test` to try a restore in.",
+      hint: "`mkdir` and the name.",
+      show: "mkdir restore-test",
+      learned: "Never test a restore over the real files. If the archive is broken, you would destroy the only good copy.",
+      done: (now) => exists(now, `${HOME}/restore-test`),
+    },
+    {
+      goal: "Unpack the archive into `restore-test`.",
+      hint: "`x` extracts. `-C directory` says where to unpack.",
+      show: "tar -xzf projects.tar.gz -C restore-test",
+      learned: "A backup you have never restored is only a hope. Now you know this one works.",
+      done: (now) => exists(now, `${HOME}/restore-test/projects/website/index.html`),
+    },
+    {
+      goal: "Copy the archive to the USB drive at `/mnt/usb`.",
+      hint: "`cp` the archive to the drive's directory.",
+      show: "cp projects.tar.gz /mnt/usb/",
+      learned: "Now there are copies in two places. The **3-2-1 rule** asks for three copies, on two kinds of storage, with one somewhere else entirely, such as cloud storage, so that a fire or ransomware cannot take them all.",
+      done: (now) => exists(now, "/mnt/usb/projects.tar.gz"),
+    },
+  ],
+  outro: "Archive, list, test the restore, and keep a copy somewhere else. Then automate it with cron.",
+};
+
+// ---- 24. Shell scripting ----
+
+const GREET_SH = '#!/bin/bash\n# Say hello to whoever is named on the command line\nif [ -z "$1" ]; then\n  echo "Usage: ./greet.sh NAME" >&2\n  exit 1\nfi\necho "Hello, $1. You gave me $# argument(s)."';
+const DISK_SH = '#!/bin/bash\n# Warn when the main disk is fuller than a limit, 80 per cent unless you give another\nlimit=${1:-80}\nused=$(df / | awk \'NR==2 {print $5}\' | sed \'s/%//\')\nif [ "$used" -gt "$limit" ]; then\n  echo "WARNING: disk is ${used}% full (limit ${limit}%)"\n  exit 1\nelse\n  echo "OK: disk is ${used}% full (limit ${limit}%)"\nfi';
+export const decisions: ShellScenario = {
+  label: "Exit codes and if",
+  brief: "Every command reports whether it worked with an **exit code**. Scripts make their decisions with it. Look at some codes, then run two scripts that use them.",
+  files: () => system(home({ "greet.sh": file(GREET_SH, 0o755), "disk-check.sh": file(DISK_SH, 0o755) })),
+  missions: [
+    {
+      goal: "List a file that does not exist, then print the exit code of that command.",
+      hint: "`$?` holds the exit code of the last command. Put both on one line with `;` between them.",
+      show: "ls nothing.txt; echo $?",
+      learned: "`0` means success and anything else means failure. `ls` uses 2 for a serious problem. `echo $?` straight away, because the next command replaces it.",
+      done: (_, last) => ran(last, "ls") && ran(last, "echo") && /^[1-9]\d*$/.test(printed(last).at(-1) ?? ""),
+    },
+    {
+      goal: "Use `&&` and `||` to print `there` if a directory called `backups` exists, and `missing` if it does not.",
+      hint: "`test -d backups` checks for a directory. `&&` runs the next part on success, `||` on failure.",
+      show: "test -d backups && echo there || echo missing",
+      learned: "`test` prints nothing at all. It only sets the exit code, and `&&` and `||` read it. `[ -d backups ]` is the same test written another way.",
+      done: (_, last) => ran(last, "test") || ran(last, "[") ? printed(last).includes("missing") : false,
+    },
+    {
+      goal: "Run `greet.sh` with your name as an argument.",
+      hint: "Anything after the script's name is an argument: `./greet.sh Sam`.",
+      show: "./greet.sh Sam",
+      learned: "Inside the script, `$1` is the first argument and `$#` is how many there were. Read the script with `cat greet.sh` to see.",
+      done: (_, last) => last.stdout.startsWith("Hello, ") && !last.stdout.startsWith("Hello, .") && !last.stdout.includes("Hello, $"),
+    },
+    {
+      goal: "Run it with no argument at all, and print its exit code.",
+      hint: "`./greet.sh; echo $?`",
+      show: "./greet.sh; echo $?",
+      learned: "The `if` caught the missing name, printed how to use the script, and left with `exit 1`. A script that fails clearly is far better than one that carries on with an empty name.",
+      done: (_, last) => said(last).includes("Usage:") && printed(last).at(-1) === "1",
+    },
+    {
+      goal: "Run `disk-check.sh` with a limit of 50 per cent.",
+      hint: "The limit is its first argument.",
+      show: "./disk-check.sh 50",
+      learned: "The script ran `df`, cut out the percentage with `awk` and `sed`, and compared it with `-gt`, greater than. Its exit code is 1 when there is a warning, so a monitoring tool or cron can act on it.",
+      done: (_, last) => /^(OK|WARNING): disk is \d+% full \(limit 50%\)/.test(last.stdout),
+    },
+  ],
+  outro: "Exit codes are how commands answer yes or no. if, && and || are how scripts listen.",
+};
+
+const RENAME_SH = '#!/bin/bash\n# Keep a .bak copy of every log before the clean-up\nfor f in *.log; do\n  cp "$f" "$f.bak"\n  echo "saved $f"\ndone';
+export const loops: ShellScenario = {
+  label: "Loops",
+  brief: "A **loop** runs the same commands once for every item in a list. Type a few at the prompt, then run a script that uses one.",
+  files: () => system(home({ "app.log": file("INFO start\nERROR disk\nINFO stop"), "web.log": file("GET /\nGET /shop"), "db.log": file("connected"), "servers.txt": file("web01\nweb02\ndb01"), "keep-logs.sh": file(RENAME_SH, 0o755) })),
+  missions: [
+    {
+      goal: "Print `Round 1`, `Round 2` and `Round 3` with a for loop.",
+      hint: "`for n in 1 2 3; do echo \"Round $n\"; done`",
+      show: 'for n in 1 2 3; do echo "Round $n"; done',
+      learned: "The lines between `do` and `done` ran three times, and each time `$n` held the next item. That is all a for loop is.",
+      done: (_, last) => printed(last).join("|") === "Round 1|Round 2|Round 3",
+    },
+    {
+      goal: "Count the lines in every `.log` file, one at a time.",
+      hint: "`*.log` gives the list. Inside the loop, run `wc -l \"$f\"`.",
+      show: 'for f in *.log; do wc -l "$f"; done',
+      learned: "The wildcard made the list, the loop worked through it. Keep the quotes around `\"$f\"`: a file name with a space in it would otherwise break in two.",
+      done: (_, last) => ran(last, "wc") && printed(last).length === 3 && last.stdout.includes("web.log"),
+    },
+    {
+      goal: "Read the server names from `servers.txt` and print `checking` before each one.",
+      hint: "`$(cat servers.txt)` swaps itself for the file's contents, one item per word.",
+      show: 'for host in $(cat servers.txt); do echo "checking $host"; done',
+      learned: "Swap that `echo` for `ssh \"$host\" uptime` and you check every server in the list with one line. This is where scripting starts paying for itself.",
+      done: (_, last) => printed(last).join("|") === "checking web01|checking web02|checking db01",
+    },
+    {
+      goal: "Count from 1 to 5 with a while loop.",
+      hint: "Start with `n=1`. The loop runs while `[ $n -le 5 ]` is true. Add one each time with `n=$((n+1))`.",
+      show: "n=1; while [ $n -le 5 ]; do echo $n; n=$((n+1)); done",
+      learned: "A while loop runs as long as its test succeeds. Forget the line that adds one and it runs for ever: Ctrl+C stops it on a real system, and this terminal stops it for you after 500 rounds.",
+      done: (_, last) => printed(last).join(",") === "1,2,3,4,5",
+    },
+    {
+      goal: "Run `keep-logs.sh`, which keeps a `.bak` copy of every log.",
+      hint: "`./` and its name. Read it first with `cat keep-logs.sh`.",
+      show: "./keep-logs.sh",
+      learned: "Three files, three copies, one loop. Run `ls` to see the `.bak` files.",
+      done: (now) => ["app.log.bak", "web.log.bak", "db.log.bak"].every((name) => exists(now, `${HOME}/${name}`)),
+    },
+  ],
+  outro: "for walks through a list, while repeats until a test fails. Quote your variables.",
+};
+
+export const scenarios = {
+  firstSteps, files, search, permissions, processes, packages, scripting, firewall, logs,
+  shortcuts, finding, textTools, environment, sshKeys, users, disk, cronJobs, backups, decisions, loops,
+};

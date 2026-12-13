@@ -27,7 +27,7 @@ export const module19: Module = {
           real: "Job adverts for network engineers, cloud engineers and security analysts nearly all ask for Linux. The job is rarely called Linux administrator. It is that the firewall, the monitoring server, the automation tools and the cloud machines all run it. Linux is the floor everything else stands on.",
         },
         {
-          tip: "You do not need to install anything for this module. Every lesson has a practice terminal that runs in the page. When you want the real thing, install WSL from the Microsoft Store on Windows, or run Ubuntu in the free VirtualBox on any computer. Module 14 carries on with Linux networking once you are comfortable here.",
+          tip: "You do not need to install anything for this module. Every lesson has a practice terminal that runs in the page. When you want the real thing, install WSL from the Microsoft Store on Windows, or run Ubuntu in the free VirtualBox on any computer. After this module, module 22 makes you fast at the command line, module 23 teaches you to run a server, and module 14 covers Linux networking.",
         },
       ],
       tricks: [
@@ -347,7 +347,7 @@ export const module19: Module = {
         "One last check before you leave this module. Which command would you reach for?",
         { visual: "linux-basics-match" },
         {
-          real: "Module 16 picks this up with Python and Ansible, which are better tools once a script grows past a page. The humble shell script never goes away, though. Every engineer has a folder of ten-line scripts that save them an hour a week.",
+          real: "Module 24 takes scripting much further, with arguments, if, loops and functions, and module 16 moves on to Python and Ansible for jobs that outgrow a page. The humble shell script never goes away, though. Every engineer has a folder of ten-line scripts that save them an hour a week.",
         },
       ],
       tricks: [

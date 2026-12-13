@@ -7,10 +7,10 @@ Learn networking, Linux and cybersecurity by doing. Every lesson is short, writt
 | Track | Modules | Covers |
 | --- | --- | --- |
 | Networking | 1 to 18 | How networks work, the layers, addressing and subnetting, switching and routing, Wi-Fi, services, troubleshooting, packet captures, a CCNA track and a capstone project |
-| Linux | 19 | The terminal, files and folders, permissions, pipes, processes, services and Linux networking, practised in a simulated shell |
+| Linux | 19, 22, 23, 24 and 14 | The terminal, files and permissions, then command line power tools, running a server (SSH keys, users, disk space, cron, backups), shell scripting and Linux networking, practised in a simulated shell |
 | Cybersecurity | 20 and 21 | What security protects, passwords and MFA, phishing, malware, encryption, then firewalls, hardening, logs and how attacks unfold |
 
-Also: a Start here page, a glossary of over 270 words (tap a dotted word in any lesson to see its meaning), search, module quizzes, a timed test, a router lab and a progress page. Three themes: Daylight, Server room and Terminal.
+Also: a Start here page, a glossary of over 300 words (tap a dotted word in any lesson to see its meaning), search, module quizzes, a timed test, a router lab and a progress page. Three themes: Daylight, Server room and Terminal.
 
 The security lessons are defensive. Only ever test systems you own or have written permission to test.
 

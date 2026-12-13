@@ -4,7 +4,9 @@
 
 import { manual, notIncluded } from "./manual.ts";
 
-export type FileEntry = { kind: "file"; text: string; mode: number; owner: string; group: string; when: string };
+// size: how big the file claims to be, for the big ones (a 9 GB log cannot be held in a page). Otherwise the length of its text.
+// archive: what a .tar.gz file holds, so that tar can list it and unpack it again.
+export type FileEntry = { kind: "file"; text: string; mode: number; owner: string; group: string; when: string; size?: number; archive?: Record<string, Entry> };
 export type DirEntry = { kind: "dir"; items: Record<string, Entry>; mode: number; owner: string; group: string; when: string };
 export type Entry = FileEntry | DirEntry;
 
@@ -19,6 +21,12 @@ export type Shell = {
   history: string[];
   cols: number; // how many characters fit on one line of the screen
   asked: boolean; // sudo asks for the password once, then remembers for a while
+  zero?: string; // $0: the name the running script was started by
+  aliases: Record<string, string>; // short names for longer commands, from alias or ~/.bashrc
+  funcs: Record<string, string>; // functions defined in a script or at the prompt: name to body
+  status: number; // the exit status of the last command, which $? prints
+  params: string[]; // $1, $2 and so on, inside a script or a function
+  flags: string; // set -e, -u and -o pipefail switch these on: "e", "u" and "p"
   // Whatever a scenario's own commands need to remember. Plain data only: it is copied on every command.
   state: Record<string, unknown>;
 };
@@ -77,7 +85,7 @@ export function own<T extends Entry>(entry: T, owner: string): T {
 export function createShell(root: DirEntry, options: { user?: string; host?: string; cwd?: string; groups?: string[]; state?: Record<string, unknown> } = {}): Shell {
   const user = options.user ?? "sam";
   const home = `/home/${user}`;
-  return {
+  const shell: Shell = {
     root,
     cwd: options.cwd ?? home,
     user,
@@ -88,8 +96,24 @@ export function createShell(root: DirEntry, options: { user?: string; host?: str
     history: [],
     cols: 58,
     asked: false,
+    aliases: {},
+    funcs: {},
+    status: 0,
+    params: [],
+    flags: "",
     state: options.state ?? {},
   };
+  shell.env.PATH = `${home}/bin:/usr/local/bin:/usr/bin:/bin`;
+  readAliases(shell, textOf(shell, `${home}/.bashrc`) ?? "");
+  return shell;
+}
+
+// Picks up lines such as alias ll='ls -l', the way bash does when it reads ~/.bashrc.
+function readAliases(sh: Shell, text: string) {
+  for (const line of linesOf(text)) {
+    const found = /^\s*alias\s+([A-Za-z0-9_.-]+)=(?:'([^']*)'|"([^"]*)"|(\S+))\s*$/.exec(line);
+    if (found) put(sh.aliases, found[1], found[2] ?? found[3] ?? found[4]);
+  }
 }
 
 // ---- Paths and permissions ----
@@ -151,6 +175,30 @@ const baseName = (path: string) => path.split("/").filter(Boolean).pop() ?? "/";
 const parentPath = (abs: string) => abs.slice(0, abs.lastIndexOf("/")) || "/";
 const linesOf = (text: string) => (text === "" ? [] : text.split("\n"));
 const pad = (value: string | number, width: number) => String(value).padStart(width);
+
+// How many bytes a file takes. Directories count as one 4 KB block, as ls shows them.
+export const sizeOf = (entry: Entry): number => (entry.kind === "dir" ? 4096 : (entry.size ?? entry.text.length + (entry.text ? 1 : 0)));
+
+// 1536 becomes 1.5K and 9663676416 becomes 9.0G, the way -h prints sizes.
+export function human(bytes: number): string {
+  const units = ["", "K", "M", "G", "T"];
+  let n = bytes;
+  let unit = 0;
+  while (n >= 1024 && unit < units.length - 1) {
+    n /= 1024;
+    unit++;
+  }
+  if (!unit) return String(bytes);
+  return `${n < 10 ? (Math.ceil(n * 10) / 10).toFixed(1) : Math.ceil(n)}${units[unit]}`;
+}
+
+// Reads 100M, 2G or 512k into bytes.
+const bytesOf = (text: string) => {
+  const found = /^(\d+(?:\.\d+)?)([ckKMGT]?)$/.exec(text);
+  if (!found) return NaN;
+  const power = { "": 0, c: 0, k: 1, K: 1, M: 2, G: 3, T: 4 }[found[2]]!;
+  return parseFloat(found[1]) * 1024 ** power * (found[2] === "" ? 512 : 1);
+};
 
 export function modeText(entry: Entry): string {
   let bits = "";
@@ -249,8 +297,22 @@ function grepSource(pattern: string, flags: string): string {
   return out;
 }
 
-const globToRegex = (pattern: string, flags = "") =>
-  new RegExp("^" + pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$", flags);
+// * is any run of characters, ? is one character, [abc] is one of those and [!abc] is anything else.
+function globToRegex(pattern: string, flags = ""): RegExp {
+  let source = "";
+  for (let i = 0; i < pattern.length; i++) {
+    const c = pattern[i];
+    const close = c === "[" ? pattern.indexOf("]", i + 2) : -1;
+    if (close > 0) {
+      const inside = pattern.slice(i + 1, close);
+      source += `[${inside.replace(/^!/, "^").replace(/\\/g, "\\\\")}]`;
+      i = close;
+    } else if (c === "*") source += ".*";
+    else if (c === "?") source += ".";
+    else source += c.replace(/[.+^${}()|[\]\\]/g, "\\$&");
+  }
+  return new RegExp(`^${source}$`, flags);
+}
 
 const sorted = (names: string[]) => [...names].sort((a, b) => a.replace(/^\./, "").toLowerCase().localeCompare(b.replace(/^\./, "").toLowerCase(), "en") || a.localeCompare(b, "en"));
 
@@ -284,15 +346,34 @@ export const core: Commands = {
     return { out: who === "root" ? "uid=0(root) gid=0(root) groups=0(root)" : `uid=1000(${sh.user}) gid=1000(${sh.user}) groups=${groups}` };
   },
 
-  date: () => ({ out: new Date().toString().replace(/ \(.*\)$/, "") }),
+  date: ({ args }) => {
+    const now = new Date();
+    const format = args.find((a) => a.startsWith("+"));
+    if (!format) return { out: now.toString().replace(/ \(.*\)$/, "") };
+    const two = (n: number) => String(n).padStart(2, "0");
+    const parts: Record<string, string> = { Y: String(now.getFullYear()), m: two(now.getMonth() + 1), d: two(now.getDate()), H: two(now.getHours()), M: two(now.getMinutes()), S: two(now.getSeconds()), "%": "%" };
+    parts.F = `${parts.Y}-${parts.m}-${parts.d}`;
+    parts.T = `${parts.H}:${parts.M}:${parts.S}`;
+    return { out: format.slice(1).replace(/%(.)/g, (all, letter: string) => entryOf(parts, letter) ?? all) };
+  },
 
   uname: ({ sh, args }) => ({ out: args.includes("-a") ? `Linux ${sh.host} 6.8.0-generic #1 SMP x86_64 GNU/Linux` : "Linux" }),
 
   uptime: () => ({ out: " 10:42:07 up 12 days,  3:18,  1 user,  load average: 0.08, 0.03, 0.01" }),
 
-  df: () => ({
-    out: ["Filesystem      Size  Used Avail Use% Mounted on", "/dev/sda1        40G   12G   26G  32% /", "tmpfs           2.0G     0  2.0G   0% /dev/shm"].join("\n"),
-  }),
+  // The disk holds 40G. The system itself takes 12G; files made big on purpose add to that.
+  df: ({ sh, args }) => {
+    const G = 1024 ** 3;
+    const big = (entry: Entry): number => (entry.kind === "dir" ? Object.values(entry.items).reduce((sum, child) => sum + big(child), 0) : (entry.size ?? 0));
+    const size = 40 * G;
+    const used = Math.min(size - 2 * G, 12 * G + big(sh.root));
+    const avail = size - 2 * G - used;
+    const show = (n: number) => (args.some((a) => /^-\w*h/.test(a)) ? human(n) : String(Math.ceil(n / 1024)));
+    const row = (name: string, a: number, b: number, c: number, mount: string) => `${name.padEnd(14)} ${pad(show(a), 6)} ${pad(show(b), 6)} ${pad(show(c), 6)} ${pad(Math.ceil((b / (b + c || 1)) * 100) + "%", 4)} ${mount}`;
+    const paths = args.filter((a) => !a.startsWith("-"));
+    const rows = [row("/dev/sda1", size, used, avail, "/"), ...(paths.length ? [] : [row("tmpfs", 2 * G, 0, 2 * G, "/dev/shm")])];
+    return { out: [`Filesystem     ${args.some((a) => /^-\w*h/.test(a)) ? "  Size" : "1K-blocks"}   Used  Avail Use% Mounted on`, ...rows].join("\n") };
+  },
 
   free: () => ({
     out: ["               total        used        free      shared  buff/cache   available", "Mem:           3.8Gi       1.1Gi       1.9Gi        12Mi       0.8Gi       2.5Gi", "Swap:          2.0Gi          0B       2.0Gi"].join("\n"),
@@ -327,9 +408,9 @@ export const core: Commands = {
     return out ? { out } : { out, show: [[{ text: "" }]] }; // echo on its own prints an empty line
   },
 
-  which: ({ args }) => {
-    const found = args.filter((name) => entryOf(core, name) && !["cd", "history", "exit", "help"].includes(name));
-    return { out: found.map((name) => `/usr/bin/${name}`).join("\n"), code: found.length === args.length && args.length ? 0 : 1 };
+  which: ({ sh, args, who }) => {
+    const found = args.map((name) => (entryOf(core, name) && !BUILTIN.includes(name) ? `/usr/bin/${name}` : findOnPath(sh, who, name))).filter((path): path is string => !!path);
+    return { out: found.join("\n"), code: found.length === args.length && args.length ? 0 : 1 };
   },
 
   man: ({ args }) => {
@@ -346,8 +427,10 @@ export const core: Commands = {
       "  Read           cat  head  tail  less  grep  wc  sort  uniq  cut",
       "  Change         mkdir  touch  cp  mv  rm  rmdir  echo",
       "  Permissions    chmod  chown  sudo  whoami  id",
+      "  Text tools     sed  awk  du  truncate  basename  dirname",
       "  The machine    hostname  uname  date  uptime  df  free  ps",
-      "  The terminal   clear  history  man  help",
+      "  The terminal   clear  history  alias  type  which  env  export  source  man  help",
+      "  Scripts        test  [  seq  printf  sleep  set  true  false",
       "",
       "Join commands with |   Save output with > or >>   Run a script with ./name",
       "Learn about one command with man, for example: man ls",
@@ -376,12 +459,12 @@ export const core: Commands = {
 
     const row = (name: string, entry: Entry, width: number): Line => {
       const links = entry.kind === "dir" ? 2 + Object.values(entry.items).filter((e) => e.kind === "dir").length : 1;
-      const size = entry.kind === "dir" ? 4096 : entry.text.length + (entry.text ? 1 : 0);
-      return [{ text: `${modeText(entry)} ${links} ${entry.owner} ${entry.group} ${pad(size, width)} ${entry.when} ` }, { text: name, tone: toneOf(entry) }];
+      return [{ text: `${modeText(entry)} ${links} ${entry.owner} ${entry.group} ${pad(sizeText(entry), width)} ${entry.when} ` }, { text: name, tone: toneOf(entry) }];
     };
+    const sizeText = (entry: Entry) => (flags.includes("h") ? human(sizeOf(entry)) : String(sizeOf(entry)));
     const list = (entries: [string, Entry][], total: boolean) => {
       if (long) {
-        const width = Math.max(1, ...entries.map(([, e]) => String(e.kind === "dir" ? 4096 : e.text.length + 1).length));
+        const width = Math.max(1, ...entries.map(([, e]) => sizeText(e).length));
         const rows: Line[] = total ? [[{ text: `total ${entries.reduce((n, [, e]) => n + (e.kind === "dir" || e.text ? 4 : 0), 0)}` }]] : [];
         for (const [name, entry] of entries) rows.push(row(name, entry, width));
         show.push(...rows);
@@ -493,11 +576,19 @@ export const core: Commands = {
   },
 
   sort: (ctx) => {
-    const { flags, rest } = options(ctx.args);
+    const { flags, values, rest } = options(ctx.args, "kt");
     const { texts, errors } = inputs(ctx, rest);
     if (!rest.length && ctx.stdin === null) return needsInput("sort", "sort names.txt");
     let lines = texts.flatMap(([, text]) => linesOf(text));
-    lines.sort(flags.includes("n") ? (a, b) => (parseFloat(a) || 0) - (parseFloat(b) || 0) || a.localeCompare(b, "en") : (a, b) => a.localeCompare(b, "en"));
+    // -k 2 sorts on the second field. Fields are split by -t, or by runs of spaces.
+    const field = parseInt(values.k ?? "", 10);
+    const key = (line: string) => (field ? ((values.t ? line.split(values.t) : line.trim().split(/\s+/))[field - 1] ?? "") : line);
+    const number = (text: string) => {
+      const lead = /^\s*(-?\d+(?:\.\d+)?)([KMGT]?)/.exec(text);
+      return lead ? parseFloat(lead[1]) * (flags.includes("h") ? 1024 ** " KMGT".indexOf(lead[2] || " ") : 1) : 0;
+    };
+    const byNumber = flags.includes("n") || flags.includes("h");
+    lines.sort((a, b) => (byNumber ? number(key(a)) - number(key(b)) : key(a).localeCompare(key(b), "en")) || a.localeCompare(b, "en"));
     if (flags.includes("r")) lines.reverse();
     if (flags.includes("u")) lines = lines.filter((line, i) => line !== lines[i - 1]);
     return { out: lines.join("\n"), err: joined(errors), code: errors.length ? 2 : 0 };
@@ -567,7 +658,7 @@ export const core: Commands = {
       linesOf(text).forEach((line, i) => {
         if (test.test(line) === flags.includes("v")) return;
         count++;
-        if (flags.includes("c")) return;
+        if (flags.includes("c") || flags.includes("l")) return;
         const lead = prefix + (flags.includes("n") ? `${i + 1}:` : "");
         const matches = flags.includes("v") ? [] : [...line.matchAll(each)].filter((m) => m[0]);
         if (flags.includes("o")) {
@@ -589,11 +680,17 @@ export const core: Commands = {
         show.push(segments);
       });
       hits += count;
-      if (flags.includes("c")) {
+      if (flags.includes("l")) {
+        if (count) {
+          plain.push(label);
+          show.push([{ text: label }]);
+        }
+      } else if (flags.includes("c")) {
         plain.push(prefix + count);
         show.push([{ text: prefix + count }]);
       }
     }
+    if (flags.includes("q")) return { code: hits ? 0 : errors.length ? 2 : 1 }; // -q: say nothing, just succeed or fail
     return { out: plain.join("\n"), show, err: joined(errors), code: errors.length ? 2 : hits ? 0 : 1 };
   },
 
@@ -601,16 +698,22 @@ export const core: Commands = {
     const starts: string[] = [];
     let name: RegExp | undefined;
     let type: string | undefined;
+    let size: ((bytes: number) => boolean) | undefined;
     for (let i = 0; i < args.length; i++) {
       if (args[i] === "-name" || args[i] === "-iname") name = globToRegex(args[i + 1] ?? "*", args[i++] === "-iname" ? "i" : "");
       else if (args[i] === "-type") type = args[++i];
-      else if (args[i].startsWith("-")) return { err: `find: this practice terminal knows -name and -type, not ${args[i]}`, code: 1 };
+      else if (args[i] === "-size") {
+        const spec = /^([+-]?)(.+)$/.exec(args[++i] ?? "")!;
+        const limit = bytesOf(spec[2]);
+        if (Number.isNaN(limit)) return { err: `find: invalid argument \`${args[i] ?? ""}' to \`-size'. For example: -size +100M`, code: 1 };
+        size = (bytes) => (spec[1] === "+" ? bytes > limit : spec[1] === "-" ? bytes < limit : Math.abs(bytes - limit) < 1024);
+      } else if (args[i].startsWith("-")) return { err: `find: this practice terminal knows -name, -type and -size, not ${args[i]}`, code: 1 };
       else starts.push(args[i]);
     }
     const out: string[] = [];
     const errors: string[] = [];
     const visit = (label: string, entry: Entry) => {
-      if ((!name || name.test(baseName(label))) && (!type || type === (entry.kind === "dir" ? "d" : "f"))) out.push(label);
+      if ((!name || name.test(baseName(label))) && (!type || type === (entry.kind === "dir" ? "d" : "f")) && (!size || (entry.kind === "file" && size(sizeOf(entry))))) out.push(label);
       if (entry.kind !== "dir") return;
       if (!can(sh, who, entry, "r") || !can(sh, who, entry, "x")) {
         errors.push(`find: '${label}': Permission denied`);
@@ -780,6 +883,275 @@ export const core: Commands = {
 };
 core.more = core.less;
 
+// test and [ ]: true or false, given as the exit status. The heart of every if.
+function check({ sh, args, who }: Ctx): boolean | string {
+  if (args[0] === "!") {
+    const inner = check({ sh, args: args.slice(1), who } as Ctx);
+    return typeof inner === "string" ? inner : !inner;
+  }
+  const entry = (path: string) => reach(sh, who, resolve(sh, path)).entry;
+  if (args.length === 0) return false;
+  if (args.length === 1) return args[0] !== "";
+  if (args.length === 2) {
+    const [op, value] = args;
+    const found = entry(value);
+    const unary: Record<string, () => boolean> = {
+      "-z": () => value === "",
+      "-n": () => value !== "",
+      "-e": () => !!found,
+      "-f": () => found?.kind === "file",
+      "-d": () => found?.kind === "dir",
+      "-s": () => !!found && sizeOf(found) > (found.kind === "file" ? 0 : -1) && (found.kind === "dir" || found.text !== "" || !!found.size),
+      "-r": () => !!found && can(sh, who, found, "r"),
+      "-w": () => !!found && can(sh, who, found, "w"),
+      "-x": () => !!found && can(sh, who, found, "x"),
+    };
+    const test = entryOf(unary, op);
+    return test ? test() : `${op}: unary operator expected`;
+  }
+  if (args.length === 3) {
+    const [a, op, b] = args;
+    if (op === "=" || op === "==") return a === b;
+    if (op === "!=") return a !== b;
+    const numbers: Record<string, (x: number, y: number) => boolean> = { "-eq": (x, y) => x === y, "-ne": (x, y) => x !== y, "-lt": (x, y) => x < y, "-le": (x, y) => x <= y, "-gt": (x, y) => x > y, "-ge": (x, y) => x >= y };
+    const compare = entryOf(numbers, op);
+    if (!compare) return `${op}: binary operator expected`;
+    if (!/^-?\d+$/.test(a) || !/^-?\d+$/.test(b)) return `${/^-?\d+$/.test(a) ? b : a}: integer expression expected`;
+    return compare(+a, +b);
+  }
+  return "too many arguments (put quotes around a value that has spaces in it)";
+}
+const truth = (ctx: Ctx, name: string): Output => {
+  const answer = check(ctx);
+  return typeof answer === "string" ? { err: `bash: ${name}: ${answer}`, code: 2 } : { code: answer ? 0 : 1 };
+};
+core.test = (ctx) => truth(ctx, "test");
+core["["] = (ctx) => (ctx.args[ctx.args.length - 1] === "]" ? truth({ ...ctx, args: ctx.args.slice(0, -1) }, "[") : { err: "bash: [: missing `]' (it needs a space before it, too)", code: 2 });
+core["[["] = (ctx) => (ctx.args[ctx.args.length - 1] === "]]" ? truth({ ...ctx, args: ctx.args.slice(0, -1) }, "[[") : { err: "bash: [[: missing `]]'", code: 2 });
+core.set = ({ sh, args }) => {
+  if (!args.length) return { out: Object.entries(sh.env).map(([name, value]) => `${name}=${value}`).join("\n") };
+  const names: Record<string, string> = { errexit: "e", nounset: "u", pipefail: "p" };
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (!/^[-+]/.test(arg)) return { err: `bash: set: ${arg}: this practice terminal sets options only, such as set -euo pipefail`, code: 2 };
+    const on = arg[0] === "-";
+    for (const letter of arg.slice(1)) {
+      let flag = letter;
+      if (letter === "o") {
+        flag = entryOf(names, args[++i] ?? "") ?? "";
+        if (!flag) return { err: `bash: set: ${args[i] ?? ""}: invalid option name`, code: 2 };
+      } else if (!"eux".includes(letter)) return { err: `bash: set: -${letter}: invalid option`, code: 2 };
+      if (flag === "x") continue;
+      sh.flags = on ? (sh.flags.includes(flag) ? sh.flags : sh.flags + flag) : sh.flags.replace(flag, "");
+    }
+  }
+  return {};
+};
+
+core.truncate = ({ sh, args, who }) => {
+  const { values, rest } = options(args, "s");
+  const bytes = values.s === undefined ? NaN : values.s === "0" ? 0 : bytesOf(values.s.replace(/^(\d+)$/, "$1c"));
+  if (Number.isNaN(bytes) || !rest.length) return { err: "truncate: you must specify a size and a file, for example: truncate -s 0 big.log", code: 1 };
+  const errors: string[] = [];
+  for (const path of rest) {
+    const found = reach(sh, who, resolve(sh, path));
+    if (!found.entry) errors.push(`truncate: cannot open '${path}' for writing: ${REASON[found.why!]}`);
+    else if (found.entry.kind === "dir") errors.push(`truncate: cannot open '${path}' for writing: Is a directory`);
+    else if (!can(sh, who, found.entry, "w")) errors.push(`truncate: cannot open '${path}' for writing: Permission denied`);
+    else {
+      found.entry.text = bytes ? found.entry.text : "";
+      if (bytes) found.entry.size = bytes;
+      else delete found.entry.size;
+      found.entry.when = stamp();
+    }
+  }
+  return { err: joined(errors), code: errors.length ? 1 : 0 };
+};
+
+core.true = () => ({ code: 0 });
+core.false = () => ({ code: 1 });
+core.sleep = ({ args }) => (args[0] && /^\d+(\.\d+)?[smh]?$/.test(args[0]) ? { show: [[{ text: `(waited ${args[0]}${/[smh]$/.test(args[0]) ? "" : " seconds"}: this terminal does not make you sit through it)`, tone: "dim" }]] } : { err: "sleep: missing operand. For example: sleep 5", code: 1 });
+core.local = () => ({ err: "bash: local: can only be used in a function", code: 1 });
+
+core.seq = ({ args }) => {
+  const numbers = args.map((a) => parseInt(a, 10));
+  if (!args.length || numbers.some(Number.isNaN)) return { err: "seq: give it numbers, for example: seq 1 5", code: 1 };
+  const [from, step, to] = numbers.length === 1 ? [1, 1, numbers[0]] : numbers.length === 2 ? [numbers[0], 1, numbers[1]] : numbers;
+  if (!step || Math.abs((to - from) / step) > 1000) return { err: "seq: this practice terminal counts up to 1000 numbers at a time", code: 1 };
+  const out: number[] = [];
+  for (let n = from; step > 0 ? n <= to : n >= to; n += step) out.push(n);
+  return { out: out.join("\n") };
+};
+
+core.basename = ({ args }) => (args[0] ? { out: baseName(args[0]).replace(args[1] && baseName(args[0]) !== args[1] && baseName(args[0]).endsWith(args[1]) ? new RegExp(`${args[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`) : /$^/, "") } : { err: "basename: missing operand", code: 1 });
+core.dirname = ({ args }) => (args[0] ? { out: args[0].includes("/") ? parentPath(args[0].replace(/\/+$/, "")) || "/" : "." } : { err: "dirname: missing operand", code: 1 });
+
+// printf: %s for a word, %d for a whole number, \n for a new line. The format repeats while words are left.
+core.printf = ({ args }) => {
+  const [format, ...values] = args;
+  if (format === undefined) return { err: 'printf: usage: printf FORMAT [ARGUMENTS]   for example: printf "%s\\n" hello', code: 2 };
+  let out = "";
+  let used = 0;
+  do {
+    out += format.replace(/%([-0-9]*)([sd%])|\\([nt\\])/g, (all, width: string | undefined, kind: string | undefined, escape: string | undefined) => {
+      if (escape) return escape === "n" ? "\n" : escape === "t" ? "\t" : "\\";
+      if (kind === "%") return "%";
+      const value = values[used++] ?? "";
+      const text = kind === "d" ? String(parseInt(value, 10) || 0) : value;
+      const size = parseInt(width ?? "", 10) || 0;
+      return width?.startsWith("-") ? text.padEnd(Math.abs(size)) : text.padStart(size);
+    });
+  } while (used && used < values.length);
+  const trimmed = out.endsWith("\n") ? out.slice(0, -1) : out;
+  return { out: trimmed, show: linesOf(trimmed).map((text) => [{ text }]) };
+};
+
+core.alias = ({ sh, args }) => {
+  if (!args.length) return { out: sorted(Object.keys(sh.aliases)).map((name) => `alias ${name}='${sh.aliases[name]}'`).join("\n") };
+  const errors: string[] = [];
+  const out: string[] = [];
+  for (const arg of args) {
+    const pair = /^([A-Za-z0-9_.-]+)=([\s\S]*)$/.exec(arg);
+    if (pair) put(sh.aliases, pair[1], pair[2]);
+    else if (entryOf(sh.aliases, arg) !== undefined) out.push(`alias ${arg}='${sh.aliases[arg]}'`);
+    else errors.push(`bash: alias: ${arg}: not found`);
+  }
+  return { out: out.join("\n"), err: joined(errors), code: errors.length ? 1 : 0 };
+};
+core.unalias = ({ sh, args }) => {
+  const missing = args.filter((name) => entryOf(sh.aliases, name) === undefined);
+  for (const name of args) delete sh.aliases[name];
+  return missing.length ? { err: missing.map((name) => `bash: unalias: ${name}: not found`).join("\n"), code: 1 } : {};
+};
+
+const BUILTIN = ["cd", "echo", "export", "alias", "unalias", "history", "exit", "help", "type", "source", ".", "test", "[", "[[", "true", "false", "local", "printf", "pwd"];
+core.type = ({ sh, args, who }) => {
+  const out: string[] = [];
+  const errors: string[] = [];
+  for (const name of args) {
+    const alias = entryOf(sh.aliases, name);
+    if (alias !== undefined) out.push(`${name} is aliased to \`${alias}'`);
+    else if (entryOf(sh.funcs, name) !== undefined) out.push(`${name} is a function`);
+    else if (BUILTIN.includes(name)) out.push(`${name} is a shell builtin`);
+    else if (entryOf(core, name)) out.push(`${name} is /usr/bin/${name}`);
+    else {
+      const path = findOnPath(sh, who, name);
+      if (path) out.push(`${name} is ${path}`);
+      else errors.push(`bash: type: ${name}: not found`);
+    }
+  }
+  return { out: out.join("\n"), err: joined(errors), code: errors.length ? 1 : 0 };
+};
+
+// sed: s/old/new/ replaces, with g for every match on a line. /pattern/d deletes lines. -i changes the file itself.
+core.sed = (ctx) => {
+  const { flags, rest } = options(ctx.args);
+  const [program, ...paths] = rest;
+  if (!program) return { err: "Usage: sed 's/old/new/g' FILE   for example: sed 's/http/https/' links.txt", code: 1 };
+  let edit: ((line: string) => string | null) | undefined;
+  const swap = /^s(.)(.*?)\1(.*?)\1([gI]*)$/.exec(program);
+  const drop = /^\/(.*)\/d$/.exec(program);
+  const source = (pattern: string) => grepSource(pattern, flags.includes("E") || flags.includes("r") ? "E" : "");
+  if (swap) {
+    const pattern = toRegex(source(swap[2]), (swap[4].includes("g") ? "g" : "") + (swap[4].includes("I") ? "i" : ""));
+    const replacement = swap[3].replace(/\\\//g, "/").replace(/&/g, "$$&");
+    edit = (line) => line.replace(pattern, replacement);
+  } else if (drop) {
+    const pattern = toRegex(source(drop[1]), "");
+    edit = (line) => (pattern.test(line) ? null : line);
+  } else return { err: `sed: this practice terminal knows two sed commands: s/old/new/ and /pattern/d. It did not understand: ${program}`, code: 1 };
+  const apply = (text: string) => linesOf(text).map(edit!).filter((line): line is string => line !== null).join("\n");
+  if (flags.includes("i")) {
+    if (!paths.length) return { err: "sed: -i needs a file to change, for example: sed -i 's/old/new/' notes.txt", code: 1 };
+    const errors: string[] = [];
+    for (const path of paths) {
+      const found = reach(ctx.sh, ctx.who, resolve(ctx.sh, path));
+      if (!found.entry) errors.push(`sed: can't read ${path}: ${REASON[found.why!]}`);
+      else if (found.entry.kind === "dir") errors.push(`sed: couldn't edit ${path}: not a regular file`);
+      else if (!can(ctx.sh, ctx.who, found.entry, "r") || !can(ctx.sh, ctx.who, found.entry, "w")) errors.push(`sed: couldn't open ${path}: Permission denied`);
+      else {
+        found.entry.text = apply(found.entry.text);
+        found.entry.when = stamp();
+      }
+    }
+    return { err: joined(errors), code: errors.length ? 1 : 0 };
+  }
+  const { texts, errors } = inputs(ctx, paths);
+  if (!paths.length && ctx.stdin === null) return needsInput("sed", "sed 's/old/new/' notes.txt");
+  return { out: texts.map(([, text]) => apply(text)).filter(Boolean).join("\n"), err: joined(errors), code: errors.length ? 2 : 0 };
+};
+
+// awk, the part everyone uses: print chosen columns, optionally only from lines that match /pattern/.
+core.awk = (ctx) => {
+  const { values, rest } = options(ctx.args, "F");
+  const [program, ...paths] = rest;
+  const shape = program === undefined ? null : /^\s*(?:\/(.*)\/|(NR|NF|\$\d+|\$NF)\s*(==|!=|>=|<=|>|<)\s*("[^"]*"|-?\d+(?:\.\d+)?))?\s*\{\s*print\s*(.*?)\s*;?\s*\}\s*$/.exec(program);
+  if (!shape) return { err: "awk: this practice terminal knows the most common awk: '{print $1}', '{print $1, $3}', '/pattern/ {print $2}' and '$3 > 100 {print $1}'", code: 2 };
+  const pattern = shape[1] === undefined ? null : toRegex(shape[1], "");
+  const condition = shape[2] === undefined ? null : { left: shape[2], op: shape[3], right: shape[4] };
+  const { texts, errors } = inputs(ctx, paths);
+  if (!paths.length && ctx.stdin === null) return needsInput("awk", "awk '{print $1}' access.log");
+  const parts = shape[5] ? shape[5].split(/\s*,\s*/) : ["$0"];
+  const out: string[] = [];
+  let row = 0;
+  for (const line of texts.flatMap(([, text]) => linesOf(text))) {
+    row++;
+    if (pattern && !pattern.test(line)) continue;
+    const fields = values.F ? line.split(values.F === "\\t" ? "\t" : values.F) : line.trim().split(/\s+/);
+    if (condition) {
+      const left = condition.left === "NR" ? String(row) : condition.left === "NF" ? String(fields.length) : condition.left === "$NF" ? (fields[fields.length - 1] ?? "") : (fields[+condition.left.slice(1) - 1] ?? "");
+      const quoted = condition.right.startsWith('"');
+      const right = quoted ? condition.right.slice(1, -1) : condition.right;
+      const numeric = !quoted && /^-?\d+(\.\d+)?$/.test(left);
+      const a: number | string = numeric ? parseFloat(left) : left;
+      const b: number | string = numeric ? parseFloat(right) : right;
+      const keep = { "==": a === b, "!=": a !== b, ">": a > b, "<": a < b, ">=": a >= b, "<=": a <= b }[condition.op as "=="];
+      if (!keep) continue;
+    }
+    const value = (term: string) => {
+      if (term === "$0") return line;
+      if (term === "NR") return String(row);
+      if (term === "NF") return String(fields.length);
+      if (term === "$NF") return fields[fields.length - 1] ?? "";
+      const column = /^\$(\d+)$/.exec(term);
+      if (column) return fields[+column[1] - 1] ?? "";
+      const quoted = /^"(.*)"$/.exec(term);
+      return quoted ? quoted[1] : "";
+    };
+    out.push(parts.map((part) => (part.match(/"[^"]*"|\S+/g) ?? []).map(value).join("")).join(" "));
+  }
+  return { out: out.join("\n"), err: joined(errors), code: errors.length ? 2 : 0 };
+};
+
+// du: how much space a directory takes, everything inside it included.
+core.du = ({ sh, args, who }) => {
+  const { flags, rest } = options(args);
+  const show = (bytes: number) => (flags.includes("h") ? human(bytes) : String(Math.ceil(bytes / 1024)));
+  const out: string[] = [];
+  const errors: string[] = [];
+  const visit = (label: string, entry: Entry, top: boolean): number => {
+    if (entry.kind === "file") {
+      const used = Math.ceil(sizeOf(entry) / 4096) * 4096; // the disk hands out space in 4K blocks
+      if (top || flags.includes("a")) out.push(`${show(used)}\t${label}`);
+      return used;
+    }
+    if (!can(sh, who, entry, "r") || !can(sh, who, entry, "x")) {
+      errors.push(`du: cannot read directory '${label}': Permission denied`);
+      return 4096;
+    }
+    let total = 4096;
+    for (const name of sorted(Object.keys(entry.items))) total += visit(`${label.replace(/\/$/, "")}/${name}`, entry.items[name], false);
+    if (top || !flags.includes("s")) out.push(`${show(total)}\t${label}`);
+    return total;
+  };
+  for (const target of rest.length ? rest : ["."]) {
+    const found = reach(sh, who, resolve(sh, target));
+    if (found.entry) visit(target, found.entry, true);
+    else errors.push(`du: cannot access '${target}': ${REASON[found.why!]}`);
+  }
+  return { out: out.join("\n"), err: joined(errors), code: errors.length ? 1 : 0 };
+};
+
 for (const editor of ["nano", "vi", "vim"])
   core[editor] = () => ({
     err: `${editor}: this practice terminal has no text editor. To put text in a file here, use echo with > for a new file or >> to add a line. On a real system nano is the friendly editor: Ctrl+O saves and Ctrl+X leaves.`,
@@ -884,7 +1256,8 @@ function modeChange(spec: string): ((mode: number, isDir: boolean) => number) | 
 // ---- Reading a command line ----
 
 type Token = { text: string; op?: true; glob?: boolean };
-type Piece = { text: string; onlyIfOk: boolean };
+// when: run always, only if the last command worked (&&), or only if it failed (||).
+type Piece = { text: string; when: "always" | "ok" | "fail" };
 
 // Cuts a line at ; and && so that each piece is read just before it runs, the way a real shell does.
 function pieces(line: string): Piece[] {
@@ -892,7 +1265,7 @@ function pieces(line: string): Piece[] {
   let quote = "";
   let nested = 0;
   let start = 0;
-  let onlyIfOk = false;
+  let when: Piece["when"] = "always";
   for (let i = 0; i < line.length; i++) {
     const c = line[i];
     if (quote) {
@@ -902,14 +1275,14 @@ function pieces(line: string): Piece[] {
     else if (c === "'" || c === '"') quote = c;
     else if (c === "$" && line[i + 1] === "(") nested++;
     else if (c === ")" && nested) nested--;
-    else if (!nested && (c === ";" || (c === "&" && line[i + 1] === "&"))) {
-      out.push({ text: line.slice(start, i), onlyIfOk });
-      onlyIfOk = c === "&";
-      if (onlyIfOk) i++;
+    else if (!nested && (c === ";" || ((c === "&" || c === "|") && line[i + 1] === c))) {
+      out.push({ text: line.slice(start, i), when });
+      when = c === ";" ? "always" : c === "&" ? "ok" : "fail";
+      if (c !== ";") i++;
       start = i + 1;
     }
   }
-  out.push({ text: line.slice(start), onlyIfOk });
+  out.push({ text: line.slice(start), when });
   return out;
 }
 
@@ -919,15 +1292,18 @@ function tokenise(line: string, sh: Shell, substitute: (command: string) => stri
   let started = false;
   let glob = false;
   let quote = "";
+  let onlyArgs = false; // the word so far is nothing but "$@", which vanishes when there are no arguments
   const push = () => {
-    if (started) tokens.push({ text, glob });
+    if (started && !(onlyArgs && !text)) tokens.push({ text, glob });
     text = "";
     started = false;
     glob = false;
+    onlyArgs = false;
   };
   // A value pasted in from a variable or a $(command). Outside quotes it splits into words, as in a real shell.
   const paste = (value: string) => {
-    if (quote) text += value;
+    // NAME=$(command) keeps the whole value, line breaks and all: bash never splits an assignment.
+    if (quote || (!tokens.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(text))) text += value;
     else
       value.split(/\s+/).filter(Boolean).forEach((word, n) => {
         if (n) push();
@@ -946,6 +1322,15 @@ function tokenise(line: string, sh: Shell, substitute: (command: string) => stri
     if (typed && c === "!" && /[^\s=("]/.test(line[i + 1] ?? " ")) {
       return `bash: ${/^\S+/.exec(line.slice(i))![0]}: event not found\n(bash reads ! as "repeat an old command" unless it sits inside single quotes: '...')`;
     }
+    if (c === "$" && line.startsWith("((", i + 1)) {
+      const end = line.indexOf("))", i + 3);
+      if (end < 0) return "bash: a $(( was opened and never closed";
+      const value = arithmetic(line.slice(i + 3, end), sh);
+      if (typeof value === "string") return value;
+      paste(String(value));
+      i = end + 1;
+      continue;
+    }
     if (c === "$" && line[i + 1] === "(") {
       let open = 1;
       let end = i + 2;
@@ -957,8 +1342,41 @@ function tokenise(line: string, sh: Shell, substitute: (command: string) => stri
     }
     if (c === "$" && /[A-Za-z_]/.test(line[i + 1] ?? "")) {
       const name = /^[A-Za-z_][A-Za-z0-9_]*/.exec(line.slice(i + 1))![0];
-      paste(name === "PWD" ? sh.cwd : name === "HOSTNAME" ? sh.host : (entryOf(sh.env, name) ?? ""));
+      if (sh.flags.includes("u") && !unboundOk(sh, name)) return `bash: ${name}: unbound variable`;
+      paste(variable(sh, name));
       i += name.length;
+      continue;
+    }
+    if (c === "$" && line[i + 1] === "{") {
+      const end = line.indexOf("}", i + 2);
+      const inside = end < 0 ? "" : line.slice(i + 2, end);
+      // ${name:-fallback} uses the fallback when the variable is empty or was never set.
+      const [, name = "", fallback] = inside.match(/^([^:]*)(?::-(.*))?$/) ?? [];
+      if (!/^([A-Za-z_][A-Za-z0-9_]*|[0-9]+|[?#@*])$/.test(name)) return `bash: ${line.slice(i, end < 0 ? undefined : end + 1)}: bad substitution`;
+      if (fallback !== undefined) {
+        const value = /^[A-Za-z_]/.test(name) ? variable(sh, name) : /^\d+$/.test(name) ? sh.params[+name - 1] : special(sh, name);
+        paste(value ? value : fallback);
+      } else paste(/^[A-Za-z_]/.test(name) ? variable(sh, name) : special(sh, name));
+      i = end;
+      continue;
+    }
+    if (c === "$" && line[i + 1] === "@" && quote === '"') {
+      // Inside double quotes, "$@" gives each argument as a word of its own, spaces and all.
+      if (!text) onlyArgs = true;
+      sh.params.forEach((param, n) => {
+        if (n) {
+          push();
+          started = true;
+        }
+        text += param;
+      });
+      i++;
+      continue;
+    }
+    if (c === "$" && /[0-9?#@*]/.test(line[i + 1] ?? "")) {
+      if (sh.flags.includes("u") && /[1-9]/.test(line[i + 1]) && sh.params.length < +line[i + 1]) return `bash: $${line[i + 1]}: unbound variable`;
+      paste(special(sh, line[i + 1]));
+      i++;
       continue;
     }
     if (quote === '"') {
@@ -975,10 +1393,33 @@ function tokenise(line: string, sh: Shell, substitute: (command: string) => stri
       started = true;
     } else if (/\s/.test(c)) push();
     else if (c === "#" && !started) break; // the rest of the line is a comment
-    else if (c === "|" || c === ">") {
+    else if (c === ">" && text === "2" && started && !quote && /(^|\s)2$/.test(line.slice(0, i))) {
+      // 2> sends error messages somewhere else, and 2>&1 sends them wherever normal output goes.
+      text = "";
+      started = false;
+      if (line.startsWith("&1", i + 1)) {
+        tokens.push({ text: "2>&1", op: true });
+        i += 2;
+      } else {
+        const double = line[i + 1] === ">";
+        tokens.push({ text: double ? "2>>" : "2>", op: true });
+        if (double) i++;
+      }
+    } else if (c === ">" && line.startsWith("&2", i + 1)) {
+      // >&2 sends normal output to wherever error messages go: how a script reports a problem.
+      if (text === "1" && /(^|\s)1$/.test(line.slice(0, i))) {
+        text = "";
+        started = false;
+      } else push();
+      tokens.push({ text: ">&2", op: true });
+      i += 2;
+    } else if (c === "&" && line[i + 1] === ">") {
+      push();
+      tokens.push({ text: "&>", op: true });
+      i++;
+    } else if (c === "|" || c === ">") {
       push();
       const double = line[i + 1] === c;
-      if (c === "|" && double) return "This practice terminal knows | (pipe), && (and then) and ; but not ||.";
       tokens.push({ text: double ? c + c : c, op: true });
       if (double) i++;
     } else if (c === "&") return "This practice terminal runs one thing at a time, so & (run in the background) is not available.";
@@ -987,7 +1428,7 @@ function tokenise(line: string, sh: Shell, substitute: (command: string) => stri
       text += sh.home;
       started = true;
     } else {
-      if (c === "*" || c === "?") glob = true;
+      if (c === "*" || c === "?" || (c === "[" && /^\[[^\s\]]+\]/.test(line.slice(i)))) glob = true;
       text += c;
       started = true;
     }
@@ -1008,7 +1449,62 @@ function expand(sh: Shell, word: string): string[] {
   return names.length ? names.map((name) => word.slice(0, cut) + name) : [word];
 }
 
-type Simple = { words: string[]; to?: { path: string; append: boolean } };
+const unboundOk = (sh: Shell, name: string) => ["PWD", "HOSTNAME", "RANDOM"].includes(name) || entryOf(sh.env, name) !== undefined;
+const variable = (sh: Shell, name: string) => (name === "PWD" ? sh.cwd : name === "HOSTNAME" ? sh.host : name === "RANDOM" ? String(Math.floor(Math.random() * 32768)) : (entryOf(sh.env, name) ?? ""));
+
+// $?, $#, $@ and $1: the last exit status, and the arguments a script or function was given.
+function special(sh: Shell, name: string): string {
+  if (name === "?") return String(sh.status);
+  if (name === "#") return String(sh.params.length);
+  if (name === "@" || name === "*") return sh.params.join(" ");
+  if (name === "0") return sh.zero ?? "bash";
+  return sh.params[+name - 1] ?? "";
+}
+
+// Whole-number sums for $(( )): + - * / % and brackets, with variables by name.
+function arithmetic(text: string, sh: Shell): number | string {
+  const tokens = text.match(/\d+|[A-Za-z_][A-Za-z0-9_]*|\$[A-Za-z_][A-Za-z0-9_]*|[-+*/%()]|\S/g) ?? [];
+  let at = 0;
+  const fail = `bash: ${text.trim()}: this practice terminal adds, subtracts, multiplies and divides whole numbers`;
+  const atom = (): number => {
+    const token = tokens[at++];
+    if (token === "(") {
+      const value = sum();
+      if (tokens[at++] !== ")") throw fail;
+      return value;
+    }
+    if (token === "-") return -atom();
+    if (token !== undefined && /^\d+$/.test(token)) return parseInt(token, 10);
+    if (token !== undefined && /^\$?[A-Za-z_]/.test(token)) return parseInt(variable(sh, token.replace(/^\$/, "")), 10) || 0;
+    throw fail;
+  };
+  const product = (): number => {
+    let value = atom();
+    while (tokens[at] === "*" || tokens[at] === "/" || tokens[at] === "%") {
+      const op = tokens[at++];
+      const right = atom();
+      if (op !== "*" && right === 0) throw "bash: division by 0";
+      value = op === "*" ? value * right : op === "/" ? Math.trunc(value / right) : value % right;
+    }
+    return value;
+  };
+  const sum = (): number => {
+    let value = product();
+    while (tokens[at] === "+" || tokens[at] === "-") value = tokens[at++] === "+" ? value + product() : value - product();
+    return value;
+  };
+  try {
+    const value = sum();
+    if (at !== tokens.length) throw fail;
+    return value;
+  } catch (problem) {
+    return String(problem);
+  }
+}
+
+type Target = { path: string; append: boolean };
+// err: where error messages go. "out" means the same place as normal output (2>&1).
+type Simple = { words: string[]; to?: Target; err?: Target | "out"; toErr?: boolean };
 
 // One pipeline: commands joined by |, each with an optional > file.
 function parse(tokens: Token[], sh: Shell): Simple[] | string {
@@ -1022,33 +1518,42 @@ function parse(tokens: Token[], sh: Shell): Simple[] | string {
       if (!current.words.length) return near("|");
       pipe.push(current);
       current = { words: [] };
-    } else {
+    } else if (token.text === "2>&1") current.err = "out";
+    else if (token.text === ">&2") current.toErr = true;
+    else {
       const next = tokens[++i];
       if (!next || next.op) return near(next?.text ?? "newline");
-      current.to = { path: next.text, append: token.text === ">>" };
+      const target = { path: next.text, append: token.text.endsWith(">>") };
+      if (token.text.startsWith("2")) current.err = target;
+      else {
+        current.to = target;
+        if (token.text === "&>") current.err = "out";
+      }
     }
   }
-  if (current.words.length || current.to) pipe.push(current);
+  if (current.words.length || current.to || current.err || current.toErr) pipe.push(current);
   else if (pipe.length) return near("newline");
   return pipe;
 }
 
 // ---- Running it ----
 
-const KEYWORDS = ["for", "while", "until", "if", "then", "else", "elif", "fi", "do", "done", "case", "esac", "function"];
 const errorLine = (text: string): Line => [{ text, tone: "err" }];
 const isError = (line: Line) => line[0]?.tone === "err";
 const plainLines = (text: string): Line[] => linesOf(text).map((line) => [{ text: line }]);
-const ASSIGN = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/;
+const ASSIGN = /^([A-Za-z_][A-Za-z0-9_]*)=([\s\S]*)$/;
 
-type Ran = { screen: Line[]; stdout: string; code: number; clear: boolean; stages: Stage[] };
+// tail: the last part of an && or || list ran, so its status is the list's own (set -e looks at that).
+// fatal: an error that stops a script on the spot, such as an unbound variable under set -u.
+type Ran = { screen: Line[]; stdout: string; code: number; clear: boolean; stages: Stage[]; tail?: boolean; fatal?: boolean };
 
 // `as` is who the shell itself is running as: the user, or root inside a script started with sudo.
 function execute(sh: Shell, line: string, extra: Commands, depth: number, as: string = sh.user): Ran {
   const ran: Ran = { screen: [], stdout: "", code: 0, clear: false, stages: [] };
   const steps = pieces(line);
-  const blank = steps.findIndex((step, n) => !step.text.trim() && (step.onlyIfOk || n < steps.length - 1));
-  if (blank >= 0) return { ...ran, screen: [errorLine(`bash: syntax error near unexpected token \`${blank < steps.length - 1 && steps[blank + 1].onlyIfOk ? "&&" : blank < steps.length - 1 ? ";" : "newline"}'`)], code: 2 };
+  const blank = steps.findIndex((step, n) => !step.text.trim() && (step.when !== "always" || n < steps.length - 1));
+  const token = (n: number) => (n >= steps.length - 1 ? "newline" : { always: ";", ok: "&&", fail: "||" }[steps[n + 1].when]);
+  if (blank >= 0) return { ...ran, screen: [errorLine(`bash: syntax error near unexpected token \`${token(blank)}'`)], code: 2 };
 
   // $(command) runs first and its output is pasted into the line.
   const substitute = (inner: string) => {
@@ -1059,20 +1564,30 @@ function execute(sh: Shell, line: string, extra: Commands, depth: number, as: st
     return inside.stdout;
   };
 
+  const said: string[] = []; // what every command in the list printed, for $( ) and the exercise checks
   for (const step of steps) {
-    if (step.onlyIfOk && ran.code !== 0) continue;
+    ran.stdout = "";
+    ran.tail = false;
+    if ((step.when === "ok" && ran.code !== 0) || (step.when === "fail" && ran.code === 0)) continue;
+    ran.tail = true;
     const tokens = tokenise(step.text, sh, substitute, depth === 0);
     const pipe = typeof tokens === "string" ? tokens : parse(tokens, sh);
     if (typeof pipe === "string") {
+      const unbound = pipe.includes("unbound variable");
       ran.screen.push(...linesOf(pipe).map(errorLine));
-      ran.code = 2;
+      ran.code = unbound ? 1 : 2;
+      if (unbound) ran.fatal = true;
       continue;
     }
     let stdin: string | null = null;
+    let worst = 0; // with set -o pipefail, a pipeline fails if any part of it failed
     pipe.forEach((simple, index) => {
       const piped = index < pipe.length - 1;
       const sudo = simple.words[0] === "sudo";
-      const words = sudo ? simple.words.slice(1) : simple.words;
+      const typed = sudo ? simple.words.slice(1) : simple.words;
+      // An alias swaps itself for the command it stands for. Only the first word, and only once.
+      const alias = !sudo && typed.length ? entryOf(sh.aliases, typed[0]) : undefined;
+      const words = alias !== undefined ? [...alias.split(/\s+/).filter(Boolean), ...typed.slice(1)] : typed;
       const who = sudo ? "root" : as;
       const [name = "", ...args] = words;
       const assignment = !sudo && words.length === 1 ? ASSIGN.exec(name) : null;
@@ -1095,45 +1610,89 @@ function execute(sh: Shell, line: string, extra: Commands, depth: number, as: st
         }
         const command = entryOf(extra, name) ?? entryOf(core, name);
         const page = entryOf(manual, name);
+        const body = sudo ? undefined : entryOf(sh.funcs, name);
+        const onPath = command || body !== undefined ? undefined : findOnPath(sh, who, name);
         if (command && page && args.includes("--help")) res = { out: page.join("\n") };
+        else if (body !== undefined) res = call(sh, body, args, extra, depth, as);
+        else if (name === "source" || name === ".") res = source(sh, args, who, extra, depth);
         else if (name.includes("/") || name === "bash" || name === "sh") res = script(sh, name, args, who, extra, depth);
         else if (command) res = command({ sh, name, args, stdin, who });
+        else if (onPath) res = script(sh, onPath, args, who, extra, depth);
         else res = unknown(sh, name);
+        if (name === "help" && !args.length && res.out && Object.keys(extra).length) res = { ...res, out: `${res.out}\n\nThis lesson adds:  ${Object.keys(extra).sort().join("  ")}` };
       }
+      if (simple.toErr && (res.out || res.show)) res = { ...res, out: "", show: undefined, err: [res.err, res.out].filter(Boolean).join("\n") };
 
       if (res.clear) {
         ran.clear = true;
         ran.screen = [];
       }
-      if (res.err) ran.screen.push(...linesOf(res.err).map(errorLine));
-      let out = res.out ?? "";
-      ran.code = res.code ?? (res.err && !out ? 1 : 0);
-
-      if (simple.to) {
-        // The shell opens the file itself, before sudo is involved. That is why sudo echo x > /etc/file fails on a real system too.
-        const abs = resolve(sh, simple.to.path);
+      // The shell opens the file itself, before sudo is involved. That is why sudo echo x > /etc/file fails on a real system too.
+      const writeTo = (target: Target, text: string, append: boolean): boolean => {
+        const abs = resolve(sh, target.path);
+        if (abs === "/dev/null") return true; // the bin that swallows everything
         const entry = lookup(sh, abs);
         const place = slot(sh, as, abs);
         if (entry?.kind === "dir") {
-          ran.screen.push(errorLine(`bash: ${simple.to.path}: Is a directory`));
-          ran.code = 1;
-        } else if (entry ? !can(sh, as, entry, "w") : !place.parent) {
-          ran.screen.push(errorLine(`bash: ${simple.to.path}: ${entry ? "Permission denied" : REASON[place.why!]}`));
-          ran.code = 1;
-        } else if (entry) {
-          entry.text = simple.to.append && entry.text ? `${entry.text}\n${out}` : out;
+          ran.screen.push(errorLine(`bash: ${target.path}: Is a directory`));
+          return false;
+        }
+        if (entry ? !can(sh, as, entry, "w") : !place.parent) {
+          ran.screen.push(errorLine(`bash: ${target.path}: ${entry ? "Permission denied" : REASON[place.why!]}`));
+          return false;
+        }
+        if (entry) {
+          entry.text = append && entry.text ? (text ? `${entry.text}\n${text}` : entry.text) : text;
+          if (!append) {
+            delete entry.size; // > empties a file, however big it was
+            delete entry.archive;
+          }
           entry.when = stamp();
-        } else put(place.parent!.items, place.name, { ...file(out, 0o644, as), when: stamp() });
+        } else put(place.parent!.items, place.name, { ...file(text, 0o644, as), when: stamp() });
+        return true;
+      };
+
+      // Error messages that 2> or 2>&1 sends away from the screen.
+      const errTarget = simple.err === "out" ? simple.to : simple.err;
+      let errText = "";
+      if (errTarget) {
+        errText = [res.err, ...(res.show ?? []).filter(isError).map((line) => line.map((seg) => seg.text).join(""))].filter(Boolean).join("\n");
+        res = { ...res, err: undefined, show: res.show?.filter((line) => !isError(line)) };
+      }
+      if (res.err) ran.screen.push(...linesOf(res.err).map(errorLine));
+      let out = res.out ?? "";
+      ran.code = res.code ?? (res.err || errText ? (out ? 0 : 1) : 0);
+
+      if (simple.to) {
+        const both = errTarget === simple.to && errText ? (out ? `${errText}\n${out}` : errText) : out;
+        if (!writeTo(simple.to, both, simple.to.append)) ran.code = 1;
         if (res.show) ran.screen.push(...res.show.filter(isError));
         out = "";
       } else if (!piped) ran.screen.push(...(res.show ?? plainLines(out)));
       else if (res.show) ran.screen.push(...res.show.filter(isError));
+      if (errTarget && errTarget !== simple.to && !writeTo(errTarget, errText, errTarget.append)) ran.code = 1;
 
       stdin = out;
       ran.stdout = out;
+      if (ran.code) worst = ran.code;
     });
+    if (sh.flags.includes("p") && worst) ran.code = worst;
+    sh.status = ran.code;
+    if (ran.stdout) said.push(ran.stdout);
   }
+  ran.stdout = said.join("\n");
   return ran;
+}
+
+// The first runnable file of that name in one of the PATH directories, the way bash finds a command.
+function findOnPath(sh: Shell, who: string, name: string): string | undefined {
+  if (!name || name.includes("/")) return undefined;
+  for (const folder of (sh.env.PATH ?? "").split(":").filter(Boolean)) {
+    const abs = `${folder.replace(/\/$/, "")}/${name}`;
+    const found = reach(sh, who, abs);
+    if (found.entry?.kind === "file" && isScript(found.entry)) return abs;
+  }
+  return undefined;
 }
 
 function unknown(sh: Shell, name: string): Output {
@@ -1156,24 +1715,289 @@ function script(sh: Shell, name: string, args: string[], who: string, extra: Com
   if (direct && !can(sh, who, found.entry, "x")) return { err: `${label}: Permission denied`, code: 126 };
   if (depth > 4) return { err: `${label}: scripts are calling each other too deeply`, code: 1 };
 
-  const show: Line[] = [];
+  // Inside the script, $1, $2 and $# are the words that came after its name.
+  const saved = { params: sh.params, flags: sh.flags, zero: sh.zero };
+  sh.params = direct ? args : args.slice(1);
+  sh.zero = path;
+  sh.flags = ""; // a script is a new bash: set -e at the prompt does not reach into it
+  // A script runs as whoever started it, so sudo ./script.sh makes every line run as root.
+  const ran = block(sh, found.entry.text, extra, depth, who, label);
+  sh.params = saved.params;
+  sh.flags = saved.flags;
+  sh.zero = saved.zero;
+  return ranToOutput(ran);
+}
+
+const ranToOutput = (ran: Ran & { said: string[] }): Output => ({ out: ran.said.join("\n"), show: ran.screen, code: ran.code, clear: ran.clear || undefined });
+
+// Runs a function's body with its own $1, $2 and so on. return ends it early.
+function call(sh: Shell, body: string, args: string[], extra: Commands, depth: number, as: string): Output {
+  if (depth > 8) return { err: "bash: functions are calling each other too deeply", code: 1 };
+  const saved = sh.params;
+  sh.params = args;
+  const ran = block(sh, body, extra, depth, as, "bash");
+  sh.params = saved;
+  return ranToOutput(ran);
+}
+
+// source file, or . file: runs the lines in this shell, so the variables and aliases it sets stay.
+function source(sh: Shell, args: string[], who: string, extra: Commands, depth: number): Output {
+  if (!args[0]) return { err: "bash: source: filename argument required\nsource: usage: source filename", code: 2 };
+  const found = reach(sh, who, resolve(sh, args[0]));
+  if (!found.entry) return { err: `bash: ${args[0]}: ${REASON[found.why!]}`, code: 1 };
+  if (found.entry.kind === "dir") return { err: `bash: source: ${args[0]}: is a directory`, code: 1 };
+  if (!can(sh, who, found.entry, "r")) return { err: `bash: ${args[0]}: Permission denied`, code: 1 };
+  return ranToOutput(block(sh, found.entry.text, extra, depth, who, "bash"));
+}
+
+// ---- Scripts with if, for, while and functions ----
+
+// A script is read in statements: one per line, or several on a line split by ;.
+// then, do, else and { start a new statement, so "then echo hi" becomes "then" and "echo hi".
+export function statements(text: string): string[] {
   const out: string[] = [];
-  let code = 0;
-  for (const raw of linesOf(found.entry.text)) {
-    const line = raw.trim();
-    if (!line || line.startsWith("#")) continue;
-    if (KEYWORDS.includes(line.split(/\s+/)[0])) {
-      show.push(errorLine(`${label}: this practice terminal runs simple scripts only: one command on each line.`));
-      code = 1;
-      break;
+  let current = "";
+  let quote = "";
+  let nested = 0;
+  const finish = () => {
+    let piece = current.trim();
+    current = "";
+    while (piece) {
+      const lead = /^(then|do|else|\{)(\s+|$)/.exec(piece);
+      const header = /^((?:function\s+)?[A-Za-z_][A-Za-z0-9_-]*\s*\(\)\s*\{|function\s+[A-Za-z_][A-Za-z0-9_-]*\s*\{)\s*(.*)$/.exec(piece);
+      if (lead && lead[0].length < piece.length) {
+        out.push(lead[1]);
+        piece = piece.slice(lead[0].length).trim();
+      } else if (header && header[2]) {
+        out.push(header[1]);
+        piece = header[2];
+      } else {
+        out.push(piece);
+        piece = "";
+      }
     }
-    // A script runs as whoever started it, so sudo ./script.sh makes every line run as root.
-    const ran = execute(sh, line, extra, depth + 1, who);
-    show.push(...ran.screen);
-    if (ran.stdout) out.push(ran.stdout);
-    code = ran.code;
+  };
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quote) {
+      if (c === "\\" && quote === '"') current += c + (text[++i] ?? "");
+      else {
+        if (c === quote) quote = "";
+        current += c;
+      }
+      continue;
+    }
+    if (c === "\\" && text[i + 1] === "\n") {
+      i++; // a backslash at the end of a line carries on to the next one
+      continue;
+    }
+    if (c === "\\") {
+      current += c + (text[++i] ?? "");
+      continue;
+    }
+    if (c === "'" || c === '"') quote = c;
+    if (c === "$" && text[i + 1] === "(") nested++;
+    else if (c === ")" && nested) nested--;
+    if (c === "#" && !nested && (!current || /\s$/.test(current))) {
+      while (i < text.length && text[i] !== "\n") i++; // a comment runs to the end of the line
+      i--;
+      continue;
+    }
+    // A line that ends in |, && or || carries on to the next line, as in bash.
+    if (c === "\n" && !nested && /(\||&&)\s*$/.test(current)) {
+      current += " ";
+      continue;
+    }
+    if (!nested && (c === "\n" || (c === ";" && text[i + 1] !== ";"))) {
+      finish();
+      continue;
+    }
+    current += c;
   }
-  return { out: out.join("\n"), show, code };
+  finish();
+  return out;
+}
+
+type Node =
+  | { kind: "cmd"; text: string }
+  | { kind: "if"; arms: { cond: string; body: Node[] }[]; other?: Node[] }
+  | { kind: "for"; name: string; words: string; body: Node[] }
+  | { kind: "while"; cond: string; until: boolean; body: Node[] }
+  | { kind: "func"; name: string; body: string };
+
+const ENDS = ["then", "do", "done", "fi", "elif", "else", "}"];
+const firstWord = (statement: string) => /^\S*/.exec(statement)![0];
+const STARTS = /^(if|for|while|until|case|select)$/;
+
+// Turns statements into a tree. Throws a bash-style message when the blocks do not close.
+function parseNodes(list: string[]): Node[] {
+  let at = 0;
+  const expect = (word: string) => {
+    if (list[at] === undefined) throw "syntax error: unexpected end of file";
+    if (firstWord(list[at]) !== word || list[at] !== word) throw `syntax error near unexpected token \`${firstWord(list[at])}'`;
+    at++;
+  };
+  const body = (stops: string[]): Node[] => {
+    const nodes: Node[] = [];
+    while (true) {
+      const statement = list[at];
+      if (statement === undefined) {
+        if (stops.length) throw "syntax error: unexpected end of file";
+        return nodes;
+      }
+      const word = firstWord(statement);
+      if (stops.includes(word)) return nodes;
+      if (ENDS.includes(word)) throw `syntax error near unexpected token \`${word}'`;
+      at++;
+      const rest = statement.slice(word.length).trim();
+      if (word === "if") {
+        const arms = [{ cond: rest, body: [] as Node[] }];
+        expect("then");
+        arms[0].body = body(["elif", "else", "fi"]);
+        let other: Node[] | undefined;
+        while (firstWord(list[at]) === "elif") {
+          const arm = { cond: list[at++].slice(4).trim(), body: [] as Node[] };
+          expect("then");
+          arm.body = body(["elif", "else", "fi"]);
+          arms.push(arm);
+        }
+        if (list[at] === "else") {
+          at++;
+          other = body(["fi"]);
+        }
+        expect("fi");
+        if (arms.some((arm) => !arm.cond)) throw "syntax error near unexpected token `then'";
+        nodes.push({ kind: "if", arms, other });
+      } else if (word === "for") {
+        const head = /^([A-Za-z_][A-Za-z0-9_]*)(?:\s+in\s*(.*))?$/.exec(rest);
+        if (!head) throw rest.startsWith("((") ? "this practice terminal writes counting loops as: for i in $(seq 1 5)" : "syntax error near `for'";
+        expect("do");
+        nodes.push({ kind: "for", name: head[1], words: head[2] ?? '"$@"', body: body(["done"]) });
+        expect("done");
+      } else if (word === "while" || word === "until") {
+        if (!rest) throw `syntax error near unexpected token \`do'`;
+        expect("do");
+        nodes.push({ kind: "while", cond: rest, until: word === "until", body: body(["done"]) });
+        expect("done");
+      } else if (word === "case" || word === "select") {
+        throw `${word} is a real part of bash, but not of this practice terminal. Use if and elif instead`;
+      } else if (/\(\)\s*\{?$|^function\s/.test(statement)) {
+        const name = /^(?:function\s+)?([A-Za-z_][A-Za-z0-9_-]*)/.exec(statement)![1];
+        if (!statement.endsWith("{")) expect("{");
+        const from = at;
+        let depth = 1;
+        for (; at < list.length; at++) {
+          if (/\{$/.test(list[at]) || list[at] === "{") depth++;
+          if (list[at] === "}" && !--depth) break;
+        }
+        if (at >= list.length) throw "syntax error: unexpected end of file";
+        nodes.push({ kind: "func", name, body: list.slice(from, at).join("\n") });
+        at++;
+      } else nodes.push({ kind: "cmd", text: statement });
+    }
+  };
+  return body([]);
+}
+
+type Flow = "exit" | "break" | "continue" | "return" | undefined;
+const LIMIT = 500; // a while loop that never ends is stopped here, and says so
+
+// Runs a whole script, function body or block typed at the prompt.
+// strict: a script or function, where set -e and set -u stop the run. At the prompt they do not.
+function block(sh: Shell, text: string, extra: Commands, depth: number, as: string, label: string, strict = true): Ran & { said: string[] } {
+  const ran: Ran & { said: string[] } = { screen: [], stdout: "", code: 0, clear: false, stages: [], said: [] };
+  let nodes: Node[];
+  try {
+    nodes = parseNodes(statements(text));
+  } catch (problem) {
+    ran.screen.push(errorLine(`${label}: ${problem}`));
+    ran.code = 2;
+    sh.status = 2;
+    return ran;
+  }
+  const take = (inner: Ran) => {
+    if (inner.clear) {
+      ran.clear = true;
+      ran.screen = [];
+    }
+    ran.screen.push(...inner.screen);
+    ran.stages.push(...inner.stages);
+    if (inner.stdout) ran.said.push(inner.stdout);
+    ran.code = inner.code;
+    sh.status = inner.code;
+  };
+  const test = (cond: string) => {
+    const inner = execute(sh, cond, extra, depth + 1, as);
+    take(inner);
+    return inner.code === 0;
+  };
+  const words = (text: string): string[] => {
+    const tokens = tokenise(text, sh, (inner) => execute(sh, inner, extra, depth + 1, as).stdout, false);
+    if (typeof tokens === "string") throw tokens;
+    return tokens.filter((t) => !t.op).flatMap((t) => (t.glob ? expand(sh, t.text) : [t.text]));
+  };
+  const walk = (list: Node[]): Flow => {
+    for (const node of list) {
+      if (node.kind === "func") {
+        put(sh.funcs, node.name, node.body);
+        ran.code = 0;
+        continue;
+      }
+      if (node.kind === "cmd") {
+        const [word, value] = node.text.split(/\s+/);
+        if (word === "exit" || word === "return") {
+          ran.code = value === undefined ? sh.status : parseInt(value, 10) & 255;
+          sh.status = ran.code;
+          return word;
+        }
+        if (word === "break" || word === "continue") return word;
+        if (word === "local") {
+          take(execute(sh, node.text.replace(/^local\s*/, "") || "true", extra, depth + 1, as));
+          continue;
+        }
+        const inner = execute(sh, node.text, extra, depth + 1, as);
+        take(inner);
+        if (strict && (inner.fatal || (sh.flags.includes("e") && inner.code !== 0 && inner.tail !== false))) return "exit";
+        continue;
+      }
+      if (node.kind === "if") {
+        const arm = node.arms.find((a) => test(a.cond));
+        const flow = arm ? walk(arm.body) : node.other ? walk(node.other) : ((ran.code = 0), undefined);
+        if (flow) return flow;
+        continue;
+      }
+      let rounds = 0;
+      let items: string[] = [];
+      if (node.kind === "for") {
+        try {
+          items = words(node.words);
+        } catch (problem) {
+          ran.screen.push(errorLine(String(problem)));
+          ran.code = 1;
+          return "exit";
+        }
+      }
+      ran.code = 0;
+      while (true) {
+        if (node.kind === "for") {
+          if (rounds >= items.length) break;
+          sh.env[node.name] = items[rounds];
+        } else if (test(node.cond) === node.until) break;
+        if (++rounds > LIMIT) {
+          ran.screen.push(errorLine(`${label}: stopped a loop after ${LIMIT} rounds. Check that its condition can become false.`));
+          ran.code = 1;
+          return "exit";
+        }
+        const flow = walk(node.body);
+        if (flow === "break") break;
+        if (flow === "exit" || flow === "return") return flow;
+      }
+    }
+    return undefined;
+  };
+  walk(nodes);
+  ran.stdout = ran.said.join("\n");
+  return ran;
 }
 
 // Runs one line the learner typed and returns the new state with what to print. The old state is left untouched.
@@ -1183,7 +2007,9 @@ export function run(shell: Shell, line: string, extra: Commands = {}): Result {
   const again = previous !== undefined && /(^|[^'])!!/.test(line);
   if (again) line = line.replace(/!!/g, previous); // !! stands for the previous command, which is what makes `sudo !!` work
   if (line.trim()) sh.history.push(line.trim());
-  const ran = execute(sh, line, extra, 0);
+  // A line with if, for, while or a function in it is read as a small script.
+  const blocky = statements(line).some((statement) => STARTS.test(firstWord(statement)) || ENDS.includes(firstWord(statement)) || /^[A-Za-z_][A-Za-z0-9_-]*\s*\(\)|^function\s/.test(statement));
+  const ran = blocky ? block(sh, line, extra, 0, sh.user, "bash", false) : execute(sh, line, extra, 0);
   const lines = again && !ran.clear ? [[{ text: line }], ...ran.screen] : ran.screen;
   return { shell: sh, lines, clear: ran.clear, ok: ran.code === 0, stages: ran.stages, stdout: ran.stdout };
 }
@@ -1217,3 +2043,6 @@ export function complete(sh: Shell, input: string, extra: Commands = {}): { inpu
   if (names.length > 1) shared = shared.trimEnd();
   return { input: input.slice(0, start) + prefix + shared, choices: names.length > 1 ? names.map((n) => n.trim()) : [] };
 }
+
+// For the system tools in tools.ts, which act on the same file tree.
+export { can, reach, slot, stamp, put, REASON, baseName, copyOf, options, globToRegex };

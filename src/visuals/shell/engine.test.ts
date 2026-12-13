@@ -133,7 +133,7 @@ test("scripts", () => {
   assert.equal(ran.stdout, "hello sam");
   assert.equal(textOf(ran.shell, "made.txt"), "");
   assert.equal(run(sh, "bash run.sh").stdout, "hello sam");
-  assert.match(text(play(sh, "echo 'for i in 1 2; do echo hi; done' > loop.sh", "bash loop.sh")), /simple scripts only/);
+  assert.equal(play(sh, "echo 'for i in 1 2; do echo hi $i; done' > loop.sh", "bash loop.sh").stdout, "hi 1\nhi 2");
 });
 
 test("the shell language", () => {

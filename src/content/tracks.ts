@@ -55,9 +55,19 @@ export const tracks: Track[] = [
     color: "green",
     groups: [
       {
-        title: "Linux",
-        intro: "Begin with Linux from zero. Linux networking builds on it, and on the troubleshooting method from the networking path.",
-        modules: ["linux-basics", "linux-networking"],
+        title: "Foundations",
+        intro: "Start here. The terminal, files, permissions, services and your first script, from the very first command.",
+        modules: ["linux-basics"],
+      },
+      {
+        title: "Everyday Linux",
+        intro: "Work quickly at the command line, then look after a real server: keys, accounts, disks, scheduled jobs and backups.",
+        modules: ["linux-command-line", "linux-admin"],
+      },
+      {
+        title: "Networking and automation",
+        intro: "Linux networking uses the troubleshooting method from the networking path. Shell scripting turns everything in this path into tools of your own.",
+        modules: ["linux-networking", "shell-scripting"],
       },
     ],
   },
@@ -98,6 +108,9 @@ export const levels: Record<string, Level> = {
   "capstone-project": "Advanced",
   "getting-hired": "Intermediate",
   "linux-basics": "Beginner",
+  "linux-command-line": "Intermediate",
+  "linux-admin": "Intermediate",
+  "shell-scripting": "Advanced",
   "security-basics": "Beginner",
   "network-defence": "Intermediate",
 };
@@ -109,6 +122,9 @@ export const trackOf = (slug: string) => tracks.find((t) => t.groups.some((g) =>
 const before: Record<string, string> = {
   "linux-networking": "Linux from zero. The networking foundations (modules 1 to 6) explain the ideas that these commands show you.",
   "network-defence": "Cybersecurity basics. The later lessons also use the Linux command line and the networking foundations.",
+  "linux-command-line": "Linux from zero.",
+  "linux-admin": "Linux from zero. Command line power tools helps, but is not required.",
+  "shell-scripting": "Linux from zero and Command line power tools. The last lessons also use cron from Running a Linux server.",
 };
 
 const byLevel: Record<Level, string> = {

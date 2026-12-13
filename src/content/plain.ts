@@ -110,6 +110,24 @@ export const plain: Record<string, string> = {
   "linux-basics/installing-software": "On Linux, one command installs software from a trusted store and another updates everything you have. Updating is security.",
   "linux-basics/your-first-script": "Put the commands you keep typing into a file, and you have a script. It is the first step into automation.",
 
+  "linux-command-line/shortcuts": "Wildcards describe many files at once, the history brings back what you typed, and aliases turn long commands into short ones. Fast people type less, not faster.",
+  "linux-command-line/finding-files": "find searches for files by name, type and size. grep -r searches inside them. Between the two you can find anything on a server.",
+  "linux-command-line/text-tools": "Small tools take text apart: cut and awk pick out columns, sort and uniq count, and sed finds and replaces. Pipes join them together.",
+  "linux-command-line/editing-files": "nano edits files inside the terminal, with its keys listed at the bottom of the screen. And if you ever land in vim, Esc then :q! gets you out.",
+  "linux-command-line/environment": "Your shell carries named settings called variables. PATH says where commands are found, and .bashrc sets everything up each time a terminal opens.",
+
+  "linux-admin/ssh-keys": "SSH logs you in to servers over an encrypted link. A key pair is safer than a password: the public half goes on the server, and the private half never leaves your computer.",
+  "linux-admin/users-and-groups": "Everyone gets their own account. Groups share access, so adding or removing a person is one command, and old accounts are removed the day someone leaves.",
+  "linux-admin/disk-space": "When a disk fills up, df says which disk, du says which directory and find names the file. Empty a log a program still has open instead of deleting it.",
+  "linux-admin/scheduling": "cron runs commands on a timetable. Each line is five time fields and a command. Use full paths and test the job by hand first.",
+  "linux-admin/backups": "tar packs a directory into one archive. Keep three copies in two kinds of storage with one somewhere else, and test that a backup really restores.",
+
+  "shell-scripting/arguments-and-quotes": "A script receives the words after its name as $1, $2 and so on. Put double quotes around variables, or a space in a file name breaks everything.",
+  "shell-scripting/exit-codes-and-if": "Every command reports success with 0 or failure with another number. Tests, if, && and || read that number to decide what happens next.",
+  "shell-scripting/loops": "A loop runs the same commands for every item in a list, or keeps going while something is true. It is how one script does the work of a hundred commands.",
+  "shell-scripting/functions-and-safety": "Functions give a name to a group of commands. Strict mode makes a script stop at the first failure instead of carrying on and doing damage.",
+  "shell-scripting/project": "Put it all together in a script that checks a machine, prints a clear report and exits with a failure code when something needs attention.",
+
   "security-basics/what-security-protects": "Security keeps information secret, correct and available. Nothing is ever perfectly safe, so you build several layers and expect any one of them to fail.",
   "security-basics/passwords-and-mfa": "Long, unique passwords kept in a password manager, plus a second proof such as a code from your phone. Together they stop most account break-ins.",
   "security-basics/phishing": "Most attacks start with a message that tricks a person. Learn the warning signs, and how to read where a link really goes.",

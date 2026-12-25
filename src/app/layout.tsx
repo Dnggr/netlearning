@@ -32,6 +32,7 @@ const footer = [
     title: "Practise",
     links: [
       { href: "/lab", label: "The network lab" },
+      { href: "/cases", label: "Case files" },
       { href: "/daily", label: "Daily five" },
       { href: "/exam", label: "Test yourself" },
       { href: "/glossary", label: "Glossary" },

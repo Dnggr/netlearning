@@ -61,6 +61,13 @@ export default function GrownUpsPage() {
           <li>The text is kept at a primary school reading level, and an automatic check stops harder text from creeping in. New words are explained when tapped, and Read it to me reads a lesson aloud in browsers that have a voice.</li>
           <li>
             The{" "}
+            <Link href="/cases" className="font-bold underline underline-offset-4">
+              Case files
+            </Link>{" "}
+            are eight short mysteries that mix the missions together. They are the best way to see whether the ideas have sunk in. Ask your child to explain each clue to you.
+          </li>
+          <li>
+            The{" "}
             <Link href="/daily" className="font-bold underline underline-offset-4">
               Daily five
             </Link>{" "}

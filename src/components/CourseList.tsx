@@ -95,6 +95,10 @@ export function CourseList() {
                     For parents and teachers
                   </Link>
                   {", "}
+                  <Link href="/cases" className="font-bold underline underline-offset-4">
+                    Case files
+                  </Link>
+                  {", "}
                   <Link href="/daily" className="font-bold underline underline-offset-4">
                     Daily five
                   </Link>

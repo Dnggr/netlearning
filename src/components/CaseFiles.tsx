@@ -40,7 +40,7 @@ function Pick({ title, choices, answer, onRight }: { title: string; choices: Cho
   );
 }
 
-function OpenCase({ item, lesson, onClose }: { item: Case; lesson: string; onClose: () => void }) {
+function OpenCase({ item, lesson, next, onNext, onClose }: { item: Case; lesson: string; next?: Case; onNext: () => void; onClose: () => void }) {
   const [seen, setSeen] = useState<number[]>([]);
   const [stage, setStage] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -96,9 +96,16 @@ function OpenCase({ item, lesson, onClose }: { item: Case; lesson: string; onClo
           </p>
         </div>
       )}
-      <button className={`btn mt-6 ${stage === 2 ? "" : "btn-quiet"}`} onClick={onClose}>
-        Back to all the cases
-      </button>
+      <div className="mt-6 flex flex-wrap gap-3">
+        {stage === 2 && next && (
+          <button className="btn" onClick={onNext}>
+            Next case
+          </button>
+        )}
+        <button className={`btn ${stage === 2 && !next ? "" : "btn-quiet"}`} onClick={onClose}>
+          Back to all the cases
+        </button>
+      </div>
     </article>
   );
 }
@@ -115,7 +122,13 @@ export function CaseFiles({ cases, lessons }: { cases: Case[]; lessons: Record<s
   const item = cases.find((c) => c.slug === open);
   const solved = cases.filter((c) => done.includes(`case/${c.slug}`)).length;
 
-  if (item) return <OpenCase key={item.slug} item={item} lesson={lessons[item.lesson]} onClose={() => setOpen(null)} />;
+  if (item) {
+    // The next one not solved yet, in the order the page shows them, going round to the start.
+    const shown = areas.flatMap((area) => cases.filter((c) => c.area === area.id));
+    const at = shown.indexOf(item);
+    const next = [...shown.slice(at + 1), ...shown.slice(0, at)].find((c) => !done.includes(`case/${c.slug}`));
+    return <OpenCase key={item.slug} item={item} lesson={lessons[item.lesson]} next={next} onNext={() => next && setOpen(next.slug)} onClose={() => setOpen(null)} />;
+  }
   return (
     <>
       <p className="mb-5 text-xl font-bold">

@@ -5,7 +5,7 @@ import { cases } from "@/content/cases";
 
 export const metadata = {
   title: "Case files",
-  description: "Twenty network and cyber mysteries for young detectives. Look for clues, work out what is going on, and pick the right fix.",
+  description: "Thirty-two network and cyber mysteries for young detectives. Look for clues, work out what is going on, and pick the right fix.",
 };
 
 const lessons = Object.fromEntries(ready.flatMap((m) => m.lessons.map((l) => [`${m.slug}/${l.slug}`, l.title])).filter(([id]) => cases.some((c) => c.lesson === id)));

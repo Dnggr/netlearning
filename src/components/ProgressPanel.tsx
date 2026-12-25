@@ -8,7 +8,7 @@ import { useCourse, useLessons, usePaths } from "./Course";
 const FILE = "netlearning-progress.json";
 const PASS = 70;
 // How many Case files there are. The cases themselves stay out of this page; a test keeps this right.
-const CASES = 20;
+const CASES = 32;
 
 type Facts = { progress: Progress; lessons: number; total: number; passed: number; finished: (slug: string) => boolean };
 

@@ -42,7 +42,7 @@ export default function StartPage() {
     { q: "Can the practice terminal harm my computer?", a: "No. It is a pretend Linux machine drawn inside the page. It cannot see or change any file on your real computer." },
     { q: "Is it legal to practise the security lessons?", a: "Everything here runs against pretend systems inside the page, so yes. On real systems the rule never changes: only test what you own, or what you have written permission to test." },
     { q: "Can a child use this?", a: "Yes. The Explorers path is written for children of about ten, with short words, a game in every lesson and a button that reads the text aloud. There is a page for parents and teachers too." },
-    { q: "Do I get a certificate?", a: "The Explorers path has a fun one to print when you pass its four quizzes. For the other paths, no. The course prepares you for real work and for exams such as the CCNA, and module 10 lays out a study plan for that exam. The certificate itself comes from the exam body." },
+    { q: "Do I get a certificate?", a: "The Explorers path has a fun one to print when you pass its five quizzes. For the other paths, no. The course prepares you for real work and for exams such as the CCNA, and module 10 lays out a study plan for that exam. The certificate itself comes from the exam body." },
     { q: "Is it really free?", a: "Yes. There are no accounts, no adverts and no tracking." },
   ];
 

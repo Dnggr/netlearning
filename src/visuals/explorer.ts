@@ -114,3 +114,69 @@ export const attacks: { name: string; stops: ShieldId[]; held: string; lost: str
 
 export const cost = (picked: ShieldId[]) => shields.filter((s) => picked.includes(s.id)).reduce((sum, s) => sum + s.cost, 0);
 export const holds = (picked: ShieldId[]) => attacks.map((a) => a.stops.some((id) => picked.includes(id)));
+
+// ---- Slice the cake ----
+export const slice = (cuts: number) => ({ slices: 2 ** cuts, size: 256 / 2 ** cuts, usable: 256 / 2 ** cuts - 2, prefix: 24 + cuts });
+export const orders: { who: string; need: number }[] = [
+  { who: "A class with 50 tablets", need: 50 },
+  { who: "An office with 12 people", need: 12 },
+  { who: "A hall with 100 guests", need: 100 },
+  { who: "A shop with 5 tills", need: 5 },
+];
+// The most cuts that still leave enough room.
+export function bestCuts(need: number) {
+  let cuts = 0;
+  while (cuts < 6 && slice(cuts + 1).usable >= need) cuts++;
+  return cuts;
+}
+
+// ---- Plan the library ----
+export const BUDGET = 12;
+export const parts = [
+  {
+    id: "hut",
+    name: "Join the hut, 200 metres away",
+    options: [
+      { name: "One copper cable", cost: 1, ok: false, says: "The hut is dark. A copper cable is good for about 100 metres, and this is 200." },
+      { name: "A fibre cable", cost: 3, ok: true, says: "The hut is online. Light in glass goes that far with ease." },
+      { name: "Turn the Wi-Fi up", cost: 0, ok: false, says: "The hut gets no Wi-Fi. It is far too far and there are walls in the way." },
+    ],
+  },
+  {
+    id: "switch",
+    name: "Join 12 computers and 3 printers",
+    options: [
+      { name: "A switch with 8 holes", cost: 1, ok: false, says: "You ran out of holes! You have 15 things to plug in." },
+      { name: "A switch with 24 holes", cost: 2, ok: true, says: "All 15 things fit, and there is room to grow." },
+      { name: "A giant switch with 96 holes", cost: 6, ok: true, says: "They all fit. But you paid for 81 holes that no one will use." },
+    ],
+  },
+  {
+    id: "wifi",
+    name: "Wi-Fi on three floors",
+    options: [
+      { name: "One access point", cost: 1, ok: false, says: "It is good on one floor and weak on the rest. Floors soak up the waves." },
+      { name: "One on each floor", cost: 3, ok: true, says: "Good Wi-Fi on each floor." },
+      { name: "Ten on each floor", cost: 7, ok: false, says: "They all shout over each other! Too many can make it worse." },
+    ],
+  },
+  {
+    id: "rooms",
+    name: "Keep the lists private",
+    options: [
+      { name: "Put all in one room", cost: 0, ok: false, says: "A guest found the list of who borrowed what. Oh no!" },
+      { name: "Staff and guests in two VLANs", cost: 1, ok: true, says: "Guests can surf, but they can not see the lists." },
+      { name: "Ask guests not to look", cost: 0, ok: false, says: "Most were kind. One was not." },
+    ],
+  },
+  {
+    id: "spare",
+    name: "Keep the desk online",
+    options: [
+      { name: "One link to the internet", cost: 1, ok: false, says: "A digger cut the cable. The desk could not lend a book all day." },
+      { name: "One link, and mobile data as a spare", cost: 2, ok: true, says: "A digger cut the cable. The spare took over and no one could tell!" },
+    ],
+  },
+] as const;
+export const planCost = (picks: number[]) => parts.reduce((sum, p, i) => sum + (p.options[picks[i]]?.cost ?? 0), 0);
+export const planScore = (picks: number[]) => parts.filter((p, i) => p.options[picks[i]]?.ok).length;

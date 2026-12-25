@@ -175,7 +175,15 @@ export type VisualKey =
   | "kid-postcard-sort"
   | "kid-log-detective"
   | "kid-okay-or-not"
-  | "kid-defend-school";
+  | "kid-defend-school"
+  | "kid-arp-order"
+  | "kid-rooms"
+  | "kid-cake-slicer"
+  | "kid-front-desk"
+  | "kid-smart-sort"
+  | "kid-keys-sort"
+  | "kid-robot-loop"
+  | "kid-library";
 
 export type Question = { q: string; options: string[]; answer: number; why: string };
 

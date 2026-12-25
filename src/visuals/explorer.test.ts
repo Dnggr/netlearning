@@ -2,7 +2,7 @@
 // Plays the Explorers games: each puzzle must have an answer, and the numbers must match the lessons.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { COINS, WORDS, attacks, cost, flood, holds, howLong, lag, notes, seconds, shields, shift, shortest, trips, type ShieldId } from "./explorer.ts";
+import { BUDGET, COINS, WORDS, attacks, bestCuts, cost, flood, holds, howLong, lag, notes, orders, parts, planCost, planScore, seconds, shields, shift, shortest, slice, trips, type ShieldId } from "./explorer.ts";
 
 test("secret notes: only one key turns each note back into words", () => {
   assert.equal(shift("CAT", 3), "FDW");
@@ -52,4 +52,22 @@ test("defend the school: you can not buy it all, a perfect plan exists, and most
   assert.ok(plans.some((p) => score(p) === attacks.length));
   assert.ok(plans.filter((p) => score(p) === attacks.length - 1).length >= 3);
   assert.equal(score([]), 0);
+});
+
+test("slice the cake: sizes match the lesson and each order has a best slice", () => {
+  assert.deepEqual(slice(0), { slices: 1, size: 256, usable: 254, prefix: 24 });
+  assert.deepEqual(slice(2), { slices: 4, size: 64, usable: 62, prefix: 26 });
+  assert.equal(slice(bestCuts(28)).size, 32);
+  for (const o of orders) {
+    const cuts = bestCuts(o.need);
+    assert.ok(slice(cuts).usable >= o.need && slice(cuts + 1).usable < o.need, o.who);
+  }
+});
+
+test("plan the library: a full score fits the budget, but the dearest parts do not", () => {
+  const good = parts.map((p) => p.options.findIndex((o) => o.ok));
+  assert.equal(planScore(good), parts.length);
+  assert.ok(planCost(good) <= BUDGET);
+  assert.ok(planCost([1, 2, 1, 1, 1]) > BUDGET);
+  for (const p of parts) assert.ok(p.options.some((o) => !o.ok), p.id);
 });

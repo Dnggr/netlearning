@@ -26,6 +26,10 @@ const missions: Record<string, { learns: string; ask: string[] }> = {
     learns: "Encryption and public keys, hashing, firewalls, how attacks unfold, DDoS, public Wi-Fi, reading logs, ethics and the law, and choosing defences on a budget.",
     ask: ["What makes a good hacker different from a bad one?", "Which one thing should we fix at home this week?", "If you could only buy two shields for our home, which would they be?"],
   },
+  "explorer-builders": {
+    learns: "Network shapes, LAN and WAN, ARP, VLANs, subnets, NAT, smart home devices, file permissions, scripts and loops, and planning a network from what people need.",
+    ask: ["What is the one thing at home that would cut us all off if it broke?", "Should our smart things be on the guest Wi-Fi?", "Which chore would you write a script for?"],
+  },
 };
 
 const activities = [
@@ -52,9 +56,16 @@ export default function GrownUpsPage() {
         <h2 className="text-3xl sm:text-4xl">What to know first</h2>
         <ul className="mt-4 list-disc space-y-2 pl-6">
           <li>
-            There are {lessons} lessons in {modules.length} missions, about {duration(modules.reduce((sum, m) => sum + m.minutes, 0))} in all. Two or three short lessons a week takes roughly three months.
+            There are {lessons} lessons in {modules.length} missions, about {duration(modules.reduce((sum, m) => sum + m.minutes, 0))} in all. Two or three short lessons a week takes roughly four months.
           </li>
           <li>The text is kept at a primary school reading level, and an automatic check stops harder text from creeping in. New words are explained when tapped, and Read it to me reads a lesson aloud in browsers that have a voice.</li>
+          <li>
+            The{" "}
+            <Link href="/daily" className="font-bold underline underline-offset-4">
+              Daily five
+            </Link>{" "}
+            asks five quick questions from lessons already finished. A few minutes on most days does more for memory than one long session.
+          </li>
           <li>There are no accounts, adverts, chat or tracking. Progress stays in the browser. The names of sites and people in the exercises are made up.</li>
           <li>Mission 3 talks about strangers, blackmail with photos and bullying, calmly and without detail. You may want to do its last two lessons together.</li>
           <li>Nothing here teaches a child to break into real systems. The rule repeated throughout is to get permission first.</li>
@@ -62,7 +73,7 @@ export default function GrownUpsPage() {
       </section>
 
       <section className="mt-14">
-        <h2 className="text-3xl sm:text-4xl">The four missions</h2>
+        <h2 className="text-3xl sm:text-4xl">The five missions</h2>
         <ul className="mt-6 grid gap-6 md:grid-cols-2">
           {modules.map((m) => (
             <li key={m.slug} className="card p-5">
@@ -123,7 +134,7 @@ export default function GrownUpsPage() {
 
       <section className="mt-14 rounded-xl border-2 border-ink bg-surface p-6 shadow-[6px_6px_0_var(--color-pair-brown)]">
         <h2 className="text-3xl">Begin together</h2>
-        <p className="mt-2 mb-5 max-w-[58ch]">Sit side by side for the first lesson. After that, let them teach you. When all four quizzes are passed there is a certificate to print.</p>
+        <p className="mt-2 mb-5 max-w-[58ch]">Sit side by side for the first lesson. After that, let them teach you. When all five quizzes are passed there is a certificate to print.</p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <Link className="btn" href={`/learn/${modules[0].slug}/${modules[0].lessons[0].slug}`} transitionTypes={["nav-forward"]}>
             Open lesson 1

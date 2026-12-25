@@ -22,7 +22,7 @@ const steps = (modules: OutlineModule[]): Step[] => modules.flatMap((m) => m.les
 // Every lesson, in the order the modules are numbered.
 export const useLessons = () => steps(useCourse());
 
-// The three subjects, each with its modules and lessons in the order they are meant to be taken.
+// The Explorers path and the three subjects, each with its modules and lessons in the order they are meant to be taken.
 // That is not always the numbered order: Linux from zero is module 19 and comes before module 14.
 export function usePaths() {
   const course = useCourse();

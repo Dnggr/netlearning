@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("", 1),
     page("/start", 0.9),
     page("/courses", 0.9),
+    page("/grown-ups", 0.8),
     page("/lab", 0.9),
     page("/exam", 0.7),
     page("/glossary", 0.7),

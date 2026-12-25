@@ -5,11 +5,12 @@ import { CodeBlock } from "@/components/CodeBlock";
 import { LessonCheck } from "@/components/LessonCheck";
 import { LessonList } from "@/components/LessonList";
 import { PageTransition } from "@/components/PageTransition";
+import { ReadAloud } from "@/components/ReadAloud";
 import { ScrollAids } from "@/components/ScrollAids";
 import { Term } from "@/components/Term";
-import { getModule, levelOf, minutes, numberOf, ready, summarise } from "@/content";
+import { easierThan, getModule, levelOf, minutes, numberOf, ready, summarise } from "@/content";
 import { anchor, define } from "@/content/glossary";
-import { trackOf } from "@/content/tracks";
+import { labelOf, trackOf } from "@/content/tracks";
 import type { Block, TrackId } from "@/content/types";
 import { rich } from "@/lib/rich";
 import { SITE } from "@/lib/site";
@@ -31,10 +32,12 @@ export async function generateMetadata({ params }: PageProps<"/learn/[module]/[l
 
 type Draw = (text: string) => ReactNode;
 
-// The three kinds of aside: a tip, a story from the job, and a warning.
+// The kinds of aside: a tip, a story from the job, a warning, a surprising fact and something to do.
 const asides = {
   tip: { label: "Tip", style: "border-pair-green", icon: "M10 2.5a5.5 5.5 0 0 0-3 10.1V15h6v-2.4a5.5 5.5 0 0 0-3-10.1ZM7.5 18h5" },
   real: { label: "In real life", style: "border-pair-orange", icon: "M2.5 7h15v10h-15zM7 7V3.5h6V7M2.5 11.5h15" },
+  wow: { label: "Wow!", style: "border-pair-blue", icon: "M10 2l2.4 5.1 5.6.7-4.1 3.8 1.1 5.5L10 14.4l-5 2.7 1.1-5.5L2 7.8l5.6-.7L10 2Z" },
+  away: { label: "Try it away from the screen", style: "border-pair-green", icon: "M3 13.5V17h3.5L16 7.5 12.5 4 3 13.5ZM10.5 6l3.5 3.5" },
   warn: { label: "Careful", style: "border-pair-brown", icon: "M10 2.5 1.5 17h17L10 2.5ZM10 8v4.5M10 15v.2" },
 };
 
@@ -88,6 +91,8 @@ function renderBlock(block: Block, i: number, draw: Draw) {
     );
   if ("tip" in block) return <Aside key={i} kind="tip">{draw(block.tip)}</Aside>;
   if ("warn" in block) return <Aside key={i} kind="warn">{draw(block.warn)}</Aside>;
+  if ("wow" in block) return <Aside key={i} kind="wow">{draw(block.wow)}</Aside>;
+  if ("away" in block) return <Aside key={i} kind="away">{draw(block.away)}</Aside>;
   return <Aside key={i} kind="real">{draw(block.real)}</Aside>;
 }
 
@@ -115,6 +120,10 @@ export default async function LessonPage({ params }: PageProps<"/learn/[module]/
   const track = trackOf(slug);
   const colour = `var(--color-pair-${track?.color ?? "orange"})`;
   const draw = drawer(track?.id ?? "network");
+  // An Explorers lesson points on to the full version of its idea, and that one points back.
+  const easier = easierThan(`${slug}/${lessonSlug}`);
+  const [deeperModule, deeperSlug] = lesson.deeper?.split("/") ?? [];
+  const deeper = getModule(deeperModule)?.lessons.find((l) => l.slug === deeperSlug);
 
   return (
     <PageTransition>
@@ -149,7 +158,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[module]/
               </>
             )}
             <Link href={`/learn/${slug}`} transitionTypes={["nav-back"]} className="underline underline-offset-4">
-              Module {numberOf(slug)}: {mod.title}
+              {labelOf(slug, numberOf(slug))}: {mod.title}
             </Link>
           </p>
           <h1 className="rise text-4xl sm:text-5xl">{lesson.title}</h1>
@@ -161,17 +170,28 @@ export default async function LessonPage({ params }: PageProps<"/learn/[module]/
             <li className="chip">{levelOf(slug)}</li>
           </ul>
 
+          {easier && (
+            <p className="rise mb-6 text-base">
+              New to this, or is it too hard?{" "}
+              <Link href={easier.href} transitionTypes={["nav-back"]} className="font-bold underline underline-offset-4">
+                Read the easy version first: {easier.title}
+              </Link>
+            </p>
+          )}
+
+          <ReadAloud />
+
           {lesson.plain && (
-            <div className="rise mb-8 rounded-xl border-2 border-ink bg-surface px-5 py-4 shadow-[5px_5px_0_var(--track)]" style={{ animationDelay: "160ms" }}>
+            <div data-read className="rise mb-8 rounded-xl border-2 border-ink bg-surface px-5 py-4 shadow-[5px_5px_0_var(--track)]" style={{ animationDelay: "160ms" }}>
               <p className="text-sm font-bold tracking-wide text-muted uppercase">In plain words</p>
               <p className="mt-1 text-xl">{lesson.plain}</p>
             </div>
           )}
 
-          <div className="lesson space-y-5">{lesson.body.map((block, i) => renderBlock(block, i, draw))}</div>
+          <div data-read className="lesson space-y-5">{lesson.body.map((block, i) => renderBlock(block, i, draw))}</div>
 
           {lesson.tricks && (
-            <section className="mt-10 rounded-xl border-2 border-ink bg-surface p-5 shadow-[5px_5px_0_var(--color-pair-green)]">
+            <section data-read className="mt-10 rounded-xl border-2 border-ink bg-surface p-5 shadow-[5px_5px_0_var(--color-pair-green)]">
               <h2 className="mb-3 text-3xl">Tips and tricks</h2>
               <ul className="space-y-2">
                 {lesson.tricks.map((trick) => (
@@ -189,6 +209,16 @@ export default async function LessonPage({ params }: PageProps<"/learn/[module]/
             <p className="mb-4 text-base text-muted">One question. Get it right and the lesson is marked as done.</p>
             <LessonCheck key={lessonSlug} id={`${slug}/${lessonSlug}`} question={lesson.check} />
           </section>
+
+          {deeper && (
+            <p className="mt-8 border-l-8 border-pair-blue bg-surface px-5 py-4">
+              Want to know more?{" "}
+              <Link href={`/learn/${lesson.deeper}`} transitionTypes={["nav-forward"]} className="font-bold underline underline-offset-4">
+                {deeper.title}
+              </Link>{" "}
+              goes deeper into this. It uses harder words, so take your time.
+            </p>
+          )}
 
           <nav aria-label="Previous and next lesson" className="mt-10 grid gap-4 sm:grid-cols-2">
             <Link className="card p-4" href={previous ? `/learn/${slug}/${previous.slug}` : `/learn/${slug}`} transitionTypes={["nav-back"]}>

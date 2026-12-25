@@ -45,7 +45,7 @@ export default async function ModulePage({ params }: PageProps<"/learn/[module]"
               <span aria-hidden>/</span>
             </>
           )}
-          Module {info.number}
+          {info.label}
         </p>
         <h1 className="rise text-4xl sm:text-5xl">{mod.title}</h1>
         <p className="rise mt-4 text-xl" style={{ animationDelay: "80ms" }}>
@@ -86,7 +86,7 @@ export default async function ModulePage({ params }: PageProps<"/learn/[module]"
           <Link className="card mt-10 block p-4" href={`/learn/${after.slug}`} transitionTypes={["nav-forward"]}>
             <span className="block text-sm font-bold text-muted">Next in {track.name}</span>
             <span className="block font-bold">
-              Module {after.number}: {after.title}
+              {after.label}: {after.title}
             </span>
           </Link>
         )}

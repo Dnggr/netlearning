@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 const footer = [
   {
     title: "Learn",
-    links: [{ href: "/start", label: "Start here" }, ...tracks.map((t) => ({ href: `/courses#${t.id}`, label: t.name }))],
+    links: [{ href: "/start", label: "Start here" }, ...tracks.map((t) => ({ href: `/courses#${t.id}`, label: t.name })), { href: "/grown-ups", label: "Parents and teachers" }],
   },
   {
     title: "Practise",

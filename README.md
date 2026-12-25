@@ -1,16 +1,17 @@
 # NetLearning
 
-Learn networking, Linux and cybersecurity by doing. Every lesson is short, written in plain words, and has something to try in the page: a diagram to click, a practice terminal, a quick check. Nothing to install and no account; progress is kept in the browser.
+Learn networking, Linux and cybersecurity by doing, starting from age ten. Every lesson is short, written in plain words, and has something to try in the page: a diagram to click, a practice terminal, a quick check. Nothing to install and no account; progress is kept in the browser.
 
 ## What is inside
 
 | Track | Modules | Covers |
 | --- | --- | --- |
+| Explorers | 25 to 28, shown as Missions 1 to 4 | For ages 10 and up: how the internet works, inside the machines, staying safe online, and codes and cyber detectives. Short words and a game in every lesson |
 | Networking | 1 to 18 | How networks work, the layers, addressing and subnetting, switching and routing, Wi-Fi, services, troubleshooting, packet captures, a CCNA track and a capstone project |
 | Linux | 19, 22, 23, 24 and 14 | The terminal, files and permissions, then command line power tools, running a server (SSH keys, users, disk space, cron, backups), shell scripting and Linux networking, practised in a simulated shell |
 | Cybersecurity | 20 and 21 | What security protects, passwords and MFA, phishing, malware, encryption, then firewalls, hardening, logs and how attacks unfold |
 
-Also: a Start here page, a glossary of over 300 words (tap a dotted word in any lesson to see its meaning), search, module quizzes, a timed test, a router lab and a progress page. Three themes: Daylight, Server room and Terminal.
+Also: a Start here page, a page for parents and teachers, a printable Explorer certificate, a button that reads lessons aloud, a glossary of over 300 words (tap a dotted word in any lesson to see its meaning), search, module quizzes, a timed test, a router lab and a progress page. Three themes: Daylight, Server room and Terminal.
 
 The security lessons are defensive. Only ever test systems you own or have written permission to test.
 
@@ -32,12 +33,15 @@ npm test           # shell simulator and content checks (node --test)
 npm run build
 ```
 
+`npm test` also holds the Explorers lessons to a primary school reading level (`src/content/explorer.test.ts`): short sentences, easy words, and a child-level explanation for every new word.
+
 `npm test` checks every module's lessons, quizzes and glossary links, and plays through each practice terminal scenario.
 
 ## Where things live
 
 - `src/content/` the lessons, one file per module, plus the glossary, tracks and plain-word summaries. Server only.
 - `src/visuals/` the interactive diagrams and labs, loaded one by one as a lesson needs them. `src/visuals/shell/` is the practice terminal engine.
+- `src/visuals/explorer.ts` the rules of the Explorers games, tested apart from their drawing in `explorerGames.tsx` and `explorerLabs.tsx`.
 - `src/components/` shared page parts. `src/app/` the routes.
 - `src/lab/` the router lab simulator.
 

@@ -33,6 +33,8 @@ function texts(mod: Module): [where: string, text: string][] {
       else if ("tip" in block) out.push([where, block.tip]);
       else if ("warn" in block) out.push([where, block.warn]);
       else if ("real" in block) out.push([where, block.real]);
+      else if ("wow" in block) out.push([where, block.wow]);
+      else if ("away" in block) out.push([where, block.away]);
       else if ("rows" in block) for (const row of [...(block.head ? [block.head] : []), ...block.rows]) out.push([where, row[0]], [where, row[1]]);
     });
     for (const trick of lesson.tricks ?? tricks[at] ?? []) out.push([`${at} trick`, trick]);
@@ -154,7 +156,7 @@ test("every glossary entry is a word that some lesson prints in bold", () => {
     const track = tracks.find((t) => t.groups.some((group) => group.modules.includes(mod.slug)))!;
     for (const lesson of mod.lessons)
       for (const block of lesson.body) {
-        const parts = typeof block === "string" ? [block] : "tip" in block ? [block.tip] : "warn" in block ? [block.warn] : "real" in block ? [block.real] : "rows" in block ? block.rows.flat() : [];
+        const parts = typeof block === "string" ? [block] : "tip" in block ? [block.tip] : "warn" in block ? [block.warn] : "real" in block ? [block.real] : "wow" in block ? [block.wow] : "away" in block ? [block.away] : "rows" in block ? block.rows.flat() : [];
         for (const part of parts) for (const [, name] of part.matchAll(/\*\*([^*]+)\*\*/g)) reached.add(define(name, track.id));
       }
   }

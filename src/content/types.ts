@@ -140,7 +140,42 @@ export type VisualKey =
   | "code-safe-script"
   | "script-safe"
   | "script-health"
-  | "scripting-match";
+  | "scripting-match"
+  // The Explorers path, for ages ten and up
+  | "kid-net-truth"
+  | "kid-packet-puzzle"
+  | "kid-route-finder"
+  | "kid-address-check"
+  | "kid-name-finder"
+  | "kid-carry-match"
+  | "kid-page-order"
+  | "kid-bit-lamps"
+  | "kid-box-match"
+  | "kid-dhcp-order"
+  | "kid-doors"
+  | "kid-lag-lab"
+  | "kid-layer-sort"
+  | "kid-fix-it"
+  | "kid-three-jobs"
+  | "kid-password-maker"
+  | "kid-lock-sort"
+  | "kid-trick-spotter"
+  | "kid-link-check"
+  | "kid-malware-match"
+  | "kid-habit-match"
+  | "kid-fake-check"
+  | "kid-share-sort"
+  | "kid-best-move"
+  | "kid-code-breaker"
+  | "kid-padlock-steps"
+  | "kid-fingerprint"
+  | "kid-gate-guard"
+  | "kid-attack-order"
+  | "kid-bot-flood"
+  | "kid-postcard-sort"
+  | "kid-log-detective"
+  | "kid-okay-or-not"
+  | "kid-defend-school";
 
 export type Question = { q: string; options: string[]; answer: number; why: string };
 
@@ -152,17 +187,23 @@ export type Block =
   | { tip: string }
   | { real: string }
   | { warn: string }
+  // A surprising true fact, and something to do away from the screen. Used by the Explorers path.
+  | { wow: string }
+  | { away: string }
   // What a screen would show: commands and their output, in a fixed-width font.
   | { code: string; title?: string }
   // A two-column table, for example a command and what it does.
   | { rows: [string, string][]; head?: [string, string] };
 
 export type Level = "Beginner" | "Intermediate" | "Advanced";
-export type TrackId = "network" | "linux" | "security";
+// junior is the Explorers path. Its lessons are written for a ten-year-old to read alone.
+export type TrackId = "junior" | "network" | "linux" | "security";
 
 // tricks: short, practical tips and memory aids for this lesson, shown before the quick check.
 // plain: the whole lesson in one or two everyday sentences, shown first. Filled in from plain.ts.
-export type Lesson = { slug: string; title: string; body: Block[]; check: Question; tricks?: string[]; plain?: string };
+// deeper: the address of a lesson that covers the same idea in full. Every Explorers lesson has one,
+// and that fuller lesson links back to the easy version.
+export type Lesson = { slug: string; title: string; body: Block[]; check: Question; tricks?: string[]; plain?: string; deeper?: string };
 
 export type Module = {
   slug: string;
@@ -181,6 +222,7 @@ export type OutlineModule = {
   title: string;
   summary: string;
   number: number;
+  label: string; // "Module 6", or "Mission 2" on the Explorers path
   level: Level;
   track: TrackId;
   minutes: number;

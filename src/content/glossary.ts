@@ -3,6 +3,7 @@ import type { TrackId } from "./types";
 // A word a lesson prints in bold, explained in a sentence or two.
 // also: other spellings the lessons use for it, in lower case.
 // local: an everyday word with a special meaning in one subject. It is only explained inside that subject.
+// Every Explorers entry is local, so that its simpler wording never replaces the full one elsewhere.
 export type Entry = { term: string; means: string; track: TrackId; also?: string[]; local?: boolean };
 
 type Raw = [term: string, means: string, also?: string[], local?: boolean];
@@ -324,9 +325,96 @@ const security: Raw[] = [
   ["Zero-day", "A vulnerability that attackers are already using before any fix exists."],
 ];
 
+// The Explorers path explains its words again, in shorter ones. A ten-year-old reads these.
+const junior: Raw[] = [
+  ["Access point", "The part that makes the Wi-Fi. It turns packets into radio waves and back."],
+  ["AI", "A kind of computer program that has learned from lots of examples. It can write, draw and chat, but it can be wrong."],
+  ["Backup", "A spare copy of your files that you keep in another place."],
+  ["Bandwidth", "How much can go through at once. Think of how wide a pipe is."],
+  ["Binary", "A way to count that uses only 1 and 0."],
+  ["Bit", "One tiny switch that can be on or off. We write it as 1 or 0."],
+  ["Botnet", "A big gang of computers with malware on them. A bad person controls them all from far away."],
+  ["Browser", "The app you use to look at pages, such as Chrome, Safari, Edge or Firefox."],
+  ["Bug bounty", "A prize that a company gives to people who find a hole and tell them about it."],
+  ["Byte", "Eight bits in a row. One byte can hold any number from 0 to 255."],
+  ["Cache", "A note of an answer you already found, so you do not have to ask again. You say it like cash."],
+  ["Capture the flag", "A puzzle game for hackers. It is made to be hacked, so it is all allowed."],
+  ["Certificate", "An ID card for a site. Your browser checks it to see that the site is the real one."],
+  ["Client", "The computer that asks for something. Your tablet is a client when it asks for a page."],
+  ["Cloud", "Other people's computers in a data centre. You use them over the internet.", ["the cloud"]],
+  ["Command line", "A way to run a computer by typing short words, with no need to tap or click."],
+  ["Copper cable", "A metal wire that carries messages as tiny pulses of power."],
+  ["Cyberbullying", "Being mean to someone online, again and again."],
+  ["Cybersecurity", "Keeping computers, and the things on them, safe."],
+  ["Data centre", "A big building full of computers. They keep pages, games and photos for lots of people.", ["data centres"]],
+  ["DDoS", "An attack that sends so much junk to a site that no one else can get in."],
+  ["Decryption", "Using the key to turn a mixed-up message back into one you can read."],
+  ["Deepfake", "A fake photo, voice or video of a real person, made by a computer."],
+  ["Defence in depth", "Using many locks, so that if one fails the next one can still help."],
+  ["DHCP", "The way a router lends an address to each thing that joins the network."],
+  ["Digital footprint", "All that you leave behind online. It can stay there for a very long time."],
+  ["DNS", "The name book of the internet. It turns a name that you type into the number that computers need."],
+  ["Encryption", "Mixing up a message so that only a person with the key can read it."],
+  ["Ethical hacker", "A hacker who has a yes from the owner. They find holes so that they can be fixed.", ["ethical hackers"]],
+  ["Fibre", "A very thin thread of glass that carries messages as flashes of light."],
+  ["Firewall", "A guard for a network. It checks each packet against a list of rules and keeps the bad ones out."],
+  ["Hacker", "A person who is very good at finding ways into computers. Some do harm, and some help to fix the holes."],
+  ["Hash", "A short code that is like a fingerprint for a file. Change the file and the code changes too."],
+  ["Hop", "One step of a packet's trip, from one router to the next.", ["hops"]],
+  ["Hub", "An old kind of box that copies each message to all, even to those who do not need it.", ["hubs"]],
+  ["Internet", "Millions of networks around the world, all joined together."],
+  ["Internet provider", "The company that joins your home to the internet. A grown-up pays them each month."],
+  ["IP address", "The number that says where a computer is, so that packets can find it. It looks like 192.168.1.20."],
+  ["IPv6", "The newer, much longer kind of IP address. There are so many that we should never run out."],
+  ["Key", "The secret that locks or unlocks a coded message."],
+  ["Lag", "When a game or a call reacts late, because the messages take too long."],
+  ["Latency", "How long it takes a small message to get there and back."],
+  ["Layer", "One of the teams that send a message. Each team does one job and trusts the rest.", ["layers"]],
+  ["Link", "The address of a page. You can tap it to go there. It is also called a URL."],
+  ["Linux", "A free system that runs a computer, like Windows does. Most servers use it."],
+  ["Log", "A computer's diary. It writes down who came, what they did and when."],
+  ["MAC address", "A name tag that is built into each device. A switch uses it to tell who is who."],
+  ["Malware", "Any program that is made to do harm."],
+  ["Mobile data", "The way a phone gets online when it is not on Wi-Fi. It talks by radio to a tall mast."],
+  ["Modem", "The part that talks to the line that comes into your home from the street."],
+  ["Network", "Two or more things that are joined up so they can share.", ["networks"]],
+  ["On-path attack", "When someone sits in the middle and listens to the messages that pass by."],
+  ["Packet", "A small piece of a message. It has a label that says who it is from, where it is going and which piece it is.", ["packets"]],
+  ["Passkey", "A way to log in with your face, your finger or a PIN. There is no password to steal."],
+  ["Password", "A secret word or phrase that proves you are you."],
+  ["Password manager", "An app that is like a safe for your passwords. You only need to know the one that opens it."],
+  ["Patch", "A small fix for a hole in a program."],
+  ["Permission", "When the owner says yes before you begin."],
+  ["Phishing", "A trick message that pretends to be from someone you trust. It wants your password or your money."],
+  ["Ping", "A tiny message that asks: are you there? It is also a word for how long the answer takes."],
+  ["Port", "A number that is like a door on a computer. It leads to the right app.", ["ports"]],
+  ["Private address", "An address that only works inside your own network, like a room number in a hotel."],
+  ["Private information", "Facts that let someone find you or act as you, like your address or your school."],
+  ["Private key", "The key that you keep to yourself. It opens what the public key has locked."],
+  ["Public address", "The one address that the rest of the internet sees for your whole home."],
+  ["Public key", "A key that you can give to all. It works like an open padlock: it can lock, but not open."],
+  ["Ransomware", "A bad program that locks your files and asks for money to open them."],
+  ["Router", "A box that joins networks together. It reads the label on each packet and points it to the next stop.", ["routers"]],
+  ["Safe word", "A secret word that your family picks. It proves that a caller is really one of you."],
+  ["Security team", "The people who guard lots of computers at work and hunt for signs of trouble."],
+  ["Server", "A computer that waits for others to ask, and then sends them what they want."],
+  ["Spyware", "A bad program that hides and watches what you do."],
+  ["Switch", "A box that joins things with cables. It hands each message only to the one who needs it.", ["switches"]],
+  ["TCP", "A careful way to send packets. It checks that each one came, and sends lost ones again."],
+  ["Trojan", "A bad program that looks like something fun or useful, so that you let it in."],
+  ["Two-step login", "A login that asks for a second proof, such as a code from a phone. It is also called 2FA or MFA."],
+  ["UDP", "A fast way to send packets. It does not check if they came. It is good for live games and calls."],
+  ["Update", "A new version of an app. It often shuts a hole that thieves could use."],
+  ["Virus", "A bad program that hides in a file. It makes copies of itself when someone opens the file."],
+  ["VPN", "A tunnel for your packets. People on the same Wi-Fi can not see what is inside."],
+  ["Web", "All the pages you can open in a browser. It is one of the things that uses the internet."],
+  ["Wi-Fi", "A way to join a network with radio waves, so you do not need a cable."],
+  ["Worm", "A bad program that moves from computer to computer by itself. No one has to tap a thing."],
+];
+
 const build = (track: TrackId, list: Raw[]): Entry[] => list.map(([term, means, also, local]) => ({ term, means, track, also, local }));
 
-export const glossary: Entry[] = [...build("network", network), ...build("linux", linux), ...build("security", security)].sort((a, b) => a.term.localeCompare(b.term, "en", { sensitivity: "base" }));
+export const glossary: Entry[] = [...build("network", network), ...build("linux", linux), ...build("security", security), ...build("junior", junior).map((entry) => ({ ...entry, local: true }))].sort((a, b) => a.term.localeCompare(b.term, "en", { sensitivity: "base" }));
 
 // The id of a term's entry on the glossary page.
 export const anchor = (entry: Entry) => `${entry.track}-${entry.term.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;

@@ -107,6 +107,7 @@ const goals = [
   { job: "Say hello to 6 computers.", times: 6, say: "hello" },
   { job: "Update 12 computers.", times: 12, say: "update" },
 ];
+const step = "h-11 w-11 cursor-pointer rounded border-2 border-white bg-[#22304d] font-bold disabled:cursor-default disabled:opacity-40";
 const orderWords = ["hello", "update", "dance"];
 
 export function RobotLoop() {
@@ -127,8 +128,14 @@ export function RobotLoop() {
       <p className="font-display text-2xl font-bold">{goal.job}</p>
       <div className="mt-4 space-y-2 rounded-lg border-2 border-ink bg-[#0b1220] p-4 font-mono text-white">
         <p className="flex flex-wrap items-center gap-2">
-          <label htmlFor={`${id}-times`}>repeat</label>
-          <input id={`${id}-times`} type="number" min={1} max={20} value={times} onChange={(e) => setTimes(Math.max(1, Math.min(20, +e.target.value || 1)))} className="w-20 rounded border-2 border-white bg-[#22304d] px-2 py-1" />
+          repeat
+          <button aria-label="Fewer times" disabled={times === 1} onClick={() => setTimes(times - 1)} className={step}>
+            −
+          </button>
+          <output className="w-8 text-center font-bold">{times}</output>
+          <button aria-label="More times" disabled={times === 15} onClick={() => setTimes(times + 1)} className={step}>
+            +
+          </button>
           times
         </p>
         <p className="flex flex-wrap items-center gap-2 pl-6">

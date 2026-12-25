@@ -24,7 +24,7 @@ export function Review({ missed }: { missed: Missed[] }) {
               <span className="font-bold text-warn">Your answer:</span> {given === undefined ? "none, you ran out of time." : rich(question.options[given])}
             </p>
             <p>
-              <span className="font-bold text-pair-green">Correct answer:</span> {rich(question.options[question.answer])}
+              <span className="font-bold">Correct answer:</span> {rich(question.options[question.answer])}
             </p>
             <p className="mt-2">{rich(question.why)}</p>
             {module && (

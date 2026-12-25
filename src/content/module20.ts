@@ -150,7 +150,7 @@ export const module20: Module = {
         q: "Your bank's real site is `northbank.example`. Which of these links really leads to the bank?",
         options: ["`https://accounts.northbank.example/signin`", "`https://northbank.example.account-check.example/signin`", "`https://northbank-secure.example/signin`", "`http://northbank.example@198.51.100.7/signin`"],
         answer: 0,
-        why: "Find the first single slash and read backwards. Only the first one ends in northbank.example. The second belongs to account-check.example, the third is a different name with a hyphen in it, and in the fourth everything before the @ is ignored, so it goes to a bare number.",
+        why: "Find the first single slash and read backwards. Only `accounts.northbank.example` ends in northbank.example. One link belongs to account-check.example, and northbank-secure.example is a different name with a hyphen in it. In the link with an @, everything before the @ is ignored, so it goes to a bare number.",
       },
     },
     {

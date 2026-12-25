@@ -143,7 +143,7 @@ export const module6: Module = {
       q: "What does a successful ping to 127.0.0.1 prove?",
       options: [
         "The internet works",
-        "The router works",
+        "The router is answering and passing on packets",
         "The PC's own network software works",
         "DNS works",
       ],
@@ -168,7 +168,7 @@ export const module6: Module = {
         "DNS is down",
         "The PC got no answer from DHCP",
         "The website is down",
-        "The firewall blocked the ping",
+        "The firewall blocked the PC from the internet",
       ],
       answer: 1,
       why: "The PC gave itself a 169.254 address because no DHCP server replied.",
@@ -176,7 +176,7 @@ export const module6: Module = {
     {
       q: "A PC can ping its neighbours but not its default gateway, and nobody else has a problem. What is the most likely cause?",
       options: [
-        "The provider has an outage",
+        "The provider has an outage in that part of town",
         "The gateway address on this PC is wrong",
         "The DNS server is down",
         "The neighbours' PCs are broken",

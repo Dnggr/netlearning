@@ -1,6 +1,7 @@
 // Run with: npm test
 // The Explorers path promises that a ten-year-old can read it alone. These tests hold it to that.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { grade, longestSentence, syllables } from "../lib/readability.ts";
 import { define, glossary } from "./glossary.ts";
@@ -93,6 +94,11 @@ test("every case file is easy to read, points at a real lesson and hides its ans
     assert.ok(c.causes[c.cause].says.startsWith("Yes!") && c.fixes[c.fix].says.startsWith("Yes!"), `${c.slug}: wrong answer marked`);
     assert.equal([...c.causes, ...c.fixes].filter((k) => k.says.startsWith("Yes!")).length, 2, c.slug);
   }
-  for (const key of ["cause", "fix"] as const) for (const c of cases) assert.ok(cases.filter((other) => other[key] === c[key]).length <= 3, `${key} ${c[key]} is right too often`);
+  for (const key of ["cause", "fix"] as const) for (const c of cases) assert.ok(cases.filter((other) => other[key] === c[key]).length <= Math.ceil(cases.length / (key === "cause" ? 4 : 3)), `${key} ${c[key]} is right too often`);
   assert.equal(new Set(cases.map((c) => c.slug)).size, cases.length);
+  for (const [key, list] of [["cause", "causes"], ["fix", "fixes"]] as const) {
+    const longest = cases.filter((c) => c[list].every((k, i) => i === c[key] || k.name.length < c[list][c[key]].name.length));
+    assert.ok(longest.length <= cases.length / 2, `the right ${key} is the longest choice in ${longest.map((c) => c.slug)}`);
+  }
+  assert.match(readFileSync(new URL("../components/ProgressPanel.tsx", import.meta.url), "utf8"), new RegExp(`CASES = ${cases.length};`));
 });

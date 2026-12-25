@@ -176,3 +176,10 @@ test("no quiz can be passed by always picking the same position", () => {
   const q = modules[0].quiz[0];
   assert.deepEqual(mix(q), mix(q));
 });
+
+test("no quiz can be passed by always picking the longest option", () => {
+  for (const m of modules) {
+    const longest = m.quiz.filter((q) => q.options.every((option, i) => i === q.answer || option.length < q.options[q.answer].length));
+    assert.ok(longest.length / m.quiz.length < 0.7, `${m.slug}: ${longest.length} of ${m.quiz.length}`);
+  }
+});

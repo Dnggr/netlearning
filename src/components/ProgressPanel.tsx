@@ -7,6 +7,8 @@ import { useCourse, useLessons, usePaths } from "./Course";
 
 const FILE = "netlearning-progress.json";
 const PASS = 70;
+// How many Case files there are. The cases themselves stay out of this page; a test keeps this right.
+const CASES = 20;
 
 type Facts = { progress: Progress; lessons: number; total: number; passed: number; finished: (slug: string) => boolean };
 
@@ -23,6 +25,7 @@ const awards: { name: string; how: string; color: string; earned: (facts: Facts)
   { name: "Quiz regular", how: `Pass five module quizzes with ${PASS}% or more.`, color: "green", earned: (f) => f.passed >= 5 },
   { name: "Full marks", how: "Score 100% in any module quiz.", color: "green", earned: (f) => Object.entries(f.progress.quiz).some(([name, score]) => name !== "exam" && score === 100) },
   { name: "Lab builder", how: "Solve every challenge in the lab.", color: "brown", earned: (f) => challenges.every((c) => f.progress.done.includes(`lab/${c.slug}`)) },
+  { name: "Case closer", how: "Solve every Case file.", color: "blue", earned: (f) => f.progress.done.filter((id) => id.startsWith("case/")).length >= CASES },
   { name: "Under pressure", how: `Score ${PASS}% or more in the timed test.`, color: "brown", earned: (f) => f.progress.quiz.exam >= PASS },
   { name: "The whole course", how: "Finish every lesson.", color: "brown", earned: (f) => f.lessons >= f.total },
 ];

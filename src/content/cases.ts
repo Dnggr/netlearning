@@ -3,6 +3,7 @@
 export type Choice = { name: string; says: string };
 export type Case = {
   slug: string;
+  area: "network" | "cyber";
   title: string;
   story: string;
   clues: { look: string; find: string }[];
@@ -18,6 +19,7 @@ export type Case = {
 export const cases: Case[] = [
   {
     slug: "slow-saturday",
+    area: "network",
     title: "The slow Saturday",
     story: "It is Saturday. Mia's game keeps jumping. She says the game is broken. On Friday it was fine.",
     clues: [
@@ -44,6 +46,7 @@ export const cases: Case[] = [
   },
   {
     slug: "names-gone-missing",
+    area: "network",
     title: "The day the names went missing",
     story: "No web page will open at Leo's home. But his sister is in a video call, and it works. How can that be?",
     clues: [
@@ -61,7 +64,7 @@ export const cases: Case[] = [
     cause: 1,
     fixes: [
       { name: "Buy a new laptop", says: "It would ask the same broken phone book." },
-      { name: "Type each page's name in big letters", says: "DNS does not care about big or small letters." },
+      { name: "Type the name of each page once more, but in big letters", says: "DNS does not care about big or small letters." },
       { name: "Restart the router, then try another DNS server", says: "Yes! The router often hands out the DNS address. A grown-up can set a new one if a restart does not help." },
     ],
     fix: 2,
@@ -70,6 +73,7 @@ export const cases: Case[] = [
   },
   {
     slug: "free-gems",
+    area: "cyber",
     title: "Ten thousand free gems",
     story: "Sam gets a message from a friend in a game. It says: free gems, but only for ten minutes! There is a link. Sam's friend does not talk like that.",
     clues: [
@@ -86,7 +90,7 @@ export const cases: Case[] = [
     ],
     cause: 0,
     fixes: [
-      { name: "Log in fast, before time is up", says: "Stop! The clock is there to make you rush. Then the thief has your account too." },
+      { name: "Log in fast, take the gems, and change the password later on", says: "Stop! The clock is there to make you rush. Then the thief has your account too." },
       { name: "Do not click, tell a grown-up, and help the friend get help", says: "Yes! The friend can use the game's real help page to get the account back." },
       { name: "Send the link on to more friends", says: "That is just what the thief wants." },
     ],
@@ -96,6 +100,7 @@ export const cases: Case[] = [
   },
   {
     slug: "two-of-the-same",
+    area: "network",
     title: "Two of the same",
     story: "The school printer works, then stops, then works again. It began when a teacher set up a new screen in the hall.",
     clues: [
@@ -122,6 +127,7 @@ export const cases: Case[] = [
   },
   {
     slug: "busy-at-night",
+    area: "cyber",
     title: "The camera that never sleeps",
     story: "Ada's home has a new smart camera. Now the internet is slow at night, when all are in bed. Ada looks at the router's log.",
     clues: [
@@ -138,7 +144,7 @@ export const cases: Case[] = [
     ],
     cause: 2,
     fixes: [
-      { name: "Turn the camera to face the wall", says: "It can still send packets. A botnet does not need to see." },
+      { name: "Turn the camera to face the wall, so that it can not see the shop", says: "It can still send packets. A botnet does not need to see." },
       { name: "Unplug it, reset it, set a long new password and update it", says: "Yes! The reset wipes the bad program from most cameras. The new password shuts the door it came in by." },
       { name: "Flood them back", says: "No! That is against the law, and it would hit other people whose things were hacked too." },
     ],
@@ -148,6 +154,7 @@ export const cases: Case[] = [
   },
   {
     slug: "locked-photos",
+    area: "cyber",
     title: "The locked photos",
     story: "Grandpa turns on his computer. All his photos have odd names and will not open. A note says: pay us, or lose them for good.",
     clues: [
@@ -165,7 +172,7 @@ export const cases: Case[] = [
     cause: 1,
     fixes: [
       { name: "Pay them fast", says: "They may take the money and give him nothing. And they will know that he pays." },
-      { name: "Plug in the backup disk right now", says: "Wait! The bad program is still there. It would lock the backup as well." },
+      { name: "Plug in the backup disk right now and copy all the photos back", says: "Wait! The bad program is still there. It would lock the backup as well." },
       { name: "Go offline, get help to clean it, then use the backup", says: "Yes! Clean first, then bring the photos back. They should tell the police as well." },
     ],
     fix: 2,
@@ -174,6 +181,7 @@ export const cases: Case[] = [
   },
   {
     slug: "cafe-twins",
+    area: "cyber",
     title: "The cafe with two Wi-Fis",
     story: "Zoe is in a cafe with her aunt. Her tablet shows two free networks: Cafe Wi-Fi, and Cafe Wi-Fi FREE. One is much stronger.",
     clues: [
@@ -190,7 +198,7 @@ export const cases: Case[] = [
     ],
     cause: 3,
     fixes: [
-      { name: "Click past the warning", says: "No! The warning is the padlock doing its job. Past it, the crook could read all that you type." },
+      { name: "Click past the warning, but be quick so that no one can see", says: "No! The warning is the padlock doing its job. Past it, the crook could read all that you type." },
       { name: "Leave it, forget that network, and tell the desk", says: "Yes! Use the real one, or mobile data. And do not do bank things on a Wi-Fi you do not know." },
       { name: "Give it a new name", says: "You can not. And the crook would still be there." },
     ],
@@ -200,6 +208,7 @@ export const cases: Case[] = [
   },
   {
     slug: "new-grades",
+    area: "cyber",
     title: "Who changed the grades?",
     story: "A pupil's maths grade went from a C to an A at night. No teacher did it. The head calls you, the school's detective.",
     clues: [
@@ -223,5 +232,329 @@ export const cases: Case[] = [
     fix: 2,
     learned: "Read the log first. Then fix more than one thing, so that one mistake is not enough to get in.",
     lesson: "explorer-defenders/clues-in-the-log",
+  },
+  {
+    slug: "far-bedroom",
+    area: "network",
+    title: "The bedroom at the end of the hall",
+    story: "Omar's tablet is fast in the living room. In his bedroom, pages take ages to load. The bedroom is at the far end of the flat.",
+    clues: [
+      { look: "Look at the Wi-Fi bars in the bedroom", find: "There is one bar. In the living room there are four." },
+      { look: "Try a different tablet in the bedroom", find: "It is slow there as well." },
+      { look: "Find out where the router is", find: "It sits on the floor, in a cupboard, behind the TV." },
+      { look: "Look at Omar's wallpaper", find: "It has rockets on it. Very nice." },
+    ],
+    causes: [
+      { name: "Omar's tablet has a bad battery", says: "A different tablet is slow in there too. So it is not the tablet." },
+      { name: "The waves are weak when they get there", says: "Yes! Each wall soaks up some of the waves. And a cupboard is a poor place to start from." },
+      { name: "The web pages do not like bedrooms", says: "A page has no idea which room you are in." },
+      { name: "The internet to the flat is broken", says: "It is fast in the living room, so the link to the flat is fine." },
+    ],
+    cause: 1,
+    fixes: [
+      { name: "Put the router up high and out in the open", says: "Yes! It is free, and it often helps a lot. If it is not enough, add an access point near the bedroom." },
+      { name: "Wrap the router in foil to make it stronger", says: "No! Metal blocks the waves. It would get much worse, and the router could get hot." },
+      { name: "Pay for faster internet to the whole flat", says: "The link is fast now. The slow part is the last few metres through the air." },
+    ],
+    fix: 0,
+    learned: "Good in one room and bad in the next? Then look at the Wi-Fi, not at the internet.",
+    lesson: "explorer-internet/wires-and-waves",
+  },
+  {
+    slug: "no-more-numbers",
+    area: "network",
+    title: "The last ones in the room",
+    story: "It is the first day of a big coding club. The first 30 children get online. All those who come later can join the Wi-Fi, but no page will open.",
+    clues: [
+      { look: "Look at a tablet that works", find: "Its address is `192.168.5.12`. It came from the router." },
+      { look: "Look at a tablet that does not work", find: "Its address begins with 169.254. It made that up by itself." },
+      { look: "Look at the DHCP settings", find: "The router may hand out addresses from 10 to 39. That is 30 of them." },
+      { look: "Count the snacks", find: "There are lots left. Good." },
+    ],
+    causes: [
+      { name: "The router ran out of addresses", says: "Yes! It had 30 to give, and all 30 are gone. The late ones get nothing, so they make one up." },
+      { name: "The late tablets have a weak signal", says: "They can join the Wi-Fi. Look at the address they have." },
+      { name: "The router can tell who is late", says: "It has no idea what time the club began." },
+      { name: "The late children typed the wrong password", says: "Then they could not join the Wi-Fi at all." },
+    ],
+    cause: 0,
+    fixes: [
+      { name: "Tell the late children to come early", says: "Then others would be left out. There would still be only 30 addresses." },
+      { name: "Buy a new tablet for each child who is late", says: "A new tablet needs an address as well." },
+      { name: "Let the router hand out more addresses", says: "Yes! Say from 10 to 200. Now there is room for the club to grow." },
+    ],
+    fix: 2,
+    learned: "An address that begins with 169.254 is a big clue. It means: I asked for an address and no one gave me one.",
+    lesson: "explorer-machines/getting-an-address",
+  },
+  {
+    slug: "printer-is-fine",
+    area: "network",
+    title: "The street that went quiet",
+    story: "No page will open at Nina's home. She wants to take the router to bits. Wait, says her gran. Look at the clues first!",
+    clues: [
+      { look: "Print a page from the laptop", find: "It prints at once, over the Wi-Fi." },
+      { look: "Ask the family next door", find: "Their internet is down as well." },
+      { look: "Look at the lights on the router", find: "The Wi-Fi light is green. The internet light is red." },
+      { look: "Look out of the window", find: "Down the road, some workers are digging a big hole." },
+    ],
+    causes: [
+      { name: "Nina's laptop has a virus in it", says: "Then why would the family next door have the same trouble?" },
+      { name: "The Wi-Fi at home has stopped", says: "The page went to the printer over the Wi-Fi. So that part works." },
+      { name: "The printer used up all the internet", says: "The printer is on the LAN. It did not use the internet at all." },
+      { name: "The cable in the street is cut", says: "Yes! The LAN at home is fine. The way out is broken, for next door too. I think we know who did it!" },
+    ],
+    cause: 3,
+    fixes: [
+      { name: "Take the router to bits and look for the red light", says: "The router is fine. It is telling you the truth: there is no way out." },
+      { name: "Tell the internet company, and use mobile data for now", says: "Yes! Only they can mend the cable in the street. Mobile data is a good spare." },
+      { name: "Go out and join the cable up with sticky tape", says: "No! Stay away from the hole. It is not safe, and tape can not mend glass." },
+    ],
+    fix: 1,
+    learned: "Ask: is it just me, just us, or the whole street? The answer tells you where to look.",
+    lesson: "explorer-builders/near-and-far",
+  },
+  {
+    slug: "all-lights-blink",
+    area: "network",
+    title: "The box that would not calm down",
+    story: "A class has a small, cheap switch. After lunch, nothing works. All the lights on the switch blink like mad, all at once.",
+    clues: [
+      { look: "Follow each cable with your finger", find: "One cable goes out of hole 3 and right back into hole 7." },
+      { look: "Ask what went on at lunch", find: "Tom saw a loose cable. He thought he would help, so he plugged it in." },
+      { look: "Count the packets", find: "There are far too many. Most are the same broadcast, over and over." },
+      { look: "Look at the cable's colour", find: "It is blue. So are all the rest." },
+    ],
+    causes: [
+      { name: "Blue cables are much slower than red ones", says: "The colour is just paint. It changes nothing." },
+      { name: "Too many children are online after lunch", says: "Lots of use makes it slow. It would not send the same packet over and over." },
+      { name: "The cable makes a loop, so packets go round and round", says: "Yes! A broadcast goes out of all the holes. It comes back in by the loop, and goes out again. It never stops." },
+      { name: "The switch is happy to see them back", says: "Sweet! But no. Look at where that one cable goes." },
+    ],
+    cause: 2,
+    fixes: [
+      { name: "Pull out the cable that makes the loop", says: "Yes! It all goes calm in a second. Better switches can spot a loop and shut it off by themselves." },
+      { name: "Add one more cable, so there is more room for packets", says: "That could make a second loop. Now it is even worse!" },
+      { name: "Put a cloth over the switch to hide the lights", says: "The storm goes on under the cloth. And the switch may get too hot." },
+    ],
+    fix: 0,
+    learned: "A cable that starts and ends at the same switch makes a loop. If you see a loose cable, ask before you plug it in.",
+    lesson: "explorer-builders/who-has-this-address",
+  },
+  {
+    slug: "robot-went-too-far",
+    area: "network",
+    title: "The robot that did as it was told",
+    story: "Priya wrote a script to rename the 20 computers in room 4. Now all 100 computers in the school have the name room-4. No one can find the right one!",
+    clues: [
+      { look: "Read the script", find: "It says: for each computer in the school, set the name to room-4." },
+      { look: "Ask Priya if she tried it first", find: "No. She was in a hurry, so she ran it on all of them." },
+      { look: "Check for a virus", find: "There is none." },
+      { look: "Look for a list of the old names", find: "There is one! It was saved last night." },
+    ],
+    causes: [
+      { name: "The loop was told to do all of them", says: "Yes! It says each computer in the school, not in room 4. And they all got the very same name. That is two mistakes." },
+      { name: "The robot was in a bad mood that day", says: "A script has no moods. It does just what it is told." },
+      { name: "A hacker got in and changed the script", says: "There is no sign of that. Read what the script says." },
+      { name: "The computers wanted to be in room 4", says: "They do not want things. They do what the script says." },
+    ],
+    cause: 0,
+    fixes: [
+      { name: "Run it again and hope that it goes well this time", says: "It would do the very same thing. Computers do not learn from a bad day." },
+      { name: "Never use a script again, and type all the names by hand", says: "By hand you make mistakes too, and it takes all day. Scripts are good. Test them!" },
+      { name: "Put the old names back, fix the loop, and try it on one", says: "Yes! Go back to what worked. Then test on one, then on a few, and only then on all 20." },
+    ],
+    fix: 2,
+    learned: "Keep a copy of how things were. Then even a big mistake is easy to undo.",
+    lesson: "explorer-builders/robot-helpers",
+  },
+  {
+    slug: "upstairs-only",
+    area: "network",
+    title: "The quiet floor",
+    story: "It is 6 pm in an office. All of a sudden, no one on floor 2 can get online. Floor 1 is fine. The cleaner has just been in.",
+    clues: [
+      { look: "Ask who on floor 2 has trouble", find: "All of them do. It began at the same time for each one." },
+      { look: "Look at the switch for floor 2", find: "It has no lights on at all." },
+      { look: "Look at the wall behind it", find: "The switch is not plugged in. A vacuum cleaner is!" },
+      { look: "Test the internet on floor 1", find: "It is fast." },
+    ],
+    causes: [
+      { name: "All the laptops on floor 2 broke at once", says: "Ten laptops at the same time? Look for one thing that they all share." },
+      { name: "The switch on floor 2 has no power", says: "Yes! They all join to that one box. It is off, so all of them are cut off." },
+      { name: "The internet company has a problem", says: "Then floor 1 would be cut off as well." },
+      { name: "The vacuum cleaner ate the Wi-Fi", says: "It eats dust, not waves! But it did take something." },
+    ],
+    cause: 1,
+    fixes: [
+      { name: "Plug it back in, then move it to a safe place with a lock", says: "Yes! Fix it now, and then make sure it can not happen again. A sign on the plug helps too." },
+      { name: "Buy new laptops for all the people who work on floor 2", says: "The laptops are fine. That is a lot of money for one plug!" },
+      { name: "Tell the cleaner never to come back to this office", says: "It was a mistake. Good experts fix the plan. They do not blame the person." },
+    ],
+    fix: 0,
+    learned: "If many things stop at the same time, look for the one thing they share.",
+    lesson: "explorer-builders/shapes",
+  },
+  {
+    slug: "gran-gets-a-call",
+    area: "cyber",
+    title: "The voice on the phone",
+    story: "Gran gets a call. It sounds just like you! The voice cries: I am in trouble. Send money now, and do not tell Mum. But you are at home, eating toast.",
+    clues: [
+      { look: "Look at the number that called", find: "Gran does not know it. The voice said: I lost my phone." },
+      { look: "Ask what the voice wanted", find: "It wanted gift cards, and it wanted them in ten minutes." },
+      { look: "Think about where your voice can be heard", find: "You have an open video of your school play. All can see and hear it." },
+      { look: "Look at your toast", find: "It has jam on it." },
+    ],
+    causes: [
+      { name: "You called Gran and forgot all about it", says: "You were here, with your toast. It was not you." },
+      { name: "Gran needs to get her ears tested soon", says: "Her ears are fine. It did sound just like you. How could that be?" },
+      { name: "The phone company mixed up two calls", says: "Then why did the voice ask for gift cards, and in such a rush?" },
+      { name: "A crook used AI to copy your voice", says: "Yes! A short clip can be enough to make a fake. The rush and the secret are the same old tricks." },
+    ],
+    cause: 3,
+    fixes: [
+      { name: "Send half of the money, just to be on the safe side", says: "No! Then they know that it works, and they will call again." },
+      { name: "Hang up, call you on your real number, and pick a family safe word", says: "Yes! A crook can copy a voice, but does not know the word. Tell the police about the call too." },
+      { name: "Stay on the phone and ask the voice lots of questions about its day", says: "The more you talk, the more they learn. It is best to hang up." },
+    ],
+    fix: 1,
+    learned: "You can not trust a voice or a face just because you know it. Hang up and call back on a number you know.",
+    lesson: "explorer-safety/real-or-fake",
+  },
+  {
+    slug: "one-key-for-all",
+    area: "cyber",
+    title: "One key for all the doors",
+    story: "Ben can not get into his email. His music app is gone too, and his game. All three were stolen on the same day!",
+    clues: [
+      { look: "Read the news", find: "A small quiz site was hacked last week. Its list of names and passwords was stolen." },
+      { look: "Ask Ben if he used that quiz site", find: "Yes, once. It was two years ago." },
+      { look: "Ask about his passwords", find: "He has one very long one. He uses it for all his sites." },
+      { look: "Look for bad programs on his laptop", find: "It is clean." },
+    ],
+    causes: [
+      { name: "Ben's password was too short to be safe", says: "It was very long. But a long key is no use once a thief has it." },
+      { name: "Someone looked over his shoulder as he typed", says: "It could be. But the news gives you a much better clue." },
+      { name: "The thieves tried his quiz password on other sites", says: "Yes! They take a stolen list and try each one on lots of sites. A robot does it for them." },
+      { name: "The three sites had a meeting and shut him out", says: "Sites do not do that. Who else might have his password?" },
+    ],
+    cause: 2,
+    fixes: [
+      { name: "Get the email back first, then a new password for each site", says: "Yes! Email comes first, as it can reset the rest. A password manager can keep them all. Add a second lock too." },
+      { name: "Make one new password that is even longer, and use it for all of his sites", says: "Then one more leak would open all the doors again." },
+      { name: "Add the number 1 to the end of the old one", says: "Robots try that too. It is one of the first things they do." },
+    ],
+    fix: 0,
+    learned: "Never use one password for two sites. If one leaks, the rest stay safe.",
+    lesson: "explorer-safety/strong-passwords",
+  },
+  {
+    slug: "wrong-fingerprint",
+    area: "cyber",
+    title: "The file with the wrong fingerprint",
+    story: "Kai wants a free drawing app. He gets the file from a site he found in a search. His aunt says: check the hash before you open it!",
+    clues: [
+      { look: "Read the hash on the maker's own site", find: "It ends in `7c41`." },
+      { look: "Work out the hash of Kai's file", find: "It ends in `e09b`." },
+      { look: "Look at where the file came from", find: "It came from `free-apps-4u.example`. That is not the maker's site." },
+      { look: "Look at the app's picture", find: "It is just the same as the real one." },
+    ],
+    causes: [
+      { name: "The file has been changed by someone", says: "Yes! The same file always gives the same hash. This one is not what the maker made. It may have a Trojan in it." },
+      { name: "A hash is new each time you look at it", says: "No. The same file gives the same hash, each and every time." },
+      { name: "Kai's laptop is bad at maths", says: "Computers are very good at this. If you do it again, you will get the same thing." },
+      { name: "The picture on the app is too small", says: "Anyone can copy a picture. It tells you nothing." },
+    ],
+    cause: 0,
+    fixes: [
+      { name: "Open it fast and see if it looks like the real one", says: "Stop! A Trojan looks fine. Once it runs, it is too late." },
+      { name: "Send it to a friend and ask them to try it out first", says: "Then your friend gets the bad program. That is not kind!" },
+      { name: "Wipe it, and get the app from the maker's own site", says: "Yes! Then check the hash once more. If they match, you have the real one." },
+    ],
+    fix: 2,
+    learned: "If two hashes do not match, the files are not the same. Do not open it, however good it looks.",
+    lesson: "explorer-defenders/digital-fingerprints",
+  },
+  {
+    slug: "the-hole-in-the-site",
+    area: "cyber",
+    title: "The hole in the school site",
+    story: "Lena looks at her own school report online. The link ends in 512. By mistake she types 513. Now she sees a report that is not hers!",
+    clues: [
+      { look: "Read the link", find: "It ends in `report=512`. That is Lena's number at school." },
+      { look: "Ask if she had to log in", find: "Yes, as Lena. But the site did not check whose report she asked for." },
+      { look: "Ask what she did next", find: "She shut the page at once. She did not try 514." },
+      { look: "Look at her marks", find: "She is very good at art." },
+    ],
+    causes: [
+      { name: "Lena is a bad hacker and must be punished", says: "It was a slip, and she shut the page. What matters is what she does now." },
+      { name: "The site does not check who may read what", says: "Yes! It knows who you are, but not what you may see. That is a real kind of hole, and a very common one." },
+      { name: "Someone gave Lena the wrong password", says: "She logged in as herself. The hole comes after that." },
+      { name: "The report was sent to her by the wind", says: "The wind has no login. Look at the end of the link." },
+    ],
+    cause: 1,
+    fixes: [
+      { name: "Try all the numbers, to find out how big the hole is", says: "No! Those are private, and she has no permission. Now she would be doing harm." },
+      { name: "Tell a teacher what she saw, and do not look at any more", says: "Yes! That is what an ethical hacker does. The school can then fix it. Well done, Lena!" },
+      { name: "Tell the whole class, so that they can all have a look at it", says: "Then lots of people read things that are not for them." },
+    ],
+    fix: 1,
+    learned: "If you find a hole, stop, do not look further, and tell the owner. That is what the good ones do.",
+    lesson: "explorer-defenders/good-hackers",
+  },
+  {
+    slug: "photo-says-too-much",
+    area: "cyber",
+    title: "The photo that said too much",
+    story: "Ivy puts up a photo of her new bike. Then someone she does not know writes: nice bike! Do you like it at Hill School? Ivy never told them her school.",
+    clues: [
+      { look: "Look at what Ivy has on", find: "She is in her school top. It has the name on it." },
+      { look: "Look at what is behind her", find: "You can see the sign with the name of her street." },
+      { look: "Look at who can see her photos", find: "It is set to: all people." },
+      { look: "Look at the bike", find: "It is green and has a bell." },
+    ],
+    causes: [
+      { name: "The stranger can read minds from far away", says: "No one can. But they can read a school top!" },
+      { name: "A friend from school told the stranger", says: "It could be. But look at the photo. It says it all by itself." },
+      { name: "The stranger has hacked into her new bike", says: "This bike has a bell, not a computer." },
+      { name: "The photo shows her school and her street", says: "Yes! It is easy to miss, as we look at the bike. A stranger looks at all the rest." },
+    ],
+    cause: 3,
+    fixes: [
+      { name: "Write back and ask them how they know", says: "Do not write back. It is not your job to find out who they are." },
+      { name: "Ask them to keep it a secret from now on", says: "You can not know if they will. And secrets with strangers are never a good plan." },
+      { name: "Tell a grown-up, block them, and take the photo down", says: "Yes! Ivy did nothing wrong. Then set it so that only friends can see her photos." },
+    ],
+    fix: 2,
+    learned: "Before you share a photo, look at the edges. What does it tell a person who does not know you?",
+    lesson: "explorer-safety/what-to-share",
+  },
+  {
+    slug: "greedy-torch",
+    area: "cyber",
+    title: "The very greedy torch",
+    story: "Max gets a free torch app. Now his phone is hot and the battery runs down fast. Then his friends get odd adverts, sent to their own numbers.",
+    clues: [
+      { look: "See what the app is allowed to do", find: "It can see his friends' numbers, hear the microphone and know where he is." },
+      { look: "See which app sends the most data", find: "It is the torch. It sends all day, even when it is off." },
+      { look: "Ask what a torch needs", find: "It needs the light. That is all." },
+      { look: "Turn the torch on", find: "It is nice and bright." },
+    ],
+    causes: [
+      { name: "The phone is too old to have a torch on it", says: "The torch works well. The trouble is all the other things the app does." },
+      { name: "All torches need to know where you are", says: "Why would they? A torch only has to shine." },
+      { name: "The app takes his data and sells it on", says: "Yes! It asked for far more than a torch needs, and he said yes. It was free, but he paid with his friends' numbers." },
+      { name: "His friends signed up for the adverts", says: "All of them, on the same day? Look at what the app can see." },
+    ],
+    cause: 2,
+    fixes: [
+      { name: "Remove the app and use the torch the phone came with", says: "Yes! Then look at what the other apps may do. Take away any key that they do not need." },
+      { name: "Keep the app, but only turn the torch on when it is dark", says: "It sends all day, even when the torch is off." },
+      { name: "Put the phone in the fridge so that it does not get too hot", says: "No! That can harm the phone. And the app would go on sending." },
+    ],
+    fix: 0,
+    learned: "When an app asks for a key, think: does its job need that? If not, say no.",
+    lesson: "explorer-builders/who-may-touch-what",
   },
 ];

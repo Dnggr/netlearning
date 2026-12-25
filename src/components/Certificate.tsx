@@ -53,7 +53,7 @@ export function Certificate() {
           {name || "Your name"}
           <Burst />
         </p>
-        <p className="mx-auto mt-5 max-w-[44ch] text-xl">has finished all four missions and is now a</p>
+        <p className="mx-auto mt-5 max-w-[44ch] text-xl">has finished all five missions and is now a</p>
         <p className="mt-3 font-display text-4xl font-bold">Network and Cyber Explorer</p>
         <p className="mx-auto mt-5 max-w-[52ch]">They can follow a packet across the world, spot a trick, crack a code and defend a school. They always ask before they test, and they tell a grown-up when something is wrong.</p>
         <p className="mt-8 font-display text-2xl font-bold">NetLearning</p>

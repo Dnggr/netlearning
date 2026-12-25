@@ -180,4 +180,15 @@ export const plain: Record<string, string> = {
   "explorer-defenders/clues-in-the-log": "Computers write down all that happens. If you know what normal looks like, you can spot the odd line that gives a thief away.",
   "explorer-defenders/good-hackers": "Good hackers and bad ones know the same tricks. The big difference is that good ones ask first and get a yes.",
   "explorer-defenders/defend-the-school": "You have ten coins and a school to protect. Pick your shields with care, then see if they hold.",
+
+  "explorer-builders/shapes": "You can join things in a star, a ring or a mesh. The shape tells you who gets cut off when something breaks.",
+  "explorer-builders/near-and-far": "A LAN is a network in one place, like your home. A WAN joins places that are far apart.",
+  "explorer-builders/who-has-this-address": "Your tablet calls out: who has this address? The right one answers with its name tag.",
+  "explorer-builders/rooms-in-a-network": "You can split one network into rooms with no bricks at all. It keeps guests and trouble away from private things.",
+  "explorer-builders/slicing-the-cake": "You can cut a big set of addresses into slices, like a cake. Each cut makes the slices half as big.",
+  "explorer-builders/one-address-for-all": "Your whole home shares one address on the outside. The router keeps a list, so each reply finds the right person.",
+  "explorer-builders/smart-things": "Smart lamps, toys and cameras are small computers. Each one needs a good password, updates and some care.",
+  "explorer-builders/who-may-touch-what": "Files have rules about who may look, change or run them. Give each person only the keys they need.",
+  "explorer-builders/robot-helpers": "A script is a list of steps that a computer does for you. A loop lets it do them again and again.",
+  "explorer-builders/plan-a-library": "Put it all to work. Ask what people need, pick the right parts, and see if your plan holds up.",
 };

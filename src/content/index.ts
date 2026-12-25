@@ -27,6 +27,7 @@ import { module25 } from "./module25";
 import { module26 } from "./module26";
 import { module27 } from "./module27";
 import { module28 } from "./module28";
+import { module29 } from "./module29";
 import { plain } from "./plain";
 import { labelOf, levels, trackOf } from "./tracks";
 import { tricks } from "./tricks";
@@ -50,7 +51,7 @@ function mix(question: Question): Question {
 
 // New modules go on the end. A module's number is its place in this list, and lessons
 // refer to each other as "module 6", so the order of the existing ones never changes.
-const written = [module1, module2, module3, module4, module5, module6, module7, module8, module9, module10, module11, module12, module13, module14, module15, module16, module17, module18, module19, module20, module21, module22, module23, module24, module25, module26, module27, module28];
+const written = [module1, module2, module3, module4, module5, module6, module7, module8, module9, module10, module11, module12, module13, module14, module15, module16, module17, module18, module19, module20, module21, module22, module23, module24, module25, module26, module27, module28, module29];
 
 export const modules: Module[] = written.map((m) => ({
   ...m,

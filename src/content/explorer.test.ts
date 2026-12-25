@@ -9,6 +9,7 @@ import { module25 } from "./module25.ts";
 import { module26 } from "./module26.ts";
 import { module27 } from "./module27.ts";
 import { module28 } from "./module28.ts";
+import { module29 } from "./module29.ts";
 import { plain } from "./plain.ts";
 import { tracks } from "./tracks.ts";
 import type { Block, Lesson } from "./types.ts";
@@ -16,7 +17,7 @@ import type { Block, Lesson } from "./types.ts";
 const MAX_GRADE = 4; // a ten-year-old is in grade 4 or 5, so this leaves room for the new words
 const MAX_SENTENCE = 20; // words
 
-const missions = [module25, module26, module27, module28];
+const missions = [module25, module26, module27, module28, module29];
 const lessons = missions.flatMap((m) => m.lessons.map((l) => ({ at: `${m.slug}/${l.slug}`, lesson: l })));
 
 const strip = (text: string) => text.replace(/\*\*/g, "").replace(/`[^`]+`/g, "this");
@@ -76,7 +77,7 @@ test("every Explorers lesson has something to do and a deeper lesson to grow int
   }
 });
 
-test("the Explorers path comes first and holds exactly the four missions", () => {
+test("the Explorers path comes first and holds exactly the five missions", () => {
   assert.equal(tracks[0].id, "junior");
   assert.deepEqual(tracks[0].groups.flatMap((g) => g.modules), missions.map((m) => m.slug));
 });

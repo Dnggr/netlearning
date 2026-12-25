@@ -94,6 +94,10 @@ export function CourseList() {
                   <Link href="/grown-ups" className="font-bold underline underline-offset-4">
                     For parents and teachers
                   </Link>
+                  {", "}
+                  <Link href="/daily" className="font-bold underline underline-offset-4">
+                    Daily five
+                  </Link>
                   {" and "}
                   <Link href="/certificate" className="font-bold underline underline-offset-4">
                     your certificate

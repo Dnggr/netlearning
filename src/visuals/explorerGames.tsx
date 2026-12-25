@@ -376,3 +376,98 @@ export const KidOkayOrNot = () => (
     ]}
   />
 );
+
+// ---- Mission 5 ----
+
+export const KidArpOrder = () => (
+  <OrderGame
+    prompt="Your tablet wants to print. It knows the address, but not the name tag. Put the steps in order."
+    done="The page is on its way to the printer!"
+    steps={[
+      { name: "Tablet looks in its notes", why: "Do I know this one? No, it is not there." },
+      { name: "Tablet calls out to all: who has 192.168.1.50", why: "This goes to every computer near by. It is a broadcast." },
+      { name: "Printer says: me, and here is my name tag", why: "All the others keep quiet. The answer goes only to the tablet." },
+      { name: "Tablet writes it down", why: "Next time it will not have to ask." },
+      { name: "Tablet sends the page", why: "Now the switch can read the tag and hand it to the right hole." },
+    ]}
+  />
+);
+
+export const KidRooms = () => (
+  <div>
+    <div className="mb-5 rounded-lg border-2 border-ink bg-panel p-4">
+      <p className="font-bold">The three rooms, and the router&apos;s rules</p>
+      <ul className="mt-2 list-disc space-y-1 pl-6">
+        <li>Teachers: laptops and the box with the grades.</li>
+        <li>Pupils: tablets and the class printer.</li>
+        <li>Guests: phones.</li>
+        <li>Rule 1: teachers may use the class printer.</li>
+        <li>Rule 2: all rooms may go out to the internet.</li>
+        <li>Last rule: no one else may cross from room to room.</li>
+      </ul>
+    </div>
+    <SortGame
+      prompt="Will it get there?"
+      choices={["Yes, it gets there", "No, the wall stops it"]}
+      items={[
+        { name: "A pupil's tablet sends a page to the class printer", answer: 0, why: "They are in the same room. They do not even need the router." },
+        { name: "A guest's phone tries to open the grades", answer: 1, why: "That is in the teachers' room. No rule lets a guest go in there." },
+        { name: "A guest's phone opens a web page", answer: 0, why: "Rule 2 says that all rooms may go out to the internet." },
+        { name: "A teacher prints on the class printer", answer: 0, why: "It is in a different room, but rule 1 lets teachers through." },
+        { name: "A worm on a pupil's tablet looks for the grades", answer: 1, why: "The wall holds. The worm is stuck in the pupils' room." },
+      ]}
+    />
+  </div>
+);
+
+export const KidFrontDesk = () => (
+  <div>
+    <div className="mb-5 rounded-lg border-2 border-ink bg-panel p-4">
+      <p className="font-bold">Your list at the front desk</p>
+      <ul className="mt-2 space-y-1 font-mono text-base">
+        <li>Number 5001: the tablet asked sharks.example</li>
+        <li>Number 5002: the TV asked films.example</li>
+        <li>Number 5003: the laptop asked sharks.example</li>
+      </ul>
+    </div>
+    <SortGame
+      prompt="Who gets this reply?"
+      choices={["The tablet", "The TV", "The laptop", "Throw it away"]}
+      items={[
+        { name: "From films.example, for number 5002", answer: 1, why: "Number 5002 is the TV. Enjoy the film!" },
+        { name: "From sharks.example, for number 5003", answer: 2, why: "Two of them asked the same site. The number tells you it is for the laptop." },
+        { name: "From sharks.example, for number 5001", answer: 0, why: "Number 5001 is the tablet." },
+        { name: "From stranger.example, for number 7777", answer: 3, why: "No one asked for this. It is not on the list, so out it goes." },
+        { name: "From nosy.example, with no number you know", answer: 3, why: "It could be someone who tries every door. The desk does not let it in." },
+      ]}
+    />
+  </div>
+);
+
+export const KidSmartSort = () => (
+  <SortGame
+    prompt="What is the best thing to do?"
+    choices={["Fine, plug it in", "Change something first", "Leave it out"]}
+    items={[
+      { name: "A new camera for the front door. Its password is admin.", answer: 1, why: "Change that password first! It is one of the first that a robot will try." },
+      { name: "A smart plug from a known brand. It gets updates and has its own long password.", answer: 0, why: "It has a good lock and its holes get fixed. Put it on the guest Wi-Fi if you can." },
+      { name: "A doll with a microphone. The maker is gone, so there are no more updates.", answer: 2, why: "It can hear you, and no one will fix its holes. It is still a nice doll with the power off!" },
+      { name: "A camera that your cousin wants to put in your bedroom", answer: 2, why: "No cameras in bedrooms or bathrooms. That rule keeps you safe even if it gets hacked." },
+      { name: "A talking speaker for the kitchen that is set to keep all it hears", answer: 1, why: "Ask a grown-up to turn that off in the settings. Then it can help you cook." },
+    ]}
+  />
+);
+
+export const KidKeysSort = () => (
+  <SortGame
+    prompt="What is the least they need?"
+    choices={["Read only", "Read and write", "Run it", "All the keys"]}
+    items={[
+      { name: "A parent wants to see the lunch menu", answer: 0, why: "They just need to look." },
+      { name: "The cook makes a new lunch menu each week", answer: 1, why: "The cook has to change it, so the cook needs to write." },
+      { name: "A pupil wants to start the maths game", answer: 2, why: "They need to start it. They do not need to change how it works." },
+      { name: "The expert who looks after the server has to fix the system itself", answer: 3, why: "This job needs it. But they should use that login only for big jobs, and not to read email." },
+      { name: "A helper app shows the time of the next bus. It asks for all your files.", answer: 0, why: "It should only read the bus times. If an app wants more than its job needs, say no." },
+    ]}
+  />
+);

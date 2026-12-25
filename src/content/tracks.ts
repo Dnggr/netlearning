@@ -18,13 +18,13 @@ export const tracks: Track[] = [
     id: "junior",
     name: "Explorers",
     tagline: "Networks and staying safe, for ages 10 and up",
-    intro: "Four missions in short words, with a game in every lesson. Find out how the internet works, spot tricks, crack codes and defend a school. Great for grown-ups who are new to this, too.",
+    intro: "Five missions in short words, with a game in every lesson. Find out how the internet works, spot tricks, crack codes and defend a school. Great for grown-ups who are new to this, too.",
     color: "brown",
     groups: [
       {
-        title: "The four missions",
+        title: "The five missions",
         intro: "Go in order, one lesson at a time. Each one takes about five minutes. If you get stuck, tap a dotted word or press Read it to me.",
-        modules: ["explorer-internet", "explorer-machines", "explorer-safety", "explorer-defenders"],
+        modules: ["explorer-internet", "explorer-machines", "explorer-safety", "explorer-defenders", "explorer-builders"],
       },
     ],
   },
@@ -132,6 +132,7 @@ export const levels: Record<string, Level> = {
   "explorer-machines": "Beginner",
   "explorer-safety": "Beginner",
   "explorer-defenders": "Beginner",
+  "explorer-builders": "Beginner",
 };
 
 export const trackOf = (slug: string) => tracks.find((t) => t.groups.some((g) => g.modules.includes(slug)));
@@ -143,6 +144,7 @@ const before: Record<string, string> = {
   "explorer-machines": "Mission 1 helps, but you can jump right in.",
   "explorer-safety": "Nothing at all. You can do this mission first if you like.",
   "explorer-defenders": "The first three missions. This one uses what you found out there.",
+  "explorer-builders": "Missions 1 and 2. This one puts what you know to work.",
   "linux-networking": "Linux from zero. The networking foundations (modules 1 to 6) explain the ideas that these commands show you.",
   "network-defence": "Cybersecurity basics. The later lessons also use the Linux command line and the networking foundations.",
   "linux-command-line": "Linux from zero.",

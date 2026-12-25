@@ -246,7 +246,7 @@ export const module28: Module = {
     },
     {
       slug: "defend-the-school",
-      title: "Final mission: defend the school",
+      title: "Big mission: defend the school",
       deeper: "network-defence/hardening-a-server",
       body: [
         "This is it, Explorer. Pine Hill School needs you. Its network has no guards at all. Attackers are on the way!",
@@ -256,7 +256,7 @@ export const module28: Module = {
         { visual: "kid-defend-school" },
         "Did one get past you? Try again with a new plan. There is more than one good answer. But some shields help with many attacks at once. Did you find them?",
         "Think of how far you have come. You know how a packet crosses the sea. You can read a link. You can crack a code and hunt through a log. Lots of grown-ups can not do that!",
-        "What comes next? Take the quiz for each mission. Pass all four and you can print your own Explorer certificate. Then try the Networking and Cybersecurity paths. They go deeper into all that you have seen.",
+        "What comes next? There is one mission left. You have used a network, and you have guarded one. Now it is time to build your own!",
         { away: "Do this for real. Walk around your home with a grown-up. Check for updates, long passwords, two locks on email and a backup of your photos. Then draw a shield for each one that is done." },
       ],
       tricks: [

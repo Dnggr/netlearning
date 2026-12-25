@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { mix, mixQuiz, mostInOnePlace } from "../lib/mix.ts";
 import { anchor, define, glossary } from "./glossary.ts";
 import { plain } from "./plain.ts";
 import { levels, needs, tracks } from "./tracks.ts";
@@ -164,4 +165,14 @@ test("every glossary entry is a word that some lesson prints in bold", () => {
     glossary.filter((entry) => !reached.has(entry)).map((entry) => entry.term),
     [],
   );
+});
+
+test("no quiz can be passed by always picking the same position", () => {
+  for (const m of modules) {
+    const mixed = mixQuiz(m.quiz);
+    assert.ok(mostInOnePlace(mixed) <= Math.ceil(m.quiz.length * 0.4), `${m.slug}: too many right answers in one place`);
+    mixed.forEach((q, i) => assert.equal(q.options[q.answer], m.quiz[i].options[m.quiz[i].answer], `${m.slug} quiz ${i + 1}: the answer moved`));
+  }
+  const q = modules[0].quiz[0];
+  assert.deepEqual(mix(q), mix(q));
 });

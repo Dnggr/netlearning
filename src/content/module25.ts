@@ -126,7 +126,7 @@ export const module25: Module = {
         q: "Which one could be a real IP address?",
         options: ["`192.168.1.300`", "`10.0.0.7`", "`cat.dog.fish.7`", "`192.168.1`"],
         answer: 1,
-        why: "It has four numbers and none of them is over 255. The first one has a 300 in it, and the last has only three numbers.",
+        why: "It has four numbers and none of them is over 255. `192.168.1.300` goes over 255, and `192.168.1` has only three numbers.",
       },
     },
     {

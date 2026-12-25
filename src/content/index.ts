@@ -1,4 +1,5 @@
 import "server-only";
+import { mix, mixQuiz } from "@/lib/mix";
 import { module1 } from "./module1";
 import { module2 } from "./module2";
 import { module3 } from "./module3";
@@ -31,23 +32,7 @@ import { module29 } from "./module29";
 import { plain } from "./plain";
 import { labelOf, levels, trackOf } from "./tracks";
 import { tricks } from "./tricks";
-import type { Block, Lesson, Level, Module, OutlineModule, Question } from "./types";
-
-// The questions are written with the right answer wherever it reads best, which
-// ends up in second place far too often. Reorder the options, seeded by the
-// question text so the server and the browser agree on the order.
-function mix(question: Question): Question {
-  let seed = 0;
-  for (const char of question.q) seed = (Math.imul(seed, 31) + char.charCodeAt(0)) >>> 0;
-  const order = question.options.map((_, i) => i);
-  for (let i = order.length - 1; i > 0; i--) {
-    seed = Math.imul(seed ^ (seed >>> 15), 2246822519) >>> 0;
-    seed = (seed ^ (seed >>> 13)) >>> 0;
-    const j = Math.floor((seed / 2 ** 32) * (i + 1)); // the high bits are the well-mixed ones
-    [order[i], order[j]] = [order[j], order[i]];
-  }
-  return { ...question, options: order.map((i) => question.options[i]), answer: order.indexOf(question.answer) };
-}
+import type { Block, Lesson, Level, Module, OutlineModule } from "./types";
 
 // New modules go on the end. A module's number is its place in this list, and lessons
 // refer to each other as "module 6", so the order of the existing ones never changes.
@@ -61,7 +46,7 @@ export const modules: Module[] = written.map((m) => ({
     tricks: l.tricks ?? tricks[`${m.slug}/${l.slug}`],
     plain: l.plain ?? plain[`${m.slug}/${l.slug}`],
   })),
-  quiz: m.quiz.map(mix),
+  quiz: mixQuiz(m.quiz),
 }));
 
 // A module with no lessons is listed on the home page as not ready yet.

@@ -10,6 +10,7 @@ import { module26 } from "./module26.ts";
 import { module27 } from "./module27.ts";
 import { module28 } from "./module28.ts";
 import { module29 } from "./module29.ts";
+import { cases } from "./cases.ts";
 import { plain } from "./plain.ts";
 import { tracks } from "./tracks.ts";
 import type { Block, Lesson } from "./types.ts";
@@ -80,4 +81,18 @@ test("every Explorers lesson has something to do and a deeper lesson to grow int
 test("the Explorers path comes first and holds exactly the five missions", () => {
   assert.equal(tracks[0].id, "junior");
   assert.deepEqual(tracks[0].groups.flatMap((g) => g.modules), missions.map((m) => m.slug));
+});
+
+test("every case file is easy to read, points at a real lesson and hides its answers in different places", () => {
+  const ids = new Set(lessons.map(({ at }) => at));
+  for (const c of cases) {
+    const parts = [c.story, c.learned, ...c.clues.flatMap((k) => [k.look, k.find]), ...[...c.causes, ...c.fixes].flatMap((k) => [k.name, k.says])].map(strip);
+    assert.ok(grade(parts.map((t) => (/[.!?]$/.test(t) ? t : `${t}.`)).join(" ")) <= MAX_GRADE, `${c.slug} is too hard`);
+    assert.deepEqual(parts.filter((t) => longestSentence(t) > MAX_SENTENCE), [], c.slug);
+    assert.ok(ids.has(c.lesson), `${c.slug}: no lesson ${c.lesson}`);
+    assert.ok(c.causes[c.cause].says.startsWith("Yes!") && c.fixes[c.fix].says.startsWith("Yes!"), `${c.slug}: wrong answer marked`);
+    assert.equal([...c.causes, ...c.fixes].filter((k) => k.says.startsWith("Yes!")).length, 2, c.slug);
+  }
+  for (const key of ["cause", "fix"] as const) for (const c of cases) assert.ok(cases.filter((other) => other[key] === c[key]).length <= 3, `${key} ${c[key]} is right too often`);
+  assert.equal(new Set(cases.map((c) => c.slug)).size, cases.length);
 });

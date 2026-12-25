@@ -47,7 +47,8 @@ export function Exam({ pool }: { pool: ExamPool }) {
   const [left, setLeft] = useState(0);
   const [done, setDone] = useState(false);
 
-  const chosen = subject === "all" ? pool : pool.filter((m) => m.track === subject);
+  // "All three subjects" leaves out the Explorers path, whose questions are made for younger learners.
+  const chosen = subject === "all" ? pool.filter((m) => m.track !== "junior") : pool.filter((m) => m.track === subject);
   const available = chosen.reduce((sum, m) => sum + m.quiz.length, 0);
 
   const score = (given: number[]) => (paper ?? []).filter((q, i) => given[i] === q.answer).length;
@@ -85,7 +86,7 @@ export function Exam({ pool }: { pool: ExamPool }) {
         <fieldset className="mt-6">
           <legend className="font-bold">What should it cover?</legend>
           <div className="mt-2 flex flex-wrap gap-2">
-            {[{ id: "all" as const, name: "Everything" }, ...tracks].map((option) => (
+            {[{ id: "all" as const, name: "All three subjects" }, ...tracks].map((option) => (
               <label key={option.id} className={`cursor-pointer rounded-full border-2 px-4 py-1.5 font-bold transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-pair-blue ${subject === option.id ? "border-ink bg-ink text-on-ink" : "border-line bg-surface hover:border-ink"}`}>
                 <input type="radio" name={group} className="sr-only" checked={subject === option.id} onChange={() => setSubject(option.id)} />
                 {option.name}

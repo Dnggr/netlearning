@@ -23,8 +23,12 @@ import { module21 } from "./module21";
 import { module22 } from "./module22";
 import { module23 } from "./module23";
 import { module24 } from "./module24";
+import { module25 } from "./module25";
+import { module26 } from "./module26";
+import { module27 } from "./module27";
+import { module28 } from "./module28";
 import { plain } from "./plain";
-import { levels, trackOf } from "./tracks";
+import { labelOf, levels, trackOf } from "./tracks";
 import { tricks } from "./tricks";
 import type { Block, Lesson, Level, Module, OutlineModule, Question } from "./types";
 
@@ -46,7 +50,7 @@ function mix(question: Question): Question {
 
 // New modules go on the end. A module's number is its place in this list, and lessons
 // refer to each other as "module 6", so the order of the existing ones never changes.
-const written = [module1, module2, module3, module4, module5, module6, module7, module8, module9, module10, module11, module12, module13, module14, module15, module16, module17, module18, module19, module20, module21, module22, module23, module24];
+const written = [module1, module2, module3, module4, module5, module6, module7, module8, module9, module10, module11, module12, module13, module14, module15, module16, module17, module18, module19, module20, module21, module22, module23, module24, module25, module26, module27, module28];
 
 export const modules: Module[] = written.map((m) => ({
   ...m,
@@ -64,6 +68,11 @@ export const ready = modules.filter((m) => m.lessons.length > 0);
 
 export const getModule = (slug: string) => modules.find((m) => m.slug === slug);
 
+// The easy lesson that leads to a fuller one: from "addressing/ipv4" back to its Explorers version.
+const easier = new Map<string, { href: string; title: string }>();
+for (const m of ready) for (const l of m.lessons) if (l.deeper && !easier.has(l.deeper)) easier.set(l.deeper, { href: `/learn/${m.slug}/${l.slug}`, title: l.title });
+export const easierThan = (id: string) => easier.get(id);
+
 // "Module 6": a module's place in the whole course, counted from 1.
 export const numberOf = (slug: string) => modules.findIndex((m) => m.slug === slug) + 1;
 
@@ -78,6 +87,8 @@ function prose(block: Block): string {
   if ("tip" in block) return block.tip;
   if ("real" in block) return block.real;
   if ("warn" in block) return block.warn;
+  if ("wow" in block) return block.wow;
+  if ("away" in block) return block.away;
   if ("rows" in block) return [...(block.head ?? []), ...block.rows.flat()].join(" ");
   return "";
 }
@@ -116,6 +127,7 @@ export const outline: OutlineModule[] = ready.map((m) => {
     title: m.title,
     summary: m.summary,
     number: numberOf(m.slug),
+    label: labelOf(m.slug, numberOf(m.slug)),
     level: levelOf(m.slug),
     track: trackOf(m.slug)?.id ?? "network",
     minutes: lessons.reduce((sum, l) => sum + l.minutes, 0),

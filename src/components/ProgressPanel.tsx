@@ -13,6 +13,7 @@ type Facts = { progress: Progress; lessons: number; total: number; passed: numbe
 // Small rewards along the way. Each one names exactly what earns it.
 const awards: { name: string; how: string; color: string; earned: (facts: Facts) => boolean }[] = [
   { name: "First packet", how: "Finish your first lesson.", color: "orange", earned: (f) => f.lessons >= 1 },
+  { name: "Explorer", how: "Pass all four Explorers mission quizzes.", color: "brown", earned: (f) => ["explorer-internet", "explorer-machines", "explorer-safety", "explorer-defenders"].every((slug) => f.progress.quiz[slug] >= PASS) },
   { name: "Up and running", how: "Finish ten lessons.", color: "orange", earned: (f) => f.lessons >= 10 },
   { name: "Halfway there", how: "Finish half of all the lessons.", color: "orange", earned: (f) => f.lessons >= f.total / 2 },
   { name: "Solid foundations", how: "Finish the first six networking modules.", color: "orange", earned: (f) => ["how-networks-work", "the-layers", "addressing", "switching-and-routing", "services", "troubleshooting"].every(f.finished) },

@@ -18,7 +18,7 @@ function ModuleCard({ module: m, Heading }: { module: OutlineModule; Heading: "h
     <li className="card card-lift relative flex flex-col overflow-hidden p-5 pl-10">
       <span className="absolute inset-y-0 left-0 w-5 border-r-2 border-ink" style={wireStyle(wires[(m.number - 1) % wires.length])} aria-hidden />
       <p className="flex flex-wrap items-center gap-2 text-base text-muted">
-        Module {m.number}
+        {m.label}
         <span className="chip text-ink">{m.level}</span>
         <span className="chip text-ink">{duration(m.minutes)}</span>
         {passed && <span className="chip border-pair-green text-ink">Quiz passed</span>}
@@ -61,8 +61,8 @@ export function CourseList() {
 
   return (
     <>
-      {/* Three ways in. Each jumps to its own part of the page. */}
-      <nav aria-label="Subjects" className="mb-12 grid gap-4 sm:grid-cols-3">
+      {/* The ways in. Each jumps to its own part of the page. */}
+      <nav aria-label="Subjects" className="mb-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {paths.map(({ track, modules, lessons }) => {
           const finished = lessons.filter((lesson) => done.includes(lesson.id)).length;
           return (
@@ -89,6 +89,17 @@ export function CourseList() {
               <h2 className="text-4xl sm:text-5xl">{track.name}</h2>
               <p className="mt-1 font-bold">{track.tagline}</p>
               <p className="mt-1 max-w-[62ch]">{track.intro}</p>
+              {track.id === "junior" && (
+                <p className="mt-2">
+                  <Link href="/grown-ups" className="font-bold underline underline-offset-4">
+                    For parents and teachers
+                  </Link>
+                  {" and "}
+                  <Link href="/certificate" className="font-bold underline underline-offset-4">
+                    your certificate
+                  </Link>
+                </p>
+              )}
             </div>
           </div>
           {track.groups.map((group) => (

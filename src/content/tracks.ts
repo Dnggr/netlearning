@@ -6,13 +6,28 @@ export type Track = {
   tagline: string;
   intro: string;
   // The colour that stands for this track everywhere: one of the wire-pair colours.
-  color: "orange" | "green" | "blue";
+  color: "orange" | "green" | "blue" | "brown";
   groups: { title: string; intro: string; modules: string[] }[];
 };
 
-// Three subjects, each a path from no knowledge at all to job skills. A module's
-// number never changes, because lessons refer to each other as "module 6".
+// The Explorers path for young learners, then three subjects that each run from no knowledge
+// at all to job skills. A module's number never changes, because lessons refer to each other
+// as "module 6".
 export const tracks: Track[] = [
+  {
+    id: "junior",
+    name: "Explorers",
+    tagline: "Networks and staying safe, for ages 10 and up",
+    intro: "Four missions in short words, with a game in every lesson. Find out how the internet works, spot tricks, crack codes and defend a school. Great for grown-ups who are new to this, too.",
+    color: "brown",
+    groups: [
+      {
+        title: "The four missions",
+        intro: "Go in order, one lesson at a time. Each one takes about five minutes. If you get stuck, tap a dotted word or press Read it to me.",
+        modules: ["explorer-internet", "explorer-machines", "explorer-safety", "explorer-defenders"],
+      },
+    ],
+  },
   {
     id: "network",
     name: "Networking",
@@ -113,19 +128,33 @@ export const levels: Record<string, Level> = {
   "shell-scripting": "Advanced",
   "security-basics": "Beginner",
   "network-defence": "Intermediate",
+  "explorer-internet": "Beginner",
+  "explorer-machines": "Beginner",
+  "explorer-safety": "Beginner",
+  "explorer-defenders": "Beginner",
 };
 
 export const trackOf = (slug: string) => tracks.find((t) => t.groups.some((g) => g.modules.includes(slug)));
 
 // What a learner should have finished before a module. The level says it for most modules.
-// The two below lean on another subject as well, so they say so themselves.
+// These say so themselves, because the level alone would not be clear enough.
 const before: Record<string, string> = {
+  "explorer-internet": "Nothing at all! If you can read this, you are ready.",
+  "explorer-machines": "Mission 1 helps, but you can jump right in.",
+  "explorer-safety": "Nothing at all. You can do this mission first if you like.",
+  "explorer-defenders": "The first three missions. This one uses what you found out there.",
   "linux-networking": "Linux from zero. The networking foundations (modules 1 to 6) explain the ideas that these commands show you.",
   "network-defence": "Cybersecurity basics. The later lessons also use the Linux command line and the networking foundations.",
   "linux-command-line": "Linux from zero.",
   "linux-admin": "Linux from zero. Command line power tools helps, but is not required.",
   "shell-scripting": "Linux from zero and Command line power tools. The last lessons also use cron from Running a Linux server.",
 };
+
+// What a module is called in menus. The Explorers path counts its own missions from 1.
+export function labelOf(slug: string, number: number) {
+  const mission = tracks[0].groups[0].modules.indexOf(slug);
+  return mission < 0 ? `Module ${number}` : `Mission ${mission + 1}`;
+}
 
 const byLevel: Record<Level, string> = {
   Beginner: "Nothing at all. This module starts from zero.",

@@ -1,0 +1,116 @@
+// The rules behind the Explorers games, kept apart from the drawing so that the tests can play them.
+
+// ---- Secret codes ----
+export const shift = (text: string, by: number) => text.replace(/[A-Z]/g, (c) => String.fromCharCode(((((c.charCodeAt(0) - 65 + by) % 26) + 26) % 26) + 65));
+
+export const notes = [
+  { text: "MEET ME AT THE TREE", key: 3 },
+  { text: "THE CAT ATE THE MAP", key: 7 },
+  { text: "YOU ARE A CODE BREAKER", key: 19 },
+];
+
+// ---- Find the way ----
+export type Stop = { name: string; x: number; y: number };
+export const stops: Stop[] = [
+  { name: "You", x: 45, y: 130 },
+  { name: "Ash", x: 150, y: 60 },
+  { name: "Birch", x: 150, y: 200 },
+  { name: "Cedar", x: 265, y: 130 },
+  { name: "Elm", x: 370, y: 60 },
+  { name: "Fir", x: 370, y: 200 },
+  { name: "Server", x: 475, y: 130 },
+];
+export const START = 0;
+export const END = 6;
+export const roads: [number, number][] = [[0, 1], [0, 2], [1, 3], [2, 3], [1, 4], [2, 5], [3, 4], [3, 5], [4, 6], [5, 6]];
+export const trips: { broken: number[]; say: string }[] = [
+  { broken: [], say: "All the roads are open. Get the packet to the server." },
+  { broken: [4, 9], say: "Two roads have broken! Find another way." },
+  { broken: [1, 4, 6], say: "A storm has cut three roads. There is still a way. Can you find it?" },
+];
+
+export const openRoad = (a: number, b: number, broken: number[]) => roads.some(([p, q], i) => !broken.includes(i) && ((p === a && q === b) || (p === b && q === a)));
+
+export function shortest(broken: number[]): number {
+  let reached = [START];
+  const seen = new Set(reached);
+  for (let hops = 0; reached.length; hops++) {
+    if (reached.includes(END)) return hops;
+    reached = stops.map((_, i) => i).filter((i) => !seen.has(i) && reached.some((r) => openRoad(r, i, broken)));
+    reached.forEach((i) => seen.add(i));
+  }
+  return -1;
+}
+
+// ---- Lag ----
+export const places = [
+  { name: "In your town", km: 10 },
+  { name: "In your country", km: 500 },
+  { name: "Across the sea", km: 6000 },
+  { name: "The far side of the world", km: 17000 },
+  { name: "On the Moon", km: 384400 },
+];
+export const FILM = 10; // megabits a second for one film
+
+// Light covers about 200 km in a thousandth of a second inside glass, and 300 km in space.
+// Cables do not run in straight lines, so the trip on Earth is about half as long again.
+export function lag(place: number, films: number, pipe: number, wifi: boolean) {
+  const { km } = places[place];
+  const space = km > 100000;
+  const trip = space ? (2 * km) / 300 : (2 * km * 1.5) / 200;
+  const full = films * FILM > pipe;
+  return { ping: Math.round(trip + 8 + (wifi ? 6 : 0) + (full ? 180 : 0)), full };
+}
+
+// ---- Passwords ----
+export const GUESSES = 1e10; // a fast guessing machine, tries a second
+export const seconds = (kinds: number, length: number) => kinds ** length / GUESSES;
+export const WORDS = 7776; // how many words are on the list that experts pick from
+export function howLong(s: number): string {
+  const steps: [number, string][] = [[1, ""], [60, "second"], [60, "minute"], [24, "hour"], [365, "day"]];
+  if (s < 1) return "Less than a second";
+  let n = s;
+  for (let i = 1; i < steps.length; i++) {
+    if (n < steps[i][0]) return `About ${Math.round(n)} ${steps[i][1]}${Math.round(n) === 1 ? "" : "s"}`;
+    n /= steps[i][0];
+  }
+  if (n < 1000) return `About ${Math.round(n)} year${Math.round(n) === 1 ? "" : "s"}`;
+  if (n < 1e6) return `About ${Math.round(n / 1000)} thousand years`;
+  if (n < 1e9) return `About ${Math.round(n / 1e6)} million years`;
+  return "Longer than the Earth has been here";
+}
+
+// ---- Bot flood ----
+export const CAN_SERVE = 1000; // questions a second
+export const VISITORS = 100;
+export function flood(bots: number, shield: boolean) {
+  const junk = bots * 10 * (shield ? 0.05 : 1);
+  const asked = VISITORS + junk;
+  return { asked: Math.round(asked), served: Math.min(1, CAN_SERVE / asked) };
+}
+
+// ---- Defend the school ----
+export const COINS = 10;
+export const shields = [
+  { id: "updates", name: "Updates", cost: 2, does: "Shut the holes in old programs." },
+  { id: "backup", name: "Backups", cost: 2, does: "Keep a spare copy in a safe place." },
+  { id: "twostep", name: "Two-step login", cost: 2, does: "Ask for a code as well as a password." },
+  { id: "teach", name: "Teach the teachers", cost: 2, does: "Show them how to spot a trick." },
+  { id: "firewall", name: "Firewall", cost: 2, does: "Put a guard at the gate." },
+  { id: "logs", name: "Log watch", cost: 2, does: "Look for odd things at night." },
+  { id: "long", name: "Long passwords", cost: 1, does: "Make guessing very slow." },
+  { id: "screens", name: "Shiny new screens", cost: 3, does: "They look great!" },
+] as const;
+export type ShieldId = (typeof shields)[number]["id"];
+
+export const attacks: { name: string; stops: ShieldId[]; held: string; lost: string }[] = [
+  { name: "A trick email asks a teacher for a password", stops: ["teach", "twostep"], held: "The teacher saw the trick, or the thief had no code. No one got in.", lost: "The teacher typed the password into a fake page. The thief is in." },
+  { name: "A worm looks for the hole in the old web server", stops: ["updates"], held: "The hole was shut. The worm moved on.", lost: "The hole was still open. The worm crawled right in." },
+  { name: "A robot tries a million passwords", stops: ["long", "twostep"], held: "It guessed all night and got nowhere.", lost: "One password was 123456. It took less than a second." },
+  { name: "A stranger tries every door on the network", stops: ["firewall"], held: "The guard kept every spare door shut.", lost: "A door that no one used was wide open." },
+  { name: "Ransomware locks all the files", stops: ["backup"], held: "The school wiped the computers and put the files back. Lessons went on!", lost: "All the work is gone. There was no spare copy." },
+  { name: "A thief hides inside and waits for night", stops: ["logs"], held: "Someone saw an odd login at 3 at night and shut it down.", lost: "No one was looking. The thief had weeks to look around." },
+];
+
+export const cost = (picked: ShieldId[]) => shields.filter((s) => picked.includes(s.id)).reduce((sum, s) => sum + s.cost, 0);
+export const holds = (picked: ShieldId[]) => attacks.map((a) => a.stops.some((id) => picked.includes(id)));

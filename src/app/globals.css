@@ -298,6 +298,13 @@ h3 {
     animation: pop 200ms cubic-bezier(0.2, 1.4, 0.4, 1);
   }
 
+  /* The part of the lesson that is being read out loud. */
+  .reading-now {
+    border-radius: 0.3rem;
+    background: color-mix(in srgb, var(--color-pair-orange) 22%, transparent);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-pair-orange) 22%, transparent);
+  }
+
   /* The word a lesson linked to on the glossary page: marked, so the eye lands on it. */
   .glossary-linked {
     border-radius: 0.6rem;
@@ -550,5 +557,15 @@ html.theme-change::view-transition-new(root) {
   }
   summary {
     padding-block: 0.5rem;
+  }
+}
+
+/* Printing the Explorer certificate: the certificate and nothing else. */
+@media print {
+  body:has(.certificate) :is(.site-header, footer) {
+    display: none;
+  }
+  .certificate {
+    print-color-adjust: exact;
   }
 }

@@ -22,12 +22,12 @@ export function ContinueButton() {
   );
 }
 
-// The three subjects, each with its own progress and its own way in.
+// The Explorers path and the three subjects, each with its own progress and its own way in.
 export function TrackCards() {
   const paths = usePaths();
   const { done } = useProgress();
   return (
-    <div className="grid gap-6 md:grid-cols-3">
+    <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
       {paths.map(({ track, modules, lessons }) => {
         const finished = lessons.filter((lesson) => done.includes(lesson.id)).length;
         const next = lessons.find((lesson) => !done.includes(lesson.id));
@@ -134,7 +134,7 @@ export function HomePanels() {
           <circle cx={120} cy={56} r={5} fill="var(--ink)" />
         </svg>
         <h3 className="mt-4 text-3xl">Test yourself</h3>
-        <p className="mt-1">Optional. A timed test on one subject or all three, with a full review at the end.</p>
+        <p className="mt-1">Optional. A timed test on one path or all three subjects, with a full review at the end.</p>
         <p className="mt-3 font-bold">{quiz.exam === undefined ? "Not taken yet" : `Best score ${quiz.exam}%`}</p>
       </Link>
     </div>

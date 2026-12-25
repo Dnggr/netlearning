@@ -2,8 +2,23 @@ import type { TrackId } from "@/content/types";
 
 const frame = { stroke: "var(--ink)", strokeWidth: 3, strokeLinejoin: "round" as const };
 
-// A small picture for each subject: a network, a terminal and a shield. Decoration only.
+// A small picture for each path: a world, a network, a terminal and a shield. Decoration only.
 export function TrackArt({ track, className = "h-28 w-full" }: { track: TrackId; className?: string }) {
+  if (track === "junior")
+    return (
+      <svg viewBox="0 0 240 112" className={className} aria-hidden>
+        {/* A small world with a packet going around it, and a flag planted on top. */}
+        <circle cx={120} cy={64} r={40} fill="#2563c9" {...frame} />
+        <path d="M92 48c8-10 20-8 26-2s-2 14-10 14-6 12-14 10-10-12-2-22ZM132 72c8-6 20-4 24 2-4 12-12 20-20 24-6-6-10-20-4-26Z" fill="#2e9b57" {...frame} strokeWidth={2} />
+        <path d="M120 24V4l22 7-22 7" fill="#e8731a" {...frame} />
+        <ellipse cx={120} cy={64} rx={82} ry={20} fill="none" stroke="var(--ink)" strokeWidth={2} strokeDasharray="4 6" />
+        <g className="motion-only">
+          <rect x={-9} y={-6} width={18} height={12} rx={2} fill="#e8731a" stroke="var(--ink)" strokeWidth={2} />
+          <path d="M-9 -5l9 6 9-6" fill="none" stroke="var(--ink)" strokeWidth={2} />
+          <animateMotion dur="5s" repeatCount="indefinite" path="M38 64A82 20 0 0 0 202 64A82 20 0 0 0 38 64Z" />
+        </g>
+      </svg>
+    );
   if (track === "linux")
     return (
       <svg viewBox="0 0 240 112" className={className} aria-hidden>

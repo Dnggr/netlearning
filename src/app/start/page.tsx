@@ -13,9 +13,10 @@ export const metadata = {
   description: "New to networking, Linux or cybersecurity? Choose where to begin, see how a lesson works, and pick up the study habits that make it stick.",
 };
 
-// Three ways in, by what the learner wants, each leading to a module that needs no background.
+// The ways in, by what the learner wants, each leading to a module that needs no background.
 const doors: { track: TrackId; color: string; who: string; module: string; text: string }[] = [
-  { track: "network", color: "orange", who: "I am new to all of this", module: "how-networks-work", text: "Begin with how a message gets from one device to another. Everything else in the course builds on it." },
+  { track: "junior", color: "brown", who: "I am about 10, or I want it easy", module: "explorer-internet", text: "Short words and a game in every lesson. Follow a message under the sea, crack codes and learn to spot tricks." },
+  { track: "network", color: "orange", who: "I want to learn how networks work", module: "how-networks-work", text: "Begin with how a message gets from one device to another. Everything else in the course builds on it." },
   { track: "linux", color: "green", who: "I want to use the command line", module: "linux-basics", text: "Type your first commands in a practice terminal inside the page. Nothing you type there can break anything." },
   { track: "security", color: "blue", who: "I want to be safer online", module: "security-basics", text: "Passwords, scam messages, malware and encryption, explained for everyday life before anything technical." },
 ];
@@ -40,7 +41,8 @@ export default function StartPage() {
     { q: "Is my progress saved?", a: "Yes, in this browser, on this device. There are no accounts. To carry your progress to another device, save a copy from the progress page and load it there." },
     { q: "Can the practice terminal harm my computer?", a: "No. It is a pretend Linux machine drawn inside the page. It cannot see or change any file on your real computer." },
     { q: "Is it legal to practise the security lessons?", a: "Everything here runs against pretend systems inside the page, so yes. On real systems the rule never changes: only test what you own, or what you have written permission to test." },
-    { q: "Do I get a certificate?", a: "No. The course prepares you for real work and for exams such as the CCNA, and module 10 lays out a study plan for that exam. The certificate itself comes from the exam body." },
+    { q: "Can a child use this?", a: "Yes. The Explorers path is written for children of about ten, with short words, a game in every lesson and a button that reads the text aloud. There is a page for parents and teachers too." },
+    { q: "Do I get a certificate?", a: "The Explorers path has a fun one to print when you pass its four quizzes. For the other paths, no. The course prepares you for real work and for exams such as the CCNA, and module 10 lays out a study plan for that exam. The certificate itself comes from the exam body." },
     { q: "Is it really free?", a: "Yes. There are no accounts, no adverts and no tracking." },
   ];
 
@@ -53,8 +55,8 @@ export default function StartPage() {
 
       <section className="mt-12">
         <h2 className="text-3xl sm:text-4xl">1. Choose where to begin</h2>
-        <p className="mt-2 mb-6 max-w-[62ch]">Pick the sentence that sounds most like you. All three starting points need no experience at all.</p>
-        <ul className="grid gap-6 md:grid-cols-3">
+        <p className="mt-2 mb-6 max-w-[62ch]">Pick the sentence that sounds most like you. All of these starting points need no experience at all.</p>
+        <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
           {doors.map((door) => {
             const mod = outline.find((m) => m.slug === door.module);
             if (!mod) return null;
@@ -79,7 +81,11 @@ export default function StartPage() {
           <Link href="/courses#network" transitionTypes={["nav-forward"]} className="font-bold underline underline-offset-4">
             networking path
           </Link>{" "}
-          carries on into design, configuration, certification and the skills employers test for.
+          carries on into design, configuration, certification and the skills employers test for. Helping a child?{" "}
+          <Link href="/grown-ups" transitionTypes={["nav-forward"]} className="font-bold underline underline-offset-4">
+            Read the page for parents and teachers
+          </Link>
+          .
         </p>
       </section>
 

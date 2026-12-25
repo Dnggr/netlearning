@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PageTransition } from "@/components/PageTransition";
 import { Quiz } from "@/components/Quiz";
 import { getModule, numberOf, ready } from "@/content";
+import { labelOf } from "@/content/tracks";
 import { SITE } from "@/lib/site";
 
 export const generateStaticParams = () => ready.map((m) => ({ module: m.slug }));
@@ -27,7 +28,7 @@ export default async function QuizPage({ params }: PageProps<"/learn/[module]/qu
       <div className="max-w-2xl">
         <p className="mb-3 text-base text-muted">
           <Link href={`/learn/${slug}`} transitionTypes={["nav-back"]} className="underline underline-offset-4">
-            Module {numberOf(slug)}: {mod.title}
+            {labelOf(slug, numberOf(slug))}: {mod.title}
           </Link>
         </p>
         <h1 className="text-4xl sm:text-5xl">{mod.title} quiz</h1>

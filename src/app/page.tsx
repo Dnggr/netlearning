@@ -17,7 +17,7 @@ const courseData = {
   url: SITE.url,
   inLanguage: "en",
   isAccessibleForFree: true,
-  teaches: ["Computer networking", "Subnetting", "VLANs", "Routing", "Network troubleshooting", "CCNA preparation", "Linux command line", "Cybersecurity basics", "Server hardening"],
+  teaches: ["Computer networking", "Subnetting", "VLANs", "Routing", "Network troubleshooting", "CCNA preparation", "Linux command line", "Cybersecurity basics", "Server hardening", "Online safety for children"],
   provider: { "@type": "Organization", name: SITE.name, url: SITE.url },
   hasCourseInstance: {
     "@type": "CourseInstance",
@@ -80,8 +80,8 @@ export default function Home() {
       <div className="cable my-14 rounded-full" aria-hidden />
 
       <section className="reveal">
-        <h2 className="text-4xl">Three subjects, one way of learning</h2>
-        <p className="mt-3 mb-6 max-w-[62ch]">Pick the one you came for. They support each other: networks run on Linux, and security is about protecting both.</p>
+        <h2 className="text-4xl">Pick your path</h2>
+        <p className="mt-3 mb-6 max-w-[62ch]">Aged about 10, or want the easiest start? Go with Explorers. The other three go all the way to job skills, and they support each other: networks run on Linux, and security is about protecting both.</p>
         <TrackCards />
       </section>
 

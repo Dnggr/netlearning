@@ -132,7 +132,7 @@ export const module4: Module = {
     {
       q: "What does ARP find?",
       options: [
-        "The IP address that belongs to a name",
+        "The IP address that belongs to a website's name",
         "The MAC address that belongs to an IP address",
         "The best route to a network",
         "A free IP address for a new device",
@@ -142,7 +142,7 @@ export const module4: Module = {
     },
     {
       q: "An ARP request is sent as a…",
-      options: ["Broadcast to the whole local network", "Message to the router only", "Message to the DNS server", "Message across the internet"],
+      options: ["Broadcast to the whole local network", "Message to the router, which passes it on", "Message to the DNS server", "Message across the internet"],
       answer: 0,
       why: "The sender does not know who owns the address, so it asks everyone on the local network.",
     },
@@ -162,7 +162,7 @@ export const module4: Module = {
       options: [
         "A link that carries several VLANs between switches",
         "The cable from a PC to the wall",
-        "A backup router",
+        "A spare link that is used only when the main one fails",
         "The main internet line",
       ],
       answer: 0,

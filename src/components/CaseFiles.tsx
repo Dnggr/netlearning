@@ -103,6 +103,11 @@ function OpenCase({ item, lesson, onClose }: { item: Case; lesson: string; onClo
   );
 }
 
+const areas = [
+  { id: "network", title: "Network cases" },
+  { id: "cyber", title: "Cyber cases" },
+] as const;
+
 // `lessons` gives the title of each lesson a case points at.
 export function CaseFiles({ cases, lessons }: { cases: Case[]; lessons: Record<string, string> }) {
   const { done } = useProgress();
@@ -116,25 +121,31 @@ export function CaseFiles({ cases, lessons }: { cases: Case[]; lessons: Record<s
       <p className="mb-5 text-xl font-bold">
         {solved} of {cases.length} solved
       </p>
-      <ul className="grid gap-5 sm:grid-cols-2">
-        {cases.map((c, i) => {
-          const closed = done.includes(`case/${c.slug}`);
-          return (
-            <li key={c.slug} className="card flex flex-col items-start p-5">
-              <p className="flex items-center gap-2 text-base text-muted">
-                <span className={`led ${closed ? "led-on" : ""}`} aria-hidden />
-                Case {i + 1}
-                {closed && ", solved"}
-              </p>
-              <h2 className="mt-1 text-2xl">{c.title}</h2>
-              <p className="mt-2 mb-4">{c.story}</p>
-              <button className="btn mt-auto" onClick={() => setOpen(c.slug)} aria-label={`Open the case: ${c.title}`}>
-                {closed ? "Open it again" : "Open the case"}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      {areas.map((area) => (
+        <section key={area.id} className="mb-12">
+          <h2 className="mb-4 text-3xl">{area.title}</h2>
+          <ul className="grid gap-5 sm:grid-cols-2">
+            {cases.map((c) => {
+              if (c.area !== area.id) return null;
+              const closed = done.includes(`case/${c.slug}`);
+              return (
+                <li key={c.slug} className="card flex flex-col items-start p-5">
+                  <p className="flex items-center gap-2 text-base text-muted">
+                    <span className={`led ${closed ? "led-on" : ""}`} aria-hidden />
+                    Case {cases.filter((other) => other.area === c.area).indexOf(c) + 1}
+                    {closed && ", solved"}
+                  </p>
+                  <h3 className="mt-1 text-2xl">{c.title}</h3>
+                  <p className="mt-2 mb-4">{c.story}</p>
+                  <button className="btn mt-auto" onClick={() => setOpen(c.slug)} aria-label={`Open the case: ${c.title}`}>
+                    {closed ? "Open it again" : "Open the case"}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
     </>
   );
 }

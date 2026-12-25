@@ -165,7 +165,7 @@ export const module8: Module = {
     },
     {
       q: "What is an access port?",
-      options: ["A port that carries many VLANs", "A port for one end device, in a single VLAN", "The port used for remote management", "A port that is switched off"],
+      options: ["A port that carries many VLANs between two switches", "A port for one end device, in a single VLAN", "The port used for remote management", "A port that is switched off"],
       answer: 1,
       why: "Access ports connect end devices and belong to one VLAN. Ports that carry many VLANs are trunks.",
     },
@@ -195,7 +195,7 @@ export const module8: Module = {
     },
     {
       q: "A port shows err-disabled after an unknown laptop was plugged in. What caused it?",
-      options: ["A broken cable", "Port security shut the port", "The VLAN was deleted", "A duplex mismatch"],
+      options: ["A broken cable", "Port security shut the port", "The VLAN was deleted", "The laptop asked for an address in another VLAN"],
       answer: 1,
       why: "Port security saw a MAC address it did not expect and disabled the port.",
     },

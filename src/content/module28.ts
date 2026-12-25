@@ -273,15 +273,15 @@ export const module28: Module = {
     },
   ],
   quiz: [
-    { q: "What does encryption do?", options: ["Makes a message shorter", "Scrambles a message so only the right person can read it", "Deletes a message", "Sends a message faster"], answer: 1, why: "You need the key to turn it back. Anyone else sees nonsense." },
+    { q: "What does encryption do?", options: ["Makes a message shorter", "Scrambles a message so only the right person can read it", "Wipes a message from the phone as soon as it has been read", "Sends a message faster"], answer: 1, why: "You need the key to turn it back. Anyone else sees nonsense." },
     { q: "You move each letter one place along. What does DOG turn into?", options: ["`EPH`", "`CNF`", "`GOD`", "`DOG`"], answer: 0, why: "D goes to E, O goes to P and G goes to H." },
     { q: "In the padlock trick, what do you give to everyone?", options: ["The private key", "The public key", "Your password", "Your note"], answer: 1, why: "The public key is the open padlock. It can lock things, but it can not open them." },
     { q: "You change one letter in a file. What happens to its hash?", options: ["Nothing", "It changes completely", "One letter changes", "It gets longer"], answer: 1, why: "Even a tiny change gives a brand new hash. That is how you can tell that a file was changed." },
     { q: "How does a firewall read its rules?", options: ["From the top down, and it stops at the first one that fits", "From the bottom up", "It picks one at random", "It reads them all and takes a vote"], answer: 0, why: "The first rule that fits is used. So the order of the rules matters a lot." },
     { q: "A site is so full of junk messages that no one can get in. What is this?", options: ["A backup", "A DDoS attack", "An update", "A cache"], answer: 1, why: "Nothing was stolen. The door was just blocked by too many visitors at once." },
-    { q: "Two Wi-Fi names in a café look alike. What should you do?", options: ["Join the one with more bars", "Ask a worker which one is real", "Join both", "Make a third one"], answer: 1, why: "Anyone can pick any name for their Wi-Fi. Only the people who run it can tell you which is theirs." },
+    { q: "Two Wi-Fi names in a café look alike. What should you do?", options: ["Join the one that has the most bars", "Ask a worker which one is real", "Join both", "Make a third one"], answer: 1, why: "Anyone can pick any name for their Wi-Fi. Only the people who run it can tell you which is theirs." },
     { q: "Which line in a school log is the oddest?", options: ["A teacher logs in at 8:45", "A pupil prints a page", "The head logs in from a far country at 3:12 at night", "The library computer gets an update"], answer: 2, why: "It is an odd time and an odd place. Two clues in one line is worth a look." },
-    { q: "What makes an ethical hacker different from a bad one?", options: ["They have better computers", "They have permission from the owner", "They wear a hat", "They type faster"], answer: 1, why: "The skills can be the same. The yes from the owner makes all the difference." },
+    { q: "What makes an ethical hacker different from a bad one?", options: ["They have faster and better computers", "They have permission from the owner", "They wear a hat", "They type faster"], answer: 1, why: "The skills can be the same. The yes from the owner makes all the difference." },
     { q: "What is defence in depth?", options: ["One very strong lock", "Many layers, so if one fails the next can help", "Hiding under water", "Turning off the lights"], answer: 1, why: "No lock is perfect. With many layers, a thief has to beat them all." },
   ],
   tips: [

@@ -64,7 +64,7 @@ export default function GrownUpsPage() {
             <Link href="/cases" className="font-bold underline underline-offset-4">
               Case files
             </Link>{" "}
-            are eight short mysteries that mix the missions together. They are the best way to see whether the ideas have sunk in. Ask your child to explain each clue to you.
+            are twenty short mysteries that mix the missions together. They are the best way to see whether the ideas have sunk in. Ask your child to explain each clue to you.
           </li>
           <li>
             The{" "}

@@ -4,6 +4,8 @@ export type Choice = { name: string; says: string };
 export type Case = {
   slug: string;
   area: "network" | "cyber";
+  // Needs two ideas put together, or a less common one.
+  hard?: true;
   title: string;
   story: string;
   clues: { look: string; find: string }[];
@@ -47,6 +49,7 @@ export const cases: Case[] = [
   {
     slug: "names-gone-missing",
     area: "network",
+    hard: true,
     title: "The day the names went missing",
     story: "No web page will open at Leo's home. But his sister is in a video call, and it works. How can that be?",
     clues: [
@@ -101,6 +104,7 @@ export const cases: Case[] = [
   {
     slug: "two-of-the-same",
     area: "network",
+    hard: true,
     title: "Two of the same",
     story: "The school printer works, then stops, then works again. It began when a teacher set up a new screen in the hall.",
     clues: [
@@ -209,6 +213,7 @@ export const cases: Case[] = [
   {
     slug: "new-grades",
     area: "cyber",
+    hard: true,
     title: "Who changed the grades?",
     story: "A pupil's maths grade went from a C to an A at night. No teacher did it. The head calls you, the school's detective.",
     clues: [
@@ -317,6 +322,7 @@ export const cases: Case[] = [
   {
     slug: "all-lights-blink",
     area: "network",
+    hard: true,
     title: "The box that would not calm down",
     story: "A class has a small, cheap switch. After lunch, nothing works. All the lights on the switch blink like mad, all at once.",
     clues: [
@@ -344,6 +350,7 @@ export const cases: Case[] = [
   {
     slug: "robot-went-too-far",
     area: "network",
+    hard: true,
     title: "The robot that did as it was told",
     story: "Priya wrote a script to rename the 20 computers in room 4. Now all 100 computers in the school have the name room-4. No one can find the right one!",
     clues: [
@@ -452,6 +459,7 @@ export const cases: Case[] = [
   {
     slug: "wrong-fingerprint",
     area: "cyber",
+    hard: true,
     title: "The file with the wrong fingerprint",
     story: "Kai wants a free drawing app. He gets the file from a site he found in a search. His aunt says: check the hash before you open it!",
     clues: [
@@ -479,6 +487,7 @@ export const cases: Case[] = [
   {
     slug: "the-hole-in-the-site",
     area: "cyber",
+    hard: true,
     title: "The hole in the school site",
     story: "Lena looks at her own school report online. The link ends in 512. By mistake she types 513. Now she sees a report that is not hers!",
     clues: [
@@ -560,6 +569,7 @@ export const cases: Case[] = [
   {
     slug: "friends-can-not-join",
     area: "network",
+    hard: true,
     title: "The game that no one could join",
     story: "Yusuf runs a block game on his own laptop. His sister can join from the sofa. His friend across town can not. She uses the address 192.168.1.8, just like his sister.",
     clues: [
@@ -587,6 +597,7 @@ export const cases: Case[] = [
   {
     slug: "wrong-room",
     area: "network",
+    hard: true,
     title: "The printer in the wrong room",
     story: "The school gets a new printer for the teachers. It has power, paper and a cable. But no teacher can print on it. A guest with a phone can!",
     clues: [
@@ -614,6 +625,7 @@ export const cases: Case[] = [
   {
     slug: "server-is-home",
     area: "network",
+    hard: true,
     title: "The server is in, but no one opens the door",
     story: "Class 5 has a web page on a small server. Today the page will not open. But the server is on, and it answers a ping.",
     clues: [
@@ -668,6 +680,7 @@ export const cases: Case[] = [
   {
     slug: "wrong-slice",
     area: "network",
+    hard: true,
     title: "The screen in the wrong slice",
     story: "A library cut its addresses into slices. Staff have 0 to 63. Guests have 64 to 127. A new staff screen can not find the staff's computers.",
     clues: [
@@ -749,6 +762,7 @@ export const cases: Case[] = [
   {
     slug: "guard-who-stopped-reading",
     area: "cyber",
+    hard: true,
     title: "The guard who stopped reading",
     story: "The school's firewall has a rule to block a bad site. The rule is there. You can see it! But pupils can still open the bad site.",
     clues: [
@@ -776,6 +790,7 @@ export const cases: Case[] = [
   {
     slug: "shop-with-a-padlock",
     area: "cyber",
+    hard: true,
     title: "The shop with a padlock",
     story: "Eva finds shoes for 5 coins. In other shops they cost 80. The page has a padlock, so it must be safe. Must it? Her brother is not so sure.",
     clues: [
@@ -803,6 +818,7 @@ export const cases: Case[] = [
   {
     slug: "secret-cheat",
     area: "cyber",
+    hard: true,
     title: "The cheat that cheated",
     story: "Finn finds a free cheat for his game. It says: turn off your virus guard first, or it will not work. He does. The next day, his game account is gone.",
     clues: [
@@ -830,6 +846,7 @@ export const cases: Case[] = [
   {
     slug: "stick-in-the-playground",
     area: "cyber",
+    hard: true,
     title: "The stick in the playground",
     story: "A pupil finds a USB stick in the playground. It says: exam answers! They plug it in at the library. By noon, ten computers show a red skull.",
     clues: [
@@ -880,5 +897,226 @@ export const cases: Case[] = [
     fix: 1,
     learned: "A name and a photo do not prove who someone is. Check before you get cross, and stand by your friend.",
     lesson: "explorer-safety/getting-help",
+  },
+  {
+    slug: "lunch-time-freeze",
+    area: "network",
+    title: "The freeze at lunch time",
+    story: "Amir's video calls are fine all day. But at 12 they freeze, and his voice has gaps in it. It lasts for three minutes. Then all is well.",
+    clues: [
+      { look: "Look at the lost packets", find: "It is 0 out of 100 all day. At 12 it is 40 out of 100." },
+      { look: "See where Amir sits", find: "He is at the kitchen table. It is right by the microwave." },
+      { look: "Ask what goes on at 12", find: "His sister heats up her soup. It takes three minutes." },
+      { look: "Try the call with a cable at 12", find: "There are no gaps at all." },
+    ],
+    causes: [
+      { name: "The microwave drowns out the Wi-Fi", says: "Yes! It leaks a few waves that are like the ones Wi-Fi uses. That is safe for you, but packets get lost in the noise." },
+      { name: "The soup is too hot for the laptop", says: "The soup is in the microwave, not in the laptop! But you are close." },
+      { name: "All the world makes calls at 12", says: "Then the cable would have gaps too. It has none." },
+      { name: "Amir's friends stop to eat their lunch", says: "Then it would go quiet. It would not lose packets." },
+    ],
+    cause: 0,
+    fixes: [
+      { name: "Sit far from the microwave, or use a cable", says: "Yes! He could also use the 5 GHz Wi-Fi, if the router has it. Most microwaves do not bother that one." },
+      { name: "Tell his sister that she can not have hot soup any more", says: "That is not fair! And there is a better way." },
+      { name: "Shout, so that his voice can get past the microwave", says: "The packets are lost, however loud he is." },
+    ],
+    fix: 0,
+    learned: "If trouble comes at the same time each day, find out what else goes on at that time.",
+    lesson: "explorer-internet/packets",
+  },
+  {
+    slug: "round-and-round",
+    area: "network",
+    hard: true,
+    title: "The packet that went round and round",
+    story: "One web site will not open. All the others do. An expert asks each router on the way to say its name. The list looks very odd.",
+    clues: [
+      { look: "Read the list of routers", find: "Oak, Elm, Fir, Elm, Fir, Elm, Fir. It goes on like that." },
+      { look: "Ask router Elm", find: "It says: for that site, go to Fir." },
+      { look: "Ask router Fir", find: "It says: for that site, go to Elm." },
+      { look: "Try a site that works", find: "The list is Oak, Elm, Ash. Then you are there." },
+    ],
+    causes: [
+      { name: "The web site is hiding from the packets", says: "The packets never get near it. Read the list once more." },
+      { name: "The packets like to be with Elm and Fir", says: "Packets do not choose. They go where the routers send them." },
+      { name: "Two routers send it back and forth", says: "Yes! Each one thinks that the other knows the way. It is a loop. After too many hops, the packet is thrown out." },
+      { name: "Router Oak has been turned off", says: "Oak is first on the list, so it works." },
+    ],
+    cause: 2,
+    fixes: [
+      { name: "Send a lot more packets, so that one of them gets out", says: "They would all go round and round. Now the road is full as well." },
+      { name: "Put the right way to the site into Fir", says: "Yes! It works if Fir sends it on to the right place. Then ask for the list again, to check." },
+      { name: "Take router Elm out and throw it in the bin", says: "Elm is on the way to the sites that work. Then those would stop too." },
+    ],
+    fix: 1,
+    learned: "Routers only know the next step. If two of them point at each other, a packet can not get out.",
+    lesson: "explorer-internet/routers",
+  },
+  {
+    slug: "old-menu",
+    area: "network",
+    title: "The lunch that was last week's",
+    story: "The school's lunch page says pizza. Lily is so happy! But at lunch there is fish. The cook says: I changed the page this morning.",
+    clues: [
+      { look: "Open the page on a teacher's laptop", find: "It says fish." },
+      { look: "Open it on Lily's tablet", find: "It says pizza, with last week's date." },
+      { look: "Ask when Lily last looked at the page", find: "She looked last week. Her tablet has had it open since then." },
+      { look: "Taste the fish", find: "It is not bad!" },
+    ],
+    causes: [
+      { name: "The cook forgot to save the new page", says: "The teacher's laptop shows fish. So the new page was saved." },
+      { name: "A hacker who loves pizza changed the page", says: "Then the teacher would see pizza too." },
+      { name: "Lily's tablet is sad about the fish", says: "A tablet does not eat. Look at the date on its page." },
+      { name: "Her tablet shows an old copy that it kept", says: "Yes! That copy is in the cache. It makes pages open fast, but it can get old." },
+    ],
+    cause: 3,
+    fixes: [
+      { name: "Ask the cook to make pizza, so the page is right", says: "Nice try! But next week it would be wrong again." },
+      { name: "Buy Lily a new tablet that has no cache in it", says: "All of them have one. Without it, each page would be slow." },
+      { name: "Load the page again to get a new copy", says: "Yes! That is what the round arrow is for. If it is still old, a grown-up can help her clear the cache." },
+    ],
+    fix: 2,
+    learned: "If two people see two versions of one page, one of them may have an old copy.",
+    lesson: "explorer-internet/opening-a-page",
+  },
+  {
+    slug: "box-that-shouts",
+    area: "network",
+    hard: true,
+    title: "The old box that shouts",
+    story: "A club found an old box in a cupboard. They used it to join eight laptops. It works, but it is slow. And one laptop can see what is sent to the others!",
+    clues: [
+      { look: "Read the name on the box", find: "It says: 8 port hub." },
+      { look: "Send a file from laptop 1 to laptop 2", find: "The lights for all eight holes blink." },
+      { look: "Use just two laptops", find: "Now it is much faster." },
+      { look: "Look at the dust on the box", find: "There is a lot. It has been there for 20 years." },
+    ],
+    causes: [
+      { name: "The dust on the box slows the packets down", says: "Dust is not good for it. But it does not make all the lights blink." },
+      { name: "It is a hub, so it sends each packet to all", says: "Yes! A hub does not know who is where. It shouts to all of them, and they have to take turns." },
+      { name: "The eight laptops do not like to share", says: "They have no choice. Read the name on the box." },
+      { name: "Laptop 1 was told to spy on all the rest", says: "It does not have to try. The box sends it all of the packets!" },
+    ],
+    cause: 1,
+    fixes: [
+      { name: "Put a switch in its place", says: "Yes! A switch learns who is on each hole. It sends the packet only to the right one. That is fast, and it is more private." },
+      { name: "Add one more hub, so that each has less to do", says: "Then two boxes shout. Each packet still goes to all." },
+      { name: "Ask all the club members to shut their eyes", says: "The packets still go to all the laptops." },
+    ],
+    fix: 0,
+    learned: "A hub shouts to all. A switch learns names and talks to one.",
+    lesson: "explorer-machines/the-clever-switch",
+  },
+  {
+    slug: "wrong-folder",
+    area: "network",
+    hard: true,
+    title: "The day the drawings went away",
+    story: "Noor wants to wipe some old test files on a Linux computer. She types one line. Then she sees that her drawings are gone, and the tests are still there!",
+    clues: [
+      { look: "Read the line that she typed", find: "It was `rm *`. That means: wipe all the files in this folder." },
+      { look: "Ask the computer which folder she was in", find: "She types `pwd`. It says she is in `drawings`." },
+      { look: "Look for the test files", find: "They are in a folder with the name `tests`." },
+      { look: "Look in the bin", find: "It is empty. That line does not use a bin." },
+    ],
+    causes: [
+      { name: "The computer did not like her drawings", says: "It has no taste in art. It did what it was told." },
+      { name: "The test files ran away and hid", says: "They are right where she left them. So where was she?" },
+      { name: "She was in the wrong folder", says: "Yes! The line was fine for the tests folder. But she was in the drawings folder, and she did not check." },
+      { name: "The disk was full, so it made some room", says: "A computer does not wipe your files to make room. Read the line she typed." },
+    ],
+    cause: 2,
+    fixes: [
+      { name: "Type the line once more to bring them all back", says: "No! That would wipe what is left." },
+      { name: "Get them from the backup, and look before you wipe", says: "Yes! Type `pwd` to see where you are. Type `ls` to see what is there. Only then wipe." },
+      { name: "Never type a line again, as it is far too risky", says: "Lots of good tools work this way. You just need to look first." },
+    ],
+    fix: 1,
+    learned: "Before you wipe a thing, ask two questions. Where am I? What is in here?",
+    lesson: "explorer-machines/talking-to-computers",
+  },
+  {
+    slug: "club-code",
+    area: "cyber",
+    title: "The club with the secret code",
+    story: "A club writes notes in code. Each letter moves three places on. Now a boy who is not in the club knows all their plans. No one told him the key!",
+    clues: [
+      { look: "Count how many keys there can be", find: "There are 25. After that, you are back at the start." },
+      { look: "Ask the boy how long it took him", find: "He says: ten minutes, with a pen." },
+      { look: "Look at the club's old notes", find: "They have used the same key since May." },
+      { look: "Look at the club's flag", find: "It has a very good dragon on it." },
+    ],
+    causes: [
+      { name: "He tried all the keys until one made sense", says: "Yes! With just 25 keys, you can try them all. A computer does it in a blink." },
+      { name: "The dragon on the flag told him the key", says: "The dragon can keep a secret. Can the code?" },
+      { name: "He can hear what they think", says: "He did not need to. Count the keys." },
+      { name: "One of the notes was not in code", says: "They were all in code. But the code was weak." },
+    ],
+    cause: 0,
+    fixes: [
+      { name: "Move each letter by four places from now on", says: "He will try that one too. It takes him one more minute." },
+      { name: "Write the notes in very, very small letters", says: "That just hurts his eyes. It is the same code." },
+      { name: "Use an app with real encryption for the big secrets", says: "Yes! Real codes have more keys than there are grains of sand on Earth. Keep the old code for fun. It is still a great game." },
+    ],
+    fix: 2,
+    learned: "A code is only as good as the number of keys. If you can try them all, it is not safe.",
+    lesson: "explorer-defenders/secret-codes",
+  },
+  {
+    slug: "cake-for-one-coin",
+    area: "cyber",
+    hard: true,
+    title: "The cake that cost one coin",
+    story: "A bake shop sells cakes online. This morning, the big cake costs 1 coin, not 30. The shop is still open. No names or cards were stolen.",
+    clues: [
+      { look: "Look at the log", find: "At 4 am, someone logged in as Rosa and set the price to 1." },
+      { look: "Ask Rosa", find: "She left the shop last year. No one turned off her login." },
+      { look: "See who got a cake for 1 coin", find: "The same person got 50 of them, at 4:05." },
+      { look: "Check the other prices", find: "They are all fine." },
+    ],
+    causes: [
+      { name: "The shop has a sale and forgot to tell anyone", says: "A sale at 4 am, for just one person? Look at the log." },
+      { name: "The computer made a mistake with the number", says: "The log shows that a person set it. Whose login was it?" },
+      { name: "Rosa is cross and came back to do it", says: "It could be. But a login that no one uses is easy to steal. We do not blame without proof." },
+      { name: "Someone used an old login to change the price", says: "Yes! It was not a leak, and the shop was not shut. The price was no longer true. That is one of the three jobs." },
+    ],
+    cause: 3,
+    fixes: [
+      { name: "Set the price back to 30 and say no more about it", says: "Then they can do it all over again tonight. The old login still works!" },
+      { name: "Turn off old logins, fix the price, and stop the 50 cakes", says: "Yes! When someone leaves, their keys must go too. Then check the log for other things that login did." },
+      { name: "Shut the shop for good, as the internet is not safe", says: "No cake for anyone? There is a much better way." },
+    ],
+    fix: 1,
+    learned: "Safe does not just mean secret. It also means that no one can change things. And old keys must be turned off.",
+    lesson: "explorer-safety/what-is-cybersecurity",
+  },
+  {
+    slug: "they-knew-too-much",
+    area: "cyber",
+    hard: true,
+    title: "The email that knew too much",
+    story: "Mr Bell runs the school trip. He gets an email: the bus to the farm on Friday is not paid. Pay today! It knows the day, the farm and his name.",
+    clues: [
+      { look: "Look at the school's open web page", find: "It says: trip to Green Farm, this Friday. Ask Mr Bell." },
+      { look: "Look at who sent the email", find: "It is from `bus-pay.example`. The real bus firm is `redbus.example`." },
+      { look: "Call the bus firm on the number the school has", find: "They say: you paid last week. Have fun!" },
+      { look: "Look at the weather for Friday", find: "Sun, with a few clouds." },
+    ],
+    causes: [
+      { name: "The bus firm lost the money from last week", says: "You called them. They have it." },
+      { name: "A crook read the web page and made a trick to fit", says: "Yes! Step one of an attack is to look and learn. The page gave them all that they had to know." },
+      { name: "One of the pupils told the crook about the trip", says: "They did not have to. Look at what anyone can read." },
+      { name: "The farm wants more money for the sheep", says: "The email is about the bus. And look at who sent it." },
+    ],
+    cause: 1,
+    fixes: [
+      { name: "Do not pay, warn the staff, and put less on the open page", says: "Yes! Put trip news where only parents can log in. And for bills, always call a number that you know." },
+      { name: "Pay it, just in case, so that the class can still go on the trip to the farm", says: "No! The bus is paid. This money would go to a crook." },
+      { name: "Write back and ask the sender if they are a crook", says: "They will say no! And then they know that you read their email." },
+    ],
+    fix: 0,
+    learned: "Knowing your name does not make someone a friend. Crooks do their homework.",
+    lesson: "explorer-defenders/how-attacks-work",
   },
 ];

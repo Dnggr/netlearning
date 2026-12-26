@@ -4,7 +4,7 @@ import { PageTransition } from "@/components/PageTransition";
 
 export const metadata = {
   title: "Explorer certificate",
-  description: "Pass all five Explorers missions and print your own Network and Cyber Explorer certificate.",
+  description: "Pass the first five Explorers missions and print your own Network and Cyber Explorer certificate.",
 };
 
 export default function CertificatePage() {
@@ -14,7 +14,7 @@ export default function CertificatePage() {
       <p className="mt-4 mb-8 max-w-[62ch] text-xl print:hidden">Five missions, five quizzes, one certificate to put on your wall. It is just for fun, and you will have earned it.</p>
       <Certificate />
       <p className="mt-8 print:hidden">
-        Solve every Case file and you can get a{" "}
+        Solve 40 Case files and you can get a{" "}
         <Link href="/certificate/detective" className="font-bold underline underline-offset-4">
           detective certificate
         </Link>{" "}

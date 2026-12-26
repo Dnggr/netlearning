@@ -1,9 +1,13 @@
 "use client";
 import { useSyncExternalStore } from "react";
+import { afterCase, type Again } from "./review";
 
 const KEY = "netlearning-progress";
-export type Progress = { done: string[]; quiz: Record<string, number> };
-const EMPTY: Progress = { done: [], quiz: {} };
+// `again`: cases to look at once more, and when. See review.ts.
+export type Progress = { done: string[]; quiz: Record<string, number>; again: Again };
+const EMPTY: Progress = { done: [], quiz: {}, again: {} };
+
+const numbers = (value: unknown): Record<string, number> => (typeof value === "object" && value !== null ? Object.fromEntries(Object.entries(value).filter(([, n]) => typeof n === "number" && Number.isFinite(n))) : {});
 
 let cachedRaw: string | null = null;
 let cached = EMPTY;
@@ -12,13 +16,11 @@ let cached = EMPTY;
 // version wrote. Keep only what has the right shape, and never throw.
 function clean(value: unknown): Progress {
   if (typeof value !== "object" || value === null) return EMPTY;
-  const { done, quiz } = value as Partial<Progress>;
+  const { done, quiz, again } = value as Partial<Progress>;
   return {
     done: Array.isArray(done) ? done.filter((id) => typeof id === "string") : [],
-    quiz:
-      typeof quiz === "object" && quiz !== null
-        ? Object.fromEntries(Object.entries(quiz).filter(([, n]) => typeof n === "number" && Number.isFinite(n)))
-        : {},
+    quiz: numbers(quiz),
+    again: numbers(again),
   };
 }
 
@@ -62,6 +64,12 @@ export function useProgress() {
   return useSyncExternalStore(subscribe, read, () => EMPTY);
 }
 
+// The time to the last full hour, so that it holds still while a page is drawn. It is 0 while the
+// page is built on the server, where there is no visitor and no "now".
+const HOUR = 60 * 60 * 1000;
+const still = () => () => {};
+export const useNow = () => useSyncExternalStore(still, () => Math.floor(Date.now() / HOUR) * HOUR, () => 0);
+
 export function markDone(id: string) {
   const p = read();
   if (!p.done.includes(id)) write({ ...p, done: [...p.done, id] });
@@ -70,6 +78,13 @@ export function markDone(id: string) {
 export function toggleDone(id: string) {
   const p = read();
   write({ ...p, done: p.done.includes(id) ? p.done.filter((d) => d !== id) : [...p.done, id] });
+}
+
+// A solved case. `clean` means there was no wrong pick on the way.
+export function solveCase(slug: string, clean: boolean) {
+  const p = read();
+  const id = `case/${slug}`;
+  write({ ...p, done: p.done.includes(id) ? p.done : [...p.done, id], again: afterCase(p.again, slug, clean, Date.now()) });
 }
 
 export function saveQuiz(module: string, percent: number) {

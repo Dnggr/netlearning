@@ -600,6 +600,28 @@ html.theme-change::view-transition-new(root) {
   .sheet h4 {
     font-size: 13pt;
   }
+  /* The tips fit on one page as a poster in two columns. */
+  .tips {
+    margin-top: 6pt;
+    grid-template-columns: 1fr 1fr;
+    gap: 6pt;
+    font-size: 9.5pt;
+    line-height: 1.2;
+  }
+  .tips .card {
+    padding: 6pt 8pt;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  .tips h2 {
+    font-size: 14pt;
+  }
+  .tips ul {
+    margin-top: 4pt;
+  }
+  .tips li + li {
+    margin-top: 2pt;
+  }
   .answer {
     font-size: 9.5pt;
     line-height: 1.35;

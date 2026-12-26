@@ -471,3 +471,104 @@ export const KidKeysSort = () => (
     ]}
   />
 );
+
+// ---- Mission 6 ----
+
+export const KidEmailOrder = () => (
+  <OrderGame
+    prompt="You send an email to ada@post.example. Put the steps in order."
+    done="You have mail! That is how each email gets there."
+    steps={[
+      { name: "You press send", why: "Your app has the letter ready." },
+      { name: "Your own mail server takes it", why: "It is like the post box at the end of your road." },
+      { name: "Your server asks DNS: where is post.example", why: "It needs the number of Ada's post office." },
+      { name: "It hands the email to Ada's mail server", why: "The guard there checks if it is junk." },
+      { name: "Ada opens her app and picks it up", why: "It can be a week later. The email just waits." },
+    ]}
+  />
+);
+
+export const KidSearchSort = () => (
+  <SortGame
+    prompt="Is this a good search?"
+    choices={["Yes, great words", "Too few words", "Too many words"]}
+    items={[
+      { name: "You want to feed a baby hedgehog. You type: what do baby hedgehogs eat", answer: 0, why: "Those are the words that a good page would use." },
+      { name: "You want a bike for a child of ten. You type: bike", answer: 1, why: "You will get all the bikes in the world! Add: for a ten year old." },
+      { name: "You want to fix slow Wi-Fi. You type: hi so my Wi-Fi was fine but then my brother came home and now it is slow and I am sad", answer: 2, why: "It will do its best. But slow Wi-Fi when two people use it is much better." },
+      { name: "You want to know how tall a giraffe is. You type: how tall is a giraffe", answer: 0, why: "Short and clear. You may see the answer with no need to tap." },
+      { name: "Your tablet says error 404 on one page. You type: error", answer: 1, why: "There are thousands of errors. Type the number too: error 404." },
+    ]}
+  />
+);
+
+export const KidCookieSort = () => (
+  <SortGame
+    prompt="What does this cookie do?"
+    choices={["It helps you", "It follows you"]}
+    items={[
+      { name: "It keeps you logged in to your school site", answer: 0, why: "With no cookie, you would have to log in for each page." },
+      { name: "An advert firm uses it to see which 50 sites you went to", answer: 1, why: "That is a tracker. You can say no to it." },
+      { name: "It knows what is in your shopping basket", answer: 0, why: "If not, your basket would be empty each time you tap." },
+      { name: "You look at a tent once. Now all sites show you tents", answer: 1, why: "A tracker told them. It does not know that you have a tent by now!" },
+      { name: "It knows that you like the dark colours", answer: 0, why: "It keeps your choice so that you do not have to pick again." },
+    ]}
+  />
+);
+
+export const KidSignalSort = () => (
+  <SortGame
+    prompt="What is the best way to get online here?"
+    choices={["Mast", "Satellite", "Cable"]}
+    items={[
+      { name: "On a bus in the middle of a town", answer: 0, why: "There are lots of masts in a town. They hand you from one to the next." },
+      { name: "On a ship, days away from land", answer: 1, why: "There are no masts at sea. A satellite can see you from above." },
+      { name: "A big school with 500 computers", answer: 2, why: "They do not move, and they need a lot of speed. Fibre is best." },
+      { name: "A hut on a high mountain, with no road", answer: 1, why: "It would cost too much to lay a cable. The sky is wide open." },
+      { name: "A walk in the park with your phone", answer: 0, why: "A phone and a mast are made for this." },
+    ]}
+  />
+);
+
+export const KidCloudSort = () => (
+  <SortGame
+    prompt="Trouble at the data centre! What saves the day?"
+    choices={["Spare power", "Cold air", "A spare copy", "A guard and a lock"]}
+    items={[
+      { name: "A storm cuts the power to the whole town", answer: 0, why: "Batteries take over at once. Then big engines start up." },
+      { name: "It is a hot day, and the computers are hotter still", answer: 1, why: "Big fans and cold pipes keep them cool. If they get too hot, they turn off." },
+      { name: "One disk breaks, and it has your photos on it", answer: 2, why: "Disks break each day in there. Your photos are on more than one of them." },
+      { name: "A man with no badge tries to walk in", answer: 3, why: "It needs real locks too. If you can touch a computer, you can steal it." },
+      { name: "A flood shuts the whole building", answer: 2, why: "Good firms keep a copy in some other town. Then that one takes over." },
+    ]}
+  />
+);
+
+export const KidFairSort = () => (
+  <SortGame
+    prompt="Is it fair, or is it a trick?"
+    choices={["Fair play", "A trick"]}
+    items={[
+      { name: "Two buttons, the same size: Yes please, and No thanks", answer: 0, why: "It is clear, and you are free to pick." },
+      { name: "The only way out is a tiny grey x that you can hardly see", answer: 1, why: "They do not want you to find it. Take your time and look." },
+      { name: "It says: No, I do not care about my friends", answer: 1, why: "It wants you to feel bad for saying no. You can still say no!" },
+      { name: "The price is there from the start, and it does not change", answer: 0, why: "You know what you will pay. That is how it should be." },
+      { name: "It is free to join. In small letters: then 10 coins each week", answer: 1, why: "The big words say free, but the small ones do not. Always read the small ones." },
+      { name: "It says: you have played for an hour. Time for a break?", answer: 0, why: "This one is on your side." },
+    ]}
+  />
+);
+
+export const KidJobSort = () => (
+  <SortGame
+    prompt="Who do you call?"
+    choices={["Network engineer", "Help desk", "Security analyst", "Ethical hacker"]}
+    items={[
+      { name: "A new school needs a plan for all its cables and Wi-Fi", answer: 0, why: "They plan it, draw it and build it." },
+      { name: "Mr Hill can not print, and his class starts in five minutes", answer: 1, why: "They stay calm and get him going fast." },
+      { name: "The log shows 300 bad logins at 2 am", answer: 2, why: "They know what is odd, and what to do next." },
+      { name: "A bank asks: could a thief get in to our app? Please try!", answer: 3, why: "The bank said yes, so it is fine to try. Then they tell the bank what they found." },
+      { name: "Two offices need to be joined by a fast link", answer: 0, why: "They pick the right cable and set up the routers." },
+    ]}
+  />
+);

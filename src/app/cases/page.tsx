@@ -2,6 +2,7 @@ import { CaseFiles } from "@/components/CaseFiles";
 import { PageTransition } from "@/components/PageTransition";
 import { ready } from "@/content";
 import { cases } from "@/content/cases";
+import { hints } from "@/content/hints";
 
 export const metadata = {
   title: "Case files",
@@ -15,7 +16,7 @@ export default function CasesPage() {
     <PageTransition>
       <h1 className="text-4xl sm:text-5xl">Case files</h1>
       <p className="mt-4 mb-8 max-w-[62ch] text-xl">Something is wrong, and they need a detective. Look for clues, find the cause and pick the fix. You will use what you learned in the Explorers missions.</p>
-      <CaseFiles cases={cases} lessons={lessons} />
+      <CaseFiles cases={cases} hints={hints} lessons={lessons} />
     </PageTransition>
   );
 }

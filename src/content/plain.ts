@@ -191,4 +191,13 @@ export const plain: Record<string, string> = {
   "explorer-builders/who-may-touch-what": "Files have rules about who may look, change or run them. Give each person only the keys they need.",
   "explorer-builders/robot-helpers": "A script is a list of steps that a computer does for you. A loop lets it do them again and again.",
   "explorer-builders/plan-a-library": "Put it all to work. Ask what people need, pick the right parts, and see if your plan holds up.",
+
+  "explorer-world/how-email-travels": "An email goes from your post office to theirs. It waits there until they look.",
+  "explorer-world/how-search-works": "A robot reads the web ahead of time and makes a list of words. Your search just looks at the list.",
+  "explorer-world/cookies": "A cookie is a small note that a site asks you to keep, so it knows you next time. Some of them follow you.",
+  "explorer-world/masts-and-satellites": "Your phone talks to a tall mast by radio. Out at sea, a satellite can do it. GPS tells your phone the time, so it can work out where you are.",
+  "explorer-world/inside-the-cloud": "The cloud is a big building full of computers. It has a spare for all that could break.",
+  "explorer-world/how-ai-learns": "An AI learns from lots of examples. It only knows what it was shown, and it can be wrong.",
+  "explorer-world/tricks-in-the-app": "Some screens are made to trick you into more time or more money. Once you can see the trick, it is easy to say no.",
+  "explorer-world/jobs-for-explorers": "Lots of people do this for a job. You can start now, with a notebook and good questions.",
 };

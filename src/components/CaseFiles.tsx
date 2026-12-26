@@ -115,6 +115,12 @@ const areas = [
   { id: "cyber", title: "Cyber cases" },
 ] as const;
 
+// One group of cases as the page shows it: the harder ones come last.
+const inArea = (cases: Case[], area: Case["area"]) => {
+  const group = cases.filter((c) => c.area === area);
+  return [...group.filter((c) => !c.hard), ...group.filter((c) => c.hard)];
+};
+
 // `lessons` gives the title of each lesson a case points at.
 export function CaseFiles({ cases, lessons }: { cases: Case[]; lessons: Record<string, string> }) {
   const { done } = useProgress();
@@ -122,9 +128,17 @@ export function CaseFiles({ cases, lessons }: { cases: Case[]; lessons: Record<s
   const item = cases.find((c) => c.slug === open);
   const solved = cases.filter((c) => done.includes(`case/${c.slug}`)).length;
 
+  // Any case not solved yet, but the harder ones only once the others are done.
+  const pickOne = () => {
+    const left = cases.filter((c) => !done.includes(`case/${c.slug}`));
+    const easy = left.filter((c) => !c.hard);
+    const from = easy.length ? easy : left;
+    setOpen(from[Math.floor(Math.random() * from.length)].slug);
+  };
+
   if (item) {
     // The next one not solved yet, in the order the page shows them, going round to the start.
-    const shown = areas.flatMap((area) => cases.filter((c) => c.area === area.id));
+    const shown = areas.flatMap((area) => inArea(cases, area.id));
     const at = shown.indexOf(item);
     const next = [...shown.slice(at + 1), ...shown.slice(0, at)].find((c) => !done.includes(`case/${c.slug}`));
     return <OpenCase key={item.slug} item={item} lesson={lessons[item.lesson]} next={next} onNext={() => next && setOpen(next.slug)} onClose={() => setOpen(null)} />;
@@ -134,19 +148,24 @@ export function CaseFiles({ cases, lessons }: { cases: Case[]; lessons: Record<s
       <p className="mb-5 text-xl font-bold">
         {solved} of {cases.length} solved
       </p>
+      {solved < cases.length && (
+        <button className="btn mb-8" onClick={pickOne}>
+          Pick a case for me
+        </button>
+      )}
       {areas.map((area) => (
         <section key={area.id} className="mb-12">
           <h2 className="mb-4 text-3xl">{area.title}</h2>
           <ul className="grid gap-5 sm:grid-cols-2">
-            {cases.map((c) => {
-              if (c.area !== area.id) return null;
+            {inArea(cases, area.id).map((c, i) => {
               const closed = done.includes(`case/${c.slug}`);
               return (
                 <li key={c.slug} className="card flex flex-col items-start p-5">
                   <p className="flex items-center gap-2 text-base text-muted">
                     <span className={`led ${closed ? "led-on" : ""}`} aria-hidden />
-                    Case {cases.filter((other) => other.area === c.area).indexOf(c) + 1}
+                    Case {i + 1}
                     {closed && ", solved"}
+                {c.hard && <span className="rounded border-2 border-line px-2 font-bold text-ink">Harder</span>}
                   </p>
                   <h3 className="mt-1 text-2xl">{c.title}</h3>
                   <p className="mt-2 mb-4">{c.story}</p>

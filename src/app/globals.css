@@ -794,6 +794,38 @@ body:has(.today-scene) footer {
   .case-pins { display: none; }
 }
 
+/* The den, where the activities are. What is made there stands on the shelves. */
+.scene.den {
+  --pen: #0b1526;
+  --robot: #ffffff;
+  margin-bottom: 2rem;
+  border-bottom: 2px solid var(--color-ink);
+  background: repeating-linear-gradient(90deg, transparent 0 118px, rgb(11 21 38 / 0.16) 118px 121px), #8a6f9e;
+}
+.den > svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto;
+  overflow: visible;
+}
+.den-shelf {
+  border-bottom: 10px solid #5a3a22;
+  box-shadow: 0 3px 0 #0b1526;
+}
+.den-ghost {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+.den-shelf a:hover .den-made { transform: translateY(-5px) rotate(-3deg); }
+.den-made { transition: transform 160ms; }
+.den-build { transition: transform 700ms ease-in-out; }
+@media print {
+  .den,
+  .den-work { display: none; }
+}
+
 /* Printing the Explorer certificate: the certificate and nothing else. */
 @media print {
   /* Paper is white, so every theme prints in the light colours. */

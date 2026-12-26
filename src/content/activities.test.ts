@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { grade, longestSentence } from "../lib/readability.ts";
 import { activities } from "./activities.ts";
+import { activityScenes } from "./activityScenes.ts";
 import { module25 } from "./module25.ts";
 import { module26 } from "./module26.ts";
 import { module27 } from "./module27.ts";
@@ -30,4 +31,15 @@ test("the puzzles have the answers that the activities give", () => {
   const words = find("dice-words").grid!.slice(1).flatMap((row) => row.slice(1));
   assert.equal(new Set(words).size, 36);
   assert.deepEqual(find("secret-picture").code!.map((row) => row.length), Array(8).fill(8));
+});
+
+test("every activity has a story that a ten-year-old can read, and its clock is on a real step", () => {
+  assert.deepEqual(Object.keys(activityScenes), activities.map((a) => a.slug));
+  const said = Object.values(activityScenes).flatMap((s) => [s.brief, s.done]);
+  assert.equal(new Set(said).size, said.length);
+  assert.deepEqual(said.filter((t) => grade(t) > 4 || longestSentence(t) > 20), []);
+  for (const a of activities) {
+    const clock = activityScenes[a.slug].seconds;
+    if (clock) assert.match(a.steps[clock[0] - 1], clock[1] === 60 ? /one minute/ : /ten seconds/, a.slug);
+  }
 });

@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CaseScene } from "@/content/caseScenes";
 import type { Case, Choice } from "@/content/cases";
 import { areas, inArea } from "@/lib/caseOrder";
 import { DETECTIVE_CASES, isDetective } from "@/lib/awards";
 import { solveCase, useNow, useProgress } from "@/lib/progress";
+import { useHash } from "@/lib/hash";
 import { due } from "@/lib/review";
 import { rich } from "@/lib/rich";
 import { Burst } from "./Burst";
@@ -170,18 +171,6 @@ function OpenCase({ item, scene, hint, lesson, next, onNext, onClose }: { item: 
   );
 }
 
-// A link such as /cases#slow-saturday opens that case.
-const onHash = (cb: () => void) => {
-  window.addEventListener("hashchange", cb);
-  return () => window.removeEventListener("hashchange", cb);
-};
-const useHash = () =>
-  useSyncExternalStore(
-    onHash,
-    () => location.hash.slice(1),
-    () => "",
-  );
-
 type Hint = [clue: number, think: string];
 
 // `lessons` gives the title of each lesson a case points at.
@@ -191,6 +180,7 @@ export function CaseFiles({ cases, scenes, hints, lessons }: { cases: Case[]; sc
   const now = useNow();
   const back = due(again, now).flatMap((slug) => cases.find((c) => c.slug === slug) ?? []);
   const later = Object.keys(again).length - back.length;
+  // A link such as /cases#slow-saturday opens that case.
   const hash = useHash();
   // Undefined until something is opened or shut here. Until then the address decides.
   const [picked, setOpen] = useState<string | null>();

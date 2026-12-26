@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PageTransition } from "@/components/PageTransition";
 import { Quiz } from "@/components/Quiz";
 import { getModule, numberOf, ready } from "@/content";
+import { story } from "@/content/story";
 import { labelOf } from "@/content/tracks";
 import { SITE } from "@/lib/site";
 
@@ -35,7 +36,7 @@ export default async function QuizPage({ params }: PageProps<"/learn/[module]/qu
         <p className="mt-3 mb-8 text-muted">
           {mod.quiz.length} questions. Take your time: there is no clock. You pass with 70%, and only your best score is kept.
         </p>
-        <Quiz slug={slug} questions={mod.quiz} />
+        <Quiz slug={slug} questions={mod.quiz} place={story[slug]?.place} ending={story[slug]?.leave} />
       </div>
     </PageTransition>
   );

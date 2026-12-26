@@ -52,7 +52,7 @@ export function ReadAloud() {
   };
 
   const start = () => {
-    const root = box.current?.closest("article");
+    const root = box.current?.closest("main");
     if (!root) return;
     speechSynthesis.cancel();
     const mine = ++run.current;

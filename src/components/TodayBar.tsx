@@ -1,13 +1,13 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { seeToday, useClock, useProgress } from "@/lib/progress";
+import { seeToday, useDay, useProgress } from "@/lib/progress";
 import { isDone } from "@/lib/today";
 
 // Tells the learner that today's job is done, wherever they finished it, so that they know they may stop.
 export function TodayBar() {
   const p = useProgress();
-  const { day } = useClock();
+  const day = useDay();
   const path = usePathname();
   const t = p.today;
   const show = path !== "/today" && !!t && t.day === day && !!t.id && !t.seen && isDone(t.id, t.at, p);

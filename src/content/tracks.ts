@@ -165,7 +165,7 @@ const before: Record<string, string> = {
 
 // What a module is called in menus. The Explorers path counts its own missions from 1.
 export function labelOf(slug: string, number: number) {
-  const mission = tracks[0].groups[0].modules.indexOf(slug);
+  const mission = tracks[0].groups.flatMap((group) => group.modules).indexOf(slug);
   return mission < 0 ? `Module ${number}` : `Mission ${mission + 1}`;
 }
 

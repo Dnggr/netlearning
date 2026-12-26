@@ -1,20 +1,26 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import type { PlaceId } from "@/content/story";
 import type { Question } from "@/content/types";
 import { saveQuiz } from "@/lib/progress";
 import { Burst } from "./Burst";
 import { QuestionCard } from "./QuestionCard";
 import { Review } from "./Review";
+import { SceneEnd } from "./SceneEnd";
 
 const PASS = 70;
 
 export function Quiz({
   slug,
   questions,
+  place,
+  ending,
 }: {
   slug: string;
   questions: Question[];
+  place?: PlaceId;
+  ending?: string;
 }) {
   const [index, setIndex] = useState(0);
   const [given, setGiven] = useState<number[]>([]);
@@ -34,6 +40,7 @@ export function Quiz({
             ? "You passed this module."
             : `You need ${PASS}% to pass. Read the corrections below and have another go.`}
         </p>
+        {percent >= PASS && place && ending && <SceneEnd slug={slug} place={place} says={ending} />}
         <Review
           missed={questions
             .map((question, i) => ({ question, given: given[i] }))

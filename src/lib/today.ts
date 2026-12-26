@@ -97,9 +97,6 @@ export const says: Record<Kind, [string, string]> = {
 };
 export const line = (job: Job) => says[job.kind][[...job.id].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 2];
 
-export type Sky = "dawn" | "day" | "dusk" | "night";
-export const skyAt = (hour: number): Sky => (hour >= 5 && hour < 9 ? "dawn" : hour >= 9 && hour < 17 ? "day" : hour >= 17 && hour < 20 ? "dusk" : "night");
-
 // The city: one window for each thing there is to do. Returns the blocks of flats and, for each
 // window, where it is (`y` is the height above the street) and its place in the order in which they light up.
 export function city(windows: number) {

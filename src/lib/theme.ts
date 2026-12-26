@@ -10,7 +10,8 @@ export const themes = [
 ];
 // Runs in <head> before the page paints, so the saved theme never flashes in late.
 // Only an id we know is written to the DOM, whatever happens to be in storage.
-export const themeScript = `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)})}catch(e){}document.documentElement.dataset.theme=${JSON.stringify(themes.map((t) => t.id))}.indexOf(t)<0?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t`;
+// It also notes what the sky looks like at this hour, for the scenes in the city.
+export const themeScript = `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)})}catch(e){}document.documentElement.dataset.theme=${JSON.stringify(themes.map((t) => t.id))}.indexOf(t)<0?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;var h=new Date().getHours();document.documentElement.dataset.sky=h<5||h>19?"night":h<9?"dawn":h<17?"day":"dusk"`;
 
 function subscribe(cb: () => void) {
   window.addEventListener("theme", cb);

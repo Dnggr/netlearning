@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Progress } from "./progress.ts";
 import { grade, longestSentence } from "./readability.ts";
-import { city, isDone, pickJob, readToday, says, skyAt, type Things, turnFor } from "./today.ts";
+import { city, isDone, pickJob, readToday, says, type Things, turnFor } from "./today.ts";
 
 const lessons = ["a/1", "a/2", "b/1", "b/2"].map((id) => ({ id, title: id, href: `/learn/${id}`, minutes: 5 }));
 const things = (next?: string): Things => ({
@@ -78,7 +78,6 @@ test("the city has one window for each thing, and each lights up once", () => {
   }
 });
 
-test("the sky follows the clock, and Ping is easy to read", () => {
-  assert.deepEqual([3, 7, 12, 18, 22].map(skyAt), ["night", "dawn", "day", "dusk", "night"]);
+test("Ping is easy to read", () => {
   for (const text of Object.values(says).flat()) assert.ok(longestSentence(text) <= 20 && grade(text) <= 4, text);
 });

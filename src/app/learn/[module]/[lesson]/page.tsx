@@ -4,12 +4,14 @@ import type { CSSProperties, ReactNode } from "react";
 import { CodeBlock } from "@/components/CodeBlock";
 import { LessonCheck } from "@/components/LessonCheck";
 import { LessonList } from "@/components/LessonList";
+import { LessonScene, PingSays } from "@/components/LessonScene";
 import { PageTransition } from "@/components/PageTransition";
 import { ReadAloud } from "@/components/ReadAloud";
 import { ScrollAids } from "@/components/ScrollAids";
 import { Term } from "@/components/Term";
 import { easierThan, getModule, levelOf, minutes, numberOf, ready, summarise } from "@/content";
 import { anchor, define } from "@/content/glossary";
+import { story } from "@/content/story";
 import { labelOf, trackOf } from "@/content/tracks";
 import type { Block, TrackId } from "@/content/types";
 import { rich } from "@/lib/rich";
@@ -89,11 +91,35 @@ function renderBlock(block: Block, i: number, draw: Draw) {
         </table>
       </div>
     );
-  if ("tip" in block) return <Aside key={i} kind="tip">{draw(block.tip)}</Aside>;
-  if ("warn" in block) return <Aside key={i} kind="warn">{draw(block.warn)}</Aside>;
-  if ("wow" in block) return <Aside key={i} kind="wow">{draw(block.wow)}</Aside>;
-  if ("away" in block) return <Aside key={i} kind="away">{draw(block.away)}</Aside>;
-  return <Aside key={i} kind="real">{draw(block.real)}</Aside>;
+  if ("tip" in block)
+    return (
+      <Aside key={i} kind="tip">
+        {draw(block.tip)}
+      </Aside>
+    );
+  if ("warn" in block)
+    return (
+      <Aside key={i} kind="warn">
+        {draw(block.warn)}
+      </Aside>
+    );
+  if ("wow" in block)
+    return (
+      <Aside key={i} kind="wow">
+        {draw(block.wow)}
+      </Aside>
+    );
+  if ("away" in block)
+    return (
+      <Aside key={i} kind="away">
+        {draw(block.away)}
+      </Aside>
+    );
+  return (
+    <Aside key={i} kind="real">
+      {draw(block.real)}
+    </Aside>
+  );
 }
 
 // Turns lesson text into elements. The first time a lesson prints a key term that the
@@ -119,6 +145,8 @@ export default async function LessonPage({ params }: PageProps<"/learn/[module]/
   const next = mod.lessons[index + 1];
   const track = trackOf(slug);
   const colour = `var(--color-pair-${track?.color ?? "orange"})`;
+  const mission = story[slug];
+  const tale = mission?.lessons[lessonSlug];
   const draw = drawer(track?.id ?? "network");
   // An Explorers lesson points on to the full version of its idea, and that one points back.
   const easier = easierThan(`${slug}/${lessonSlug}`);
@@ -127,6 +155,33 @@ export default async function LessonPage({ params }: PageProps<"/learn/[module]/
 
   return (
     <PageTransition>
+      <div style={{ "--track": colour } as CSSProperties}>
+        <LessonScene slug={slug} lesson={lessonSlug} place={mission?.place}>
+          <p className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-base text-muted">
+            {track && (
+              <>
+                <Link href={`/courses#${track.id}`} className="inline-flex items-center gap-1.5 font-bold text-ink underline-offset-4 hover:underline">
+                  <span className="h-3 w-3 rounded-full border-2 border-ink bg-(--track)" aria-hidden />
+                  {track.name}
+                </Link>
+                <span aria-hidden>/</span>
+              </>
+            )}
+            <Link href={`/learn/${slug}`} transitionTypes={["nav-back"]} className="underline underline-offset-4">
+              {labelOf(slug, numberOf(slug))}: {mod.title}
+            </Link>
+          </p>
+          <h1 className="text-4xl sm:text-5xl">{lesson.title}</h1>
+          {tale && <PingSays>{tale[0]}</PingSays>}
+          <ul className="mt-4 flex flex-wrap gap-2">
+            <li className="chip">
+              Lesson {index + 1} of {mod.lessons.length}
+            </li>
+            <li className="chip">About {minutes(lesson)} minutes</li>
+            <li className="chip">{levelOf(slug)}</li>
+          </ul>
+        </LessonScene>
+      </div>
       <div className="grid gap-6 md:grid-cols-[15rem_minmax(0,1fr)] md:gap-10">
         <ScrollAids />
 
@@ -147,29 +202,6 @@ export default async function LessonPage({ params }: PageProps<"/learn/[module]/
         </nav>
 
         <article className="max-w-3xl min-w-0" style={{ "--track": colour } as CSSProperties}>
-          <p className="rise mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-base text-muted">
-            {track && (
-              <>
-                <Link href={`/courses#${track.id}`} className="inline-flex items-center gap-1.5 font-bold text-ink underline-offset-4 hover:underline">
-                  <span className="h-3 w-3 rounded-full border-2 border-ink bg-(--track)" aria-hidden />
-                  {track.name}
-                </Link>
-                <span aria-hidden>/</span>
-              </>
-            )}
-            <Link href={`/learn/${slug}`} transitionTypes={["nav-back"]} className="underline underline-offset-4">
-              {labelOf(slug, numberOf(slug))}: {mod.title}
-            </Link>
-          </p>
-          <h1 className="rise text-4xl sm:text-5xl">{lesson.title}</h1>
-          <ul className="rise mt-4 mb-6 flex flex-wrap gap-2" style={{ animationDelay: "80ms" }}>
-            <li className="chip">
-              Lesson {index + 1} of {mod.lessons.length}
-            </li>
-            <li className="chip">About {minutes(lesson)} minutes</li>
-            <li className="chip">{levelOf(slug)}</li>
-          </ul>
-
           {easier && (
             <p className="rise mb-6 text-base">
               New to this, or is it too hard?{" "}
@@ -188,7 +220,9 @@ export default async function LessonPage({ params }: PageProps<"/learn/[module]/
             </div>
           )}
 
-          <div data-read className="lesson space-y-5">{lesson.body.map((block, i) => renderBlock(block, i, draw))}</div>
+          <div data-read className="lesson space-y-5">
+            {lesson.body.map((block, i) => renderBlock(block, i, draw))}
+          </div>
 
           {lesson.tricks && (
             <section data-read className="mt-10 rounded-xl border-2 border-ink bg-surface p-5 shadow-[5px_5px_0_var(--color-pair-green)]">
@@ -205,9 +239,16 @@ export default async function LessonPage({ params }: PageProps<"/learn/[module]/
           )}
 
           <section className="mt-12 border-t-2 border-ink pt-6">
-            <h2 className="mb-1 text-3xl">Quick check</h2>
-            <p className="mb-4 text-base text-muted">One question. Get it right and the lesson is marked as done.</p>
-            <LessonCheck key={lessonSlug} id={`${slug}/${lessonSlug}`} question={lesson.check} />
+            <h2 className="mb-1 text-3xl">{mission ? "Ping needs your answer" : "Quick check"}</h2>
+            <p className="mb-4 text-base text-muted">One question. Get it right and the {mission ? "lamp for this lesson comes on" : "lesson is marked as done"}.</p>
+            <LessonCheck
+              key={lessonSlug}
+              id={`${slug}/${lessonSlug}`}
+              question={lesson.check}
+              place={mission?.place}
+              ending={tale?.[1]}
+              next={next ? { href: `/learn/${slug}/${next.slug}`, label: `Next: ${next.title}` } : { href: `/learn/${slug}/quiz`, label: mission ? "Take the mission quiz" : "Take the module quiz" }}
+            />
           </section>
 
           {deeper && (

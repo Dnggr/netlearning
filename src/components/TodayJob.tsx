@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useRef } from "react";
-import { setToday, useClock, useNow, useProgress } from "@/lib/progress";
-import { findJob, isDone, type Job, type Kind, line, pickJob, skyAt, type Things, turnFor } from "@/lib/today";
+import { setToday, useDay, useNow, useProgress } from "@/lib/progress";
+import { findJob, isDone, type Job, type Kind, line, pickJob, type Things, turnFor } from "@/lib/today";
 import { Burst } from "./Burst";
 import { useCourse, useLessons, useNextLesson, usePaths } from "./Course";
-import { CityArt, Ping, SkyArt } from "./TodayScene";
+import { Ping, SkyArt } from "./Scene";
+import { CityArt } from "./TodayScene";
 
 const labels: Record<Kind, string> = { lesson: "A lesson", case: "A case to solve", review: "A case to try again", activity: "Something to make or play", quiz: "A mission quiz" };
 const go: Record<Kind, string> = { lesson: "Open the lesson", case: "Open the case", review: "Open the case", activity: "Show me how", quiz: "Start the quiz" };
@@ -13,7 +14,7 @@ const go: Record<Kind, string> = { lesson: "Open the lesson", case: "Open the ca
 export function TodayJob({ cases, activities }: Pick<Things, "cases" | "activities">) {
   const p = useProgress();
   const now = useNow();
-  const { day, hour } = useClock();
+  const day = useDay();
   const { next } = useNextLesson();
   const all = useLessons();
   const course = useCourse();
@@ -40,7 +41,6 @@ export function TodayJob({ cases, activities }: Pick<Things, "cases" | "activiti
   const lit = ids.filter((id) => have.has(id)).length;
 
   const save = (id: string, moreTurns: number, skipped: string[]) => setToday({ day, id, turn: turn + moreTurns, skip: skipped, seen: false });
-  const sky = day ? skyAt(hour) : "night";
   const top = useRef<HTMLHeadingElement>(null);
   const other = job && pickJob(things, p, now, turn + 1, [...skip, job.id]);
 
@@ -52,10 +52,10 @@ export function TodayJob({ cases, activities }: Pick<Things, "cases" | "activiti
   };
 
   return (
-    <div className={`today-scene today-${sky}`}>
-      <SkyArt sky={sky} />
+    <div className="scene today-scene">
+      <SkyArt />
       <div className="relative mx-auto flex min-h-[26rem] w-full max-w-3xl flex-col items-center gap-2 px-4 pt-8 pb-6 sm:flex-row sm:items-end sm:gap-6 sm:pt-14">
-        <Ping happy={done || (!!day && !job)} sky={sky} />
+        <Ping happy={done || (!!day && !job)} className="h-28 w-28 sm:h-36 sm:w-36" />
         <div className="w-full flex-1 rounded-2xl border-2 border-ink bg-surface p-5 shadow-[6px_6px_0_var(--color-pair-orange)] sm:p-7">
           <h1 ref={top} tabIndex={-1} className="text-base font-bold text-muted outline-none">{done ? "Message from Ping: job done!" : "What should I do today?"}</h1>
           {!day ? (

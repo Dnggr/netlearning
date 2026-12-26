@@ -72,15 +72,13 @@ const HOUR = 60 * 60 * 1000;
 const still = () => () => {};
 export const useNow = () => useSyncExternalStore(still, () => Math.floor(Date.now() / HOUR) * HOUR, () => 0);
 
-// The day and the hour on the visitor's own clock, for the job of the day. The day is "" on the server.
-export function useClock(): { day: string; hour: number } {
-  const text = useSyncExternalStore(still, () => {
-    const d = new Date();
-    return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()} ${d.getHours()}`;
-  }, () => " 0");
-  const [day, hour] = text.split(" ");
-  return { day, hour: Number(hour) };
-}
+// The day on the visitor's own clock, for the job of the day. It is "" on the server.
+export const useDay = () =>
+  useSyncExternalStore(
+    still,
+    () => new Date().toDateString(),
+    () => "",
+  );
 
 export const setToday = (today: Omit<Today, "at">) => write({ ...read(), today: { ...today, at: Date.now() } });
 

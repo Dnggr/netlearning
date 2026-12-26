@@ -503,6 +503,13 @@ html.theme-change::view-transition-new(root) {
   }
 }
 
+@media print {
+  .lesson-scene > :not(:nth-child(2)),
+  .scene-end .scene-street {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .motion-only {
     display: none;
@@ -562,46 +569,128 @@ html.theme-change::view-transition-new(root) {
 }
 
 /* What should I do today? A city from edge to edge, under a sky that follows the clock. */
-body:has(.today-scene) {
+body:has(.scene) {
   overflow-x: clip;
 }
-.today-scene {
+.scene {
+  --pen: #eef3f7;
+  --robot: #1c2f4d;
+  --post: #8fa3bf;
   position: relative;
   width: 100vw;
-  margin: -2rem calc(50% - 50vw) -2rem;
+  margin: -2rem calc(50% - 50vw) 0;
   overflow: hidden;
+  background: linear-gradient(#060c1c, #142a52 70%, #274a7d);
 }
 @media (min-width: 40rem) {
-  .today-scene {
-    margin-block: -2.5rem;
+  .scene {
+    margin-top: -2.5rem;
   }
+}
+.today-scene {
+  margin-bottom: -2.5rem;
 }
 body:has(.today-scene) footer {
   margin-top: 0;
 }
-.today-dawn { background: linear-gradient(#33477a, #c9789a 55%, #ffc27a); }
-.today-day { background: linear-gradient(#3f8fd6, #a9dbf5 70%, #dff3fb); }
-.today-dusk { background: linear-gradient(#2a2b5e, #a8507a 60%, #f59a5b); }
-.today-night { background: linear-gradient(#060c1c, #142a52 70%, #274a7d); }
-.today-orb {
+[data-sky="dawn"] .scene { background: linear-gradient(#33477a, #c9789a 55%, #ffc27a); }
+[data-sky="day"] .scene {
+  --pen: #14233b;
+  --robot: #ffffff;
+  --post: #14233b;
+  background: linear-gradient(#3f8fd6, #a9dbf5 70%, #dff3fb);
+}
+[data-sky="dusk"] .scene { background: linear-gradient(#2a2b5e, #a8507a 60%, #f59a5b); }
+[data-sky="day"] .scene-stars { display: none; }
+[data-sky="dawn"] .scene-stars,
+[data-sky="dusk"] .scene-stars { opacity: 0.4; }
+.scene-orb {
   position: absolute;
   top: 9%;
   right: 9%;
   width: 4.5rem;
   height: 4.5rem;
   border-radius: 50%;
-  background: #ffe08a;
-  box-shadow: 0 0 60px 20px rgb(255 224 138 / 0.45);
-}
-.today-orb-night {
   background: #eef3f7;
   box-shadow: inset -14px -6px 0 #c3cfdb, 0 0 50px 12px rgb(238 243 247 / 0.25);
 }
-.today-orb-dawn,
-.today-orb-dusk {
+[data-sky="day"] .scene-orb {
+  background: #ffe08a;
+  box-shadow: 0 0 60px 20px rgb(255 224 138 / 0.45);
+}
+[data-sky="dawn"] .scene-orb,
+[data-sky="dusk"] .scene-orb {
   top: 48%;
   background: #ffb25e;
+  box-shadow: 0 0 60px 20px rgb(255 224 138 / 0.45);
 }
+
+/* The place where a lesson happens, and the street in front of it. */
+.lesson-scene {
+  margin-bottom: 2rem;
+  border-bottom: 2px solid var(--color-ink);
+}
+.scene-end {
+  width: auto;
+  margin: 1.5rem 0 0;
+  border: 2px solid var(--color-ink);
+  border-radius: 1rem;
+}
+.scene-street {
+  position: relative;
+  height: 11.5rem;
+  container-type: inline-size;
+}
+.scene-place {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  height: 9rem;
+  translate: -50% 0;
+  overflow: visible;
+}
+.scene-road {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1.5rem;
+  background: repeating-linear-gradient(90deg, #33486b 0 14px, transparent 14px 30px) 0 50% / 30px 2px repeat-x, #0b1526;
+}
+.scene-lamp {
+  position: absolute;
+  bottom: 1rem;
+  height: 4rem;
+  translate: -50% 0;
+}
+.scene-walk {
+  position: absolute;
+  bottom: 0.25rem;
+  translate: -50% 0;
+  animation: scene-walk 1.6s ease-in-out both;
+}
+.scene-here {
+  position: absolute;
+  bottom: 5.4rem;
+  width: 1.25rem;
+  margin-left: -0.625rem;
+}
+@media (min-width: 40rem) {
+  .scene-street { height: 15rem; }
+  .scene-place { height: 12.5rem; }
+  .scene-lamp { height: 5.25rem; }
+  .scene-here { bottom: 6.6rem; }
+}
+.scene-lamp-new { animation: scene-lamp 900ms steps(1) 300ms both; }
+.scene-smoke { animation: scene-smoke 4s ease-out infinite; }
+.scene-flag { animation: scene-flag 1.8s ease-in-out infinite; }
+.scene-beam { transform-origin: 180px 52px; animation: scene-beam 9s ease-in-out infinite; }
+.scene-hook { transform-origin: 256px 34px; animation: scene-hook 5s ease-in-out infinite; }
+.scene-hand { transform-origin: 180px 88px; animation: spin 12s steps(12) infinite; }
+@keyframes scene-walk { from { transform: translateX(var(--step)); } }
+@keyframes scene-lamp { 0%, 40% { filter: grayscale(1) brightness(0.5); } 20%, 60% { filter: none; } }
+@keyframes scene-smoke { to { transform: translate(18px, -42px); opacity: 0; } }
+@keyframes scene-flag { 50% { transform: skewY(3deg); } }
+@keyframes scene-beam { 50% { transform: rotate(-24deg); } }
+@keyframes scene-hook { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
 .today-cloud {
   position: absolute;
   left: -14rem;

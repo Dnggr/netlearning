@@ -180,3 +180,29 @@ export const parts = [
 ] as const;
 export const planCost = (picks: number[]) => parts.reduce((sum, p, i) => sum + (p.options[picks[i]]?.cost ?? 0), 0);
 export const planScore = (picks: number[]) => parts.filter((p, i) => p.options[picks[i]]?.ok).length;
+
+// ---- Train an AI ----
+// Each set of pictures the learner can show it, and what the AI then makes of four new things.
+export const lessonsForAi = [
+  { id: "red", name: "Red apples, marked: apple" },
+  { id: "green", name: "Green apples, marked: apple" },
+  { id: "tomato", name: "Tomatoes, marked: not an apple" },
+  { id: "ball", name: "Green balls, marked: not an apple" },
+] as const;
+export type AiLesson = (typeof lessonsForAi)[number]["id"];
+export const aiTests: { name: string; apple: boolean; color: string }[] = [
+  { name: "A red apple", apple: true, color: "#d8342b" },
+  { name: "A green apple", apple: true, color: "#6bb536" },
+  { name: "A tomato", apple: false, color: "#e2472f" },
+  { name: "A green ball", apple: false, color: "#3f9b4b" },
+];
+// What it says for each test: true for apple, false for not an apple.
+export function aiSays(shown: AiLesson[]): boolean[] {
+  const has = (id: AiLesson) => shown.includes(id);
+  return [
+    has("red"), // it has seen these
+    has("green"),
+    has("red") && !has("tomato"), // red and round, so an apple, unless it was told about tomatoes
+    has("green") && !has("ball"),
+  ];
+}

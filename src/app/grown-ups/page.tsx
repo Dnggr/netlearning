@@ -31,6 +31,10 @@ const missions: Record<string, { learns: string; ask: string[] }> = {
     learns: "Network shapes, LAN and WAN, ARP, VLANs, subnets, NAT, smart home devices, file permissions, scripts and loops, and planning a network from what people need.",
     ask: ["What is the one thing at home that would cut us all off if it broke?", "Should our smart things be on the guest Wi-Fi?", "Which chore would you write a script for?"],
   },
+  "explorer-world": {
+    learns: "A bonus: how email and search work, cookies and tracking, mobile masts, satellites and GPS, data centres, how AI learns and why it can be wrong, manipulative app design, and jobs in the field.",
+    ask: ["Which app plays the most tricks on you?", "How would you check something an AI told you?", "Which of our apps can see where we are?"],
+  },
 };
 
 const activities = [
@@ -57,7 +61,7 @@ export default function GrownUpsPage() {
         <h2 className="text-3xl sm:text-4xl">What to know first</h2>
         <ul className="mt-4 list-disc space-y-2 pl-6">
           <li>
-            There are {lessons} lessons in {modules.length} missions, about {duration(modules.reduce((sum, m) => sum + m.minutes, 0))} in all. Two or three short lessons a week takes roughly four months.
+            There are {lessons} lessons in {modules.length} missions, about {duration(modules.reduce((sum, m) => sum + m.minutes, 0))} in all. Two or three short lessons a week takes roughly five months.
           </li>
           <li>The text is kept at a primary school reading level, and an automatic check stops harder text from creeping in. New words are explained when tapped, and Read it to me reads a lesson aloud in browsers that have a voice.</li>
           <li>
@@ -65,7 +69,7 @@ export default function GrownUpsPage() {
             <Link href="/cases" className="font-bold underline underline-offset-4">
               Case files
             </Link>{" "}
-            are {cases.length} short mysteries that mix the missions together. They are the best way to see whether the ideas have sunk in. Ask your child to explain each clue to you. For a class, the{" "}
+            are {cases.length} short mysteries that mix the missions together. They are the best way to see whether the ideas have sunk in. There are hints, and a case that went wrong comes back a few days later. Ask your child to explain each clue to you. For a class, the{" "}
             <Link href="/teacher-pack" className="font-bold underline underline-offset-4">
               teacher pack
             </Link>{" "}
@@ -78,6 +82,13 @@ export default function GrownUpsPage() {
             </Link>{" "}
             asks five quick questions from lessons already finished. A few minutes on most days does more for memory than one long session.
           </li>
+          <li>
+            The{" "}
+            <Link href="/tips" className="font-bold underline underline-offset-4">
+              top tips
+            </Link>{" "}
+            print as a poster to put by the screen.
+          </li>
           <li>There are no accounts, adverts, chat or tracking. Progress stays in the browser. The names of sites and people in the exercises are made up.</li>
           <li>Mission 3 talks about strangers, blackmail with photos and bullying, calmly and without detail. You may want to do its last two lessons together.</li>
           <li>Nothing here teaches a child to break into real systems. The rule repeated throughout is to get permission first.</li>
@@ -85,7 +96,7 @@ export default function GrownUpsPage() {
       </section>
 
       <section className="mt-14">
-        <h2 className="text-3xl sm:text-4xl">The five missions</h2>
+        <h2 className="text-3xl sm:text-4xl">The six missions</h2>
         <ul className="mt-6 grid gap-6 md:grid-cols-2">
           {modules.map((m) => (
             <li key={m.slug} className="card p-5">
@@ -146,7 +157,7 @@ export default function GrownUpsPage() {
 
       <section className="mt-14 rounded-xl border-2 border-ink bg-surface p-6 shadow-[6px_6px_0_var(--color-pair-brown)]">
         <h2 className="text-3xl">Begin together</h2>
-        <p className="mt-2 mb-5 max-w-[58ch]">Sit side by side for the first lesson. After that, let them teach you. When all five quizzes are passed there is a certificate to print.</p>
+        <p className="mt-2 mb-5 max-w-[58ch]">Sit side by side for the first lesson. After that, let them teach you. When the first five quizzes are passed there is a certificate to print.</p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <Link className="btn" href={`/learn/${modules[0].slug}/${modules[0].lessons[0].slug}`} transitionTypes={["nav-forward"]}>
             Open lesson 1

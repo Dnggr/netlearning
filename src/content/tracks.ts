@@ -18,13 +18,18 @@ export const tracks: Track[] = [
     id: "junior",
     name: "Explorers",
     tagline: "Networks and staying safe, for ages 10 and up",
-    intro: "Five missions in short words, with a game in every lesson. Find out how the internet works, spot tricks, crack codes and defend a school. Great for grown-ups who are new to this, too.",
+    intro: "Six missions in short words, with a game in every lesson. Find out how the internet works, spot tricks, crack codes and defend a school. Great for grown-ups who are new to this, too.",
     color: "brown",
     groups: [
       {
         title: "The five missions",
         intro: "Go in order, one lesson at a time. Each one takes about five minutes. If you get stuck, tap a dotted word or press Read it to me.",
         modules: ["explorer-internet", "explorer-machines", "explorer-safety", "explorer-defenders", "explorer-builders"],
+      },
+      {
+        title: "Bonus mission",
+        intro: "Email, search, cookies, satellites and AI: the things you use each day. You do not need it for your certificate.",
+        modules: ["explorer-world"],
       },
     ],
   },
@@ -133,6 +138,7 @@ export const levels: Record<string, Level> = {
   "explorer-safety": "Beginner",
   "explorer-defenders": "Beginner",
   "explorer-builders": "Beginner",
+  "explorer-world": "Beginner",
 };
 
 export const trackOf = (slug: string) => tracks.find((t) => t.groups.some((g) => g.modules.includes(slug)));
@@ -145,6 +151,7 @@ const before: Record<string, string> = {
   "explorer-safety": "Nothing at all. You can do this mission first if you like.",
   "explorer-defenders": "The first three missions. This one uses what you found out there.",
   "explorer-builders": "Missions 1 and 2. This one puts what you know to work.",
+  "explorer-world": "Mission 1. The rest helps, too.",
   "linux-networking": "Linux from zero. The networking foundations (modules 1 to 6) explain the ideas that these commands show you.",
   "network-defence": "Cybersecurity basics. The later lessons also use the Linux command line and the networking foundations.",
   "linux-command-line": "Linux from zero.",

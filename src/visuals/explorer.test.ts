@@ -2,7 +2,7 @@
 // Plays the Explorers games: each puzzle must have an answer, and the numbers must match the lessons.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BUDGET, COINS, WORDS, attacks, bestCuts, cost, flood, holds, howLong, lag, notes, orders, parts, planCost, planScore, seconds, shields, shift, shortest, slice, trips, type ShieldId } from "./explorer.ts";
+import { aiSays, aiTests, type AiLesson, lessonsForAi, BUDGET, COINS, WORDS, attacks, bestCuts, cost, flood, holds, howLong, lag, notes, orders, parts, planCost, planScore, seconds, shields, shift, shortest, slice, trips, type ShieldId } from "./explorer.ts";
 
 test("secret notes: only one key turns each note back into words", () => {
   assert.equal(shift("CAT", 3), "FDW");
@@ -70,4 +70,14 @@ test("plan the library: a full score fits the budget, but the dearest parts do n
   assert.ok(planCost(good) <= BUDGET);
   assert.ok(planCost([1, 2, 1, 1, 1]) > BUDGET);
   for (const p of parts) assert.ok(p.options.some((o) => !o.ok), p.id);
+});
+
+test("train an AI: only the full set of examples gets all four right", () => {
+  const right = (shown: AiLesson[]) => aiSays(shown).filter((says, i) => says === aiTests[i].apple).length;
+  assert.equal(right(["red"]), 2);
+  assert.equal(right(["red", "green"]), 2);
+  assert.equal(right(["red", "green", "tomato"]), 3);
+  const all = lessonsForAi.map((l) => l.id);
+  assert.equal(right(all), 4);
+  for (const left of all) assert.ok(right(all.filter((id) => id !== left)) < 4, left);
 });

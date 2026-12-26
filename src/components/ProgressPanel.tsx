@@ -1,21 +1,19 @@
 "use client";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { DETECTIVE_CASES, isDetective, isExplorer, PASS } from "@/lib/awards";
 import { challenges } from "@/lab/challenges";
 import { readProgress, replaceProgress, useProgress, type Progress } from "@/lib/progress";
 import { useCourse, useLessons, usePaths } from "./Course";
 
 const FILE = "netlearning-progress.json";
-const PASS = 70;
-// How many Case files there are. The cases themselves stay out of this page; a test keeps this right.
-const CASES = 50;
 
 type Facts = { progress: Progress; lessons: number; total: number; passed: number; finished: (slug: string) => boolean };
 
 // Small rewards along the way. Each one names exactly what earns it.
 const awards: { name: string; how: string; color: string; earned: (facts: Facts) => boolean }[] = [
   { name: "First packet", how: "Finish your first lesson.", color: "orange", earned: (f) => f.lessons >= 1 },
-  { name: "Explorer", how: "Pass all five Explorers mission quizzes.", color: "brown", earned: (f) => ["explorer-internet", "explorer-machines", "explorer-safety", "explorer-defenders", "explorer-builders"].every((slug) => f.progress.quiz[slug] >= PASS) },
+  { name: "Explorer", how: "Pass the quizzes of the first five Explorers missions.", color: "brown", earned: (f) => isExplorer(f.progress) },
   { name: "Up and running", how: "Finish ten lessons.", color: "orange", earned: (f) => f.lessons >= 10 },
   { name: "Halfway there", how: "Finish half of all the lessons.", color: "orange", earned: (f) => f.lessons >= f.total / 2 },
   { name: "Solid foundations", how: "Finish the first six networking modules.", color: "orange", earned: (f) => ["how-networks-work", "the-layers", "addressing", "switching-and-routing", "services", "troubleshooting"].every(f.finished) },
@@ -25,7 +23,7 @@ const awards: { name: string; how: string; color: string; earned: (facts: Facts)
   { name: "Quiz regular", how: `Pass five module quizzes with ${PASS}% or more.`, color: "green", earned: (f) => f.passed >= 5 },
   { name: "Full marks", how: "Score 100% in any module quiz.", color: "green", earned: (f) => Object.entries(f.progress.quiz).some(([name, score]) => name !== "exam" && score === 100) },
   { name: "Lab builder", how: "Solve every challenge in the lab.", color: "brown", earned: (f) => challenges.every((c) => f.progress.done.includes(`lab/${c.slug}`)) },
-  { name: "Case closer", how: "Solve every Case file.", color: "blue", earned: (f) => f.progress.done.filter((id) => id.startsWith("case/")).length >= CASES },
+  { name: "Case closer", how: `Solve ${DETECTIVE_CASES} Case files.`, color: "blue", earned: (f) => isDetective(f.progress) },
   { name: "Under pressure", how: `Score ${PASS}% or more in the timed test.`, color: "brown", earned: (f) => f.progress.quiz.exam >= PASS },
   { name: "The whole course", how: "Finish every lesson.", color: "brown", earned: (f) => f.lessons >= f.total },
 ];

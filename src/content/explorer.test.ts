@@ -1,8 +1,8 @@
 // Run with: npm test
 // The Explorers path promises that a ten-year-old can read it alone. These tests hold it to that.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { DETECTIVE_CASES, EXPLORER_MISSIONS } from "../lib/awards.ts";
 import { grade, longestSentence, syllables } from "../lib/readability.ts";
 import { define, glossary } from "./glossary.ts";
 import { module1 } from "./module1.ts";
@@ -12,6 +12,9 @@ import { module27 } from "./module27.ts";
 import { module28 } from "./module28.ts";
 import { module29 } from "./module29.ts";
 import { cases } from "./cases.ts";
+import { hints } from "./hints.ts";
+import { tips } from "./tips.ts";
+import { module30 } from "./module30.ts";
 import { plain } from "./plain.ts";
 import { tracks } from "./tracks.ts";
 import type { Block, Lesson } from "./types.ts";
@@ -19,7 +22,7 @@ import type { Block, Lesson } from "./types.ts";
 const MAX_GRADE = 4; // a ten-year-old is in grade 4 or 5, so this leaves room for the new words
 const MAX_SENTENCE = 20; // words
 
-const missions = [module25, module26, module27, module28, module29];
+const missions = [module25, module26, module27, module28, module29, module30];
 const lessons = missions.flatMap((m) => m.lessons.map((l) => ({ at: `${m.slug}/${l.slug}`, lesson: l })));
 
 const strip = (text: string) => text.replace(/\*\*/g, "").replace(/`[^`]+`/g, "this");
@@ -79,7 +82,7 @@ test("every Explorers lesson has something to do and a deeper lesson to grow int
   }
 });
 
-test("the Explorers path comes first and holds exactly the five missions", () => {
+test("the Explorers path comes first and holds exactly the six missions", () => {
   assert.equal(tracks[0].id, "junior");
   assert.deepEqual(tracks[0].groups.flatMap((g) => g.modules), missions.map((m) => m.slug));
 });
@@ -100,5 +103,26 @@ test("every case file is easy to read, points at a real lesson and hides its ans
     const longest = cases.filter((c) => c[list].every((k, i) => i === c[key] || k.name.length < c[list][c[key]].name.length));
     assert.ok(longest.length <= cases.length / 2, `the right ${key} is the longest choice in ${longest.map((c) => c.slug)}`);
   }
-  assert.match(readFileSync(new URL("../components/ProgressPanel.tsx", import.meta.url), "utf8"), new RegExp(`CASES = ${cases.length};`));
+});
+
+test("every case has a hint that points at a real clue and does not give the answer away", () => {
+  assert.deepEqual(Object.keys(hints).sort(), cases.map((c) => c.slug).sort());
+  for (const c of cases) {
+    const [clue, think] = hints[c.slug];
+    assert.ok(c.clues[clue], c.slug);
+    assert.ok(longestSentence(think) <= MAX_SENTENCE && /[?.]$/.test(think), c.slug);
+    assert.ok(!think.toLowerCase().includes(c.causes[c.cause].name.toLowerCase()), c.slug);
+  }
+});
+
+test("the tips are short and easy, and none is said twice", () => {
+  const all = tips.flatMap((group) => group.list);
+  assert.equal(new Set(all).size, all.length);
+  assert.deepEqual(all.filter((tip) => longestSentence(tip) > 16), []);
+  assert.ok(grade(all.join(" ")) <= MAX_GRADE);
+});
+
+test("the certificates can be earned: the missions exist and there are enough cases", () => {
+  for (const slug of EXPLORER_MISSIONS) assert.ok(missions.some((m) => m.slug === slug), slug);
+  assert.ok(cases.length >= DETECTIVE_CASES);
 });

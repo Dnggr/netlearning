@@ -572,3 +572,78 @@ export const KidJobSort = () => (
     ]}
   />
 );
+
+// ---- Mission 7 ----
+
+export const KidSquash = () => (
+  <SortGame
+    prompt="Can you squash it a lot?"
+    choices={["Yes, a lot", "Hardly at all"]}
+    items={[
+      { name: "A A A A A A A A A A", answer: 0, why: "Just say: 10 A. That is much less to send." },
+      { name: "K 7 Q 2 Z 9 B 4 X 1", answer: 1, why: "No two are the same. There is nothing to say in a shorter way." },
+      { name: "A picture of a white wall", answer: 0, why: "It is white, white, white, all the way. You can say that in a few words." },
+      { name: "A file that is zipped already", answer: 1, why: "All the easy bits are gone. You can not squash it twice." },
+      { name: "A song that goes la la la la la la la la", answer: 0, why: "It says the same thing over and over: 8 la." },
+      { name: "A secret message in good code", answer: 1, why: "Good code looks like a jumble, so nothing repeats. Squash it first, and then lock it." },
+    ]}
+  />
+);
+
+export const KidChecksum = () => (
+  <SortGame
+    prompt="Add up the first three numbers. Does the sum fit?"
+    choices={["The sum fits", "It broke on the way"]}
+    items={[
+      { name: "2, 4, 1 and the sum is 7", answer: 0, why: "2 and 4 and 1 make 7. All good!" },
+      { name: "5, 5, 3 and the sum is 12", answer: 1, why: "That makes 13. Some of it changed on the way, so bin it and ask again." },
+      { name: "6, 0, 3 and the sum is 9", answer: 0, why: "6 and 0 and 3 make 9. It got here in one piece." },
+      { name: "1, 8, 8 and the sum is 7", answer: 1, why: "That makes 17. The 1 fell off the sum! The sum can break too." },
+      { name: "They sent 1, 2, 3. You got 3, 2, 1 and the sum is 6", answer: 0, why: "Sneaky! The sum fits, but two numbers swapped places. Real checks use harder maths to catch this." },
+    ]}
+  />
+);
+
+export const KidSpeedSort = () => (
+  <SortGame
+    prompt="Which number do you look at?"
+    choices={["Download", "Upload", "Ping"]}
+    items={[
+      { name: "A film takes ages to start", answer: 0, why: "The film comes to you. That is download." },
+      { name: "In the call, they say that your face is a blur", answer: 1, why: "Your face goes out from you. That is upload." },
+      { name: "You jump in the game, and it happens a second later", answer: 2, why: "The trip there and back takes too long. That is ping." },
+      { name: "It takes an hour to send 40 photos to Gran", answer: 1, why: "The photos leave your home. In many homes, upload is much slower than download." },
+      { name: "A big update comes in very slowly", answer: 0, why: "It comes in, so it is download." },
+      { name: "The voice in a call comes late, and you both talk at once", answer: 2, why: "The words take too long to get there. That is a high ping." },
+    ]}
+  />
+);
+
+export const KidIncidentOrder = () => (
+  <OrderGame
+    prompt="A worm is in the school! What do you do? Put the steps in order."
+    done="Well done! The school is back, and safer than before."
+    steps={[
+      { name: "See it and tell the team", why: "A fast call saves the day. No one can help if they do not know." },
+      { name: "Take the bad computers off the network", why: "Now the worm can not crawl on." },
+      { name: "Find how it got in, and clean it all out", why: "Shut the hole too, or it will come back." },
+      { name: "Bring the files back from the backup", why: "Only when all is clean. If not, you lose the good copy too." },
+      { name: "Sit down and ask: what can we do better", why: "That is how you turn a bad day into a good lesson." },
+    ]}
+  />
+);
+
+export const KidStoryOrder = () => (
+  <OrderGame
+    prompt="Which came first? Put the story in order."
+    done="You just told the story of the internet, from 1969 to your pocket!"
+    steps={[
+      { name: "Two computers far apart say LO", why: "That was in 1969." },
+      { name: "The first email from one computer to the next", why: "That was in 1971. The man who sent it picked the @ sign." },
+      { name: "All the networks agree to speak TCP/IP", why: "That was in 1983. Now they could all join up." },
+      { name: "The first web page goes up", why: "That was about 1991. It was a page about the web." },
+      { name: "Wi-Fi gets its first set of rules", why: "That was in 1997. No more wires for laptops!" },
+      { name: "Phones with big touch screens and apps", why: "They took off from 2007. Now the net is in your pocket." },
+    ]}
+  />
+);

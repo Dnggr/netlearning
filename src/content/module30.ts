@@ -216,7 +216,7 @@ export const module30: Module = {
         "Do you have to be great at maths? It helps a bit. But it helps more to ask good questions, to keep trying, and to write down what you find. You did all of that in the Case files.",
         "You do not have to wait. Draw your home network. Learn some Linux. Write a small script. Keep a notebook of things you fixed. One day, that notebook could help you get a job.",
         { real: "Many countries have free cyber games for young people. Ask your teacher to look for one near you." },
-        "That is the end of the bonus mission. What a trip! Now go and teach one thing you know to someone else. It is the best way to learn it for good.",
+        "That is the end of Mission 6. What a trip! There is one more bonus mission, on pictures, films and speed. Now go and teach one thing you know to someone else. It is the best way to learn it for good.",
       ],
       tricks: [
         "Keep a fix-it notebook: what broke, why, and what you did.",

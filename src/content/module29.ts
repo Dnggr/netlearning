@@ -281,7 +281,7 @@ export const module29: Module = {
         { visual: "kid-library" },
         "Did it all work the first time? If not, that is fine. Real builders draw it, test it and fix it, over and over. It is much cheaper to make mistakes on paper!",
         "You did it, Explorer. You began with two cups and a string. Now you can plan a network for a whole building and keep it safe.",
-        "Take the last quiz. If you have passed all five, go and print your certificate. Then try the Case files, where real mysteries wait for you. There is a bonus mission as well. After that, pick your next path: Networking, Linux or Cybersecurity. You are ready.",
+        "Take the last quiz. If you have passed all five, go and print your certificate. Then try the Case files, where real mysteries wait for you. There are two bonus missions as well. After that, pick your next path: Networking, Linux or Cybersecurity. You are ready.",
         { away: "Draw a plan of your home on a big sheet of paper. Put in the router, the cables and each thing that is online. Circle the one thing that would hurt most if it broke. Is there a spare?" },
       ],
       tricks: [

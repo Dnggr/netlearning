@@ -206,3 +206,32 @@ export function aiSays(shown: AiLesson[]): boolean[] {
     has("green") && !has("ball"),
   ];
 }
+
+// ---- Pixels ----
+export const PICTURE = ["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"];
+export const rowsRight = (on: boolean[][]) => PICTURE.filter((row, r) => [...row].every((bit, c) => (bit === "1") === on[r][c])).length;
+
+// ---- The film and its jar ----
+// How much film the internet brings each second. The Wi-Fi drops out in seconds 5 and 6.
+export const FILM_SUPPLY = [3, 3, 3, 3, 0, 0, 3, 3, 3, 3];
+export const filmSizes = [
+  { name: "Small picture", need: 1 },
+  { name: "Sharp picture", need: 3 },
+  { name: "Huge picture", need: 5 },
+];
+// Fill the jar for `wait` seconds, then play. True for each second that plays, false for a stop.
+export function playFilm(wait: number, need: number): boolean[] {
+  let jar = wait * FILM_SUPPLY[0];
+  return FILM_SUPPLY.map((more) => {
+    jar += more;
+    if (jar < need) return false;
+    jar -= need;
+    return true;
+  });
+}
+
+// ---- Wi-Fi channels ----
+// Six flats, two to a floor. Flats clash when they share a wall or a floor and a channel.
+export const CHANNELS = [1, 6, 11];
+export const FLAT_PAIRS: [number, number][] = [[0, 1], [2, 3], [4, 5], [0, 2], [2, 4], [1, 3], [3, 5]];
+export const clashes = (flats: number[]) => FLAT_PAIRS.filter(([a, b]) => flats[a] === flats[b]);

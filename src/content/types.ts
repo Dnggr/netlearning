@@ -191,7 +191,15 @@ export type VisualKey =
   | "kid-cloud-sort"
   | "kid-fair-sort"
   | "kid-job-sort"
-  | "kid-train-ai";
+  | "kid-train-ai"
+  | "kid-pixels"
+  | "kid-squash"
+  | "kid-buffer"
+  | "kid-checksum"
+  | "kid-speed-sort"
+  | "kid-channels"
+  | "kid-incident-order"
+  | "kid-story-order";
 
 export type Question = { q: string; options: string[]; answer: number; why: string };
 

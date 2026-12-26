@@ -195,6 +195,14 @@ const visuals: Record<VisualKey, ComponentType> = {
   "kid-fair-sort": dynamic(() => import("./explorerGames").then((m) => m.KidFairSort)),
   "kid-job-sort": dynamic(() => import("./explorerGames").then((m) => m.KidJobSort)),
   "kid-train-ai": dynamic(() => import("./TrainAi").then((m) => m.TrainAi)),
+  "kid-pixels": dynamic(() => import("./explorerMedia").then((m) => m.Pixels)),
+  "kid-squash": dynamic(() => import("./explorerGames").then((m) => m.KidSquash)),
+  "kid-buffer": dynamic(() => import("./explorerMedia").then((m) => m.FilmJar)),
+  "kid-checksum": dynamic(() => import("./explorerGames").then((m) => m.KidChecksum)),
+  "kid-speed-sort": dynamic(() => import("./explorerGames").then((m) => m.KidSpeedSort)),
+  "kid-channels": dynamic(() => import("./explorerMedia").then((m) => m.Channels)),
+  "kid-incident-order": dynamic(() => import("./explorerGames").then((m) => m.KidIncidentOrder)),
+  "kid-story-order": dynamic(() => import("./explorerGames").then((m) => m.KidStoryOrder)),
 };
 
 export function Visual({ name }: { name: VisualKey }) {

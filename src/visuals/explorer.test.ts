@@ -2,7 +2,7 @@
 // Plays the Explorers games: each puzzle must have an answer, and the numbers must match the lessons.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { aiSays, aiTests, type AiLesson, lessonsForAi, BUDGET, COINS, WORDS, attacks, bestCuts, cost, flood, holds, howLong, lag, notes, orders, parts, planCost, planScore, seconds, shields, shift, shortest, slice, trips, type ShieldId } from "./explorer.ts";
+import { clashes, FLAT_PAIRS, PICTURE, playFilm, rowsRight, aiSays, aiTests, type AiLesson, lessonsForAi, BUDGET, COINS, WORDS, attacks, bestCuts, cost, flood, holds, howLong, lag, notes, orders, parts, planCost, planScore, seconds, shields, shift, shortest, slice, trips, type ShieldId } from "./explorer.ts";
 
 test("secret notes: only one key turns each note back into words", () => {
   assert.equal(shift("CAT", 3), "FDW");
@@ -80,4 +80,25 @@ test("train an AI: only the full set of examples gets all four right", () => {
   const all = lessonsForAi.map((l) => l.id);
   assert.equal(right(all), 4);
   for (const left of all) assert.ok(right(all.filter((id) => id !== left)) < 4, left);
+});
+
+test("pixels: only the right squares finish the picture", () => {
+  const right = PICTURE.map((row) => [...row].map((bit) => bit === "1"));
+  assert.equal(rowsRight(right), PICTURE.length);
+  assert.equal(new Set(PICTURE.map((row) => row.length)).size, 1);
+  assert.equal(rowsRight(right.map((row) => row.map((on, c) => (c === 0 ? !on : on)))), 0);
+  assert.equal(rowsRight(right.map((row) => row.map(() => false))), 0);
+});
+
+test("the film: a jar hides a gap, a small picture needs none, and a huge one always stops", () => {
+  const stops = (wait: number, need: number) => playFilm(wait, need).filter((ok) => !ok).length;
+  assert.equal(stops(0, 1), 0);
+  assert.equal(stops(0, 3), 2);
+  assert.equal(stops(2, 3), 0);
+  for (const wait of [0, 2, 4]) assert.ok(stops(wait, 5) > 0, `wait ${wait}`);
+});
+
+test("channels: all the same clashes at every wall, and a mix has no clash", () => {
+  assert.equal(clashes([6, 6, 6, 6, 6, 6]).length, FLAT_PAIRS.length);
+  assert.equal(clashes([1, 6, 6, 11, 11, 1]).length, 0);
 });

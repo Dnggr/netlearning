@@ -6,12 +6,12 @@ Learn networking, Linux and cybersecurity by doing, starting from age ten. Every
 
 | Track | Modules | Covers |
 | --- | --- | --- |
-| Explorers | 25 to 30, shown as Missions 1 to 6 | For ages 10 and up: how the internet works, inside the machines, staying safe online, codes and cyber detectives, building your own network, and a bonus on email, search, cookies, satellites and AI. Short words and a game in every lesson |
+| Explorers | 25 to 31, shown as Missions 1 to 7 | For ages 10 and up: how the internet works, inside the machines, staying safe online, codes and cyber detectives, building your own network, and two bonus missions on email, search, AI, pictures, films and speed. Short words and a game in every lesson |
 | Networking | 1 to 18 | How networks work, the layers, addressing and subnetting, switching and routing, Wi-Fi, services, troubleshooting, packet captures, a CCNA track and a capstone project |
 | Linux | 19, 22, 23, 24 and 14 | The terminal, files and permissions, then command line power tools, running a server (SSH keys, users, disk space, cron, backups), shell scripting and Linux networking, practised in a simulated shell |
 | Cybersecurity | 20 and 21 | What security protects, passwords and MFA, phishing, malware, encryption, then firewalls, hardening, logs and how attacks unfold |
 
-Also: a Start here page, a page for parents and teachers, two printable certificates, a teacher pack of printable worksheets with an answer key, 50 Case files to solve with hints and a review of the ones missed, a page of printable tips, a Daily five of quick questions, a button that reads lessons aloud, a glossary of over 300 words (tap a dotted word in any lesson to see its meaning), search, module quizzes, a timed test, a router lab and a progress page. Three themes: Daylight, Server room and Terminal.
+Also: a Start here page, a page for parents and teachers, two printable certificates, a teacher pack of printable worksheets with an answer key, 62 Case files to solve with hints and a review of the ones missed, a page of printable tips, a Daily five of quick questions, a button that reads lessons aloud, a glossary of over 300 words (tap a dotted word in any lesson to see its meaning), search, module quizzes, a timed test, a router lab and a progress page. Three themes: Daylight, Server room and Terminal.
 
 The security lessons are defensive. Only ever test systems you own or have written permission to test.
 

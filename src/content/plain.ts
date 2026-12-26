@@ -200,4 +200,13 @@ export const plain: Record<string, string> = {
   "explorer-world/how-ai-learns": "An AI learns from lots of examples. It only knows what it was shown, and it can be wrong.",
   "explorer-world/tricks-in-the-app": "Some screens are made to trick you into more time or more money. Once you can see the trick, it is easy to say no.",
   "explorer-world/jobs-for-explorers": "Lots of people do this for a job. You can start now, with a notebook and good questions.",
+
+  "explorer-media/how-pictures-travel": "A picture is made of tiny squares. Each square is a number for a colour, so a wire can carry it.",
+  "explorer-media/squash-it": "Say things that repeat in a shorter way, and the file gets small. Photos can lose a tiny bit, but words can not.",
+  "explorer-media/films-that-never-stop": "You get a film bit by bit, and keep a few spare seconds in a jar. If the jar runs dry, the film stops.",
+  "explorer-media/lost-and-broken": "The sender adds up the numbers and sends the sum too. If the sum does not fit, some of it broke, so it is sent again.",
+  "explorer-media/how-fast-is-fast": "Download is what comes in. Upload is what goes out. Ping is how long one trip there and back takes.",
+  "explorer-media/share-the-air": "All the Wi-Fi near you shares the same air. Homes next door should use different channels.",
+  "explorer-media/a-very-bad-day": "When something bad happens: tell someone, stop the spread, clean it, bring it back, and learn from it.",
+  "explorer-media/story-of-the-internet": "The internet began in 1969 with two letters. The web came later, and it is just one thing that uses the internet.",
 };

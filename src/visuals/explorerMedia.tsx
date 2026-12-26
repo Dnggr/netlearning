@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Burst } from "@/components/Burst";
-import { CHANNELS, clashes, filmSizes, PICTURE, playFilm, rowsRight } from "./explorer";
+import { CHANNELS, clashes, filmSizes, PICTURE, playFilm, QR_CORNERS, rowsRight, scanCode } from "./explorer";
 
 // The three toys of Mission 7. The rules are in explorer.ts.
 
@@ -137,6 +137,51 @@ export function Channels() {
         {bad.length ? `${bad.length} ${bad.length === 1 ? "pair" : "pairs"} of neighbours still share a channel.` : "All clear! All six homes can talk at once."}
         {!bad.length && <Burst />}
       </p>
+    </div>
+  );
+}
+
+const TILES = Array.from({ length: 25 }, (_, i) => i);
+// Which of the 25 small squares in a tile are dark. It only looks like a code: it holds no link.
+const dark = (tile: number, x: number, y: number) =>
+  QR_CORNERS.includes(tile) ? x === 0 || x === 4 || y === 0 || y === 4 || (x === 2 && y === 2) : ((tile * 25 + y * 5 + x + 1) * 7919) % 101 % 2 === 0;
+
+// Put mud on a square code and see when the camera gives up.
+export function MuddyCode() {
+  const [dirty, setDirty] = useState<number[]>([]);
+  const result = scanCode(dirty);
+  return (
+    <div>
+      <p className="font-bold">Tap to put mud on the code. How much can it take?</p>
+      <div className="mt-4 grid w-full max-w-xs grid-cols-5 border-8 border-white bg-white outline-2 outline-ink">
+        {TILES.map((tile) => (
+          <button
+            key={tile}
+            aria-pressed={dirty.includes(tile)}
+            aria-label={`Mud on row ${Math.floor(tile / 5) + 1}, tile ${(tile % 5) + 1}${QR_CORNERS.includes(tile) ? ", a big corner square" : ""}`}
+            className="relative aspect-square cursor-pointer focus-visible:z-10"
+            onClick={() => setDirty(dirty.includes(tile) ? dirty.filter((t) => t !== tile) : [...dirty, tile])}
+          >
+            <svg viewBox="0 0 5 5" className="block h-full w-full" shapeRendering="crispEdges" aria-hidden>
+              {TILES.map((n) => dark(tile, n % 5, Math.floor(n / 5)) && <rect key={n} x={n % 5} y={Math.floor(n / 5)} width={1} height={1} fill="#14233b" />)}
+              {dirty.includes(tile) && <rect width={5} height={5} fill="#8a5a33" />}
+            </svg>
+          </button>
+        ))}
+      </div>
+      <p role="status" className="mt-4 min-h-[5em]">
+        <strong>{result === "reads" ? "Beep! It still reads." : "No beep."}</strong>{" "}
+        {result === "lost"
+          ? "A big corner square is gone, so the camera can not tell where the code is or which way is up."
+          : result === "full"
+            ? "Too much is lost. Even the spare bits can not fill the gaps."
+            : dirty.length === 0
+              ? "Now make it dirty."
+              : `${dirty.length} ${dirty.length === 1 ? "tile is" : "tiles are"} gone. The spare bits fill the gaps.`}
+      </p>
+      <button className="btn btn-quiet mt-2" onClick={() => setDirty([])}>
+        Wash it
+      </button>
     </div>
   );
 }

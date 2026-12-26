@@ -199,7 +199,10 @@ export type VisualKey =
   | "kid-speed-sort"
   | "kid-channels"
   | "kid-incident-order"
-  | "kid-story-order";
+  | "kid-story-order"
+  | "kid-passkey-order"
+  | "kid-close-sort"
+  | "kid-muddy-code";
 
 export type Question = { q: string; options: string[]; answer: number; why: string };
 

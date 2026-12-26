@@ -32,11 +32,11 @@ const missions: Record<string, { learns: string; ask: string[] }> = {
     ask: ["What is the one thing at home that would cut us all off if it broke?", "Should our smart things be on the guest Wi-Fi?", "Which chore would you write a script for?"],
   },
   "explorer-world": {
-    learns: "A bonus: how email and search work, cookies and tracking, mobile masts, satellites and GPS, data centres, how AI learns and why it can be wrong, manipulative app design, and jobs in the field.",
+    learns: "A bonus: how email and search work, cookies and tracking, mobile masts, satellites and GPS, data centres, how AI learns and why it can be wrong, manipulative app design, passkeys, tap to pay and Bluetooth, and jobs in the field.",
     ask: ["Which app plays the most tricks on you?", "How would you check something an AI told you?", "Which of our apps can see where we are?"],
   },
   "explorer-media": {
-    learns: "A second bonus: how pictures become numbers, compression, streaming and buffering, error checking, what a speed test means, Wi-Fi channels, what to do after an attack, and how the internet began.",
+    learns: "A second bonus: how pictures become numbers, compression, streaming and buffering, error checking, what a speed test means, Wi-Fi channels, QR codes, what to do after an attack, and how the internet began.",
     ask: ["Can you explain our speed test to me?", "What is our plan if a tablet gets a virus?", "Why does a film stop to load?"],
   },
 };
@@ -126,6 +126,13 @@ export default function GrownUpsPage() {
 
       <section className="mt-14 max-w-3xl">
         <h2 className="text-3xl sm:text-4xl">Five activities away from the screen</h2>
+        <p className="mt-3">
+          These are for you to lead. There are more on the{" "}
+          <Link href="/activities" className="font-bold underline underline-offset-4">
+            activities page
+          </Link>
+          , written for children to follow on their own and ready to print.
+        </p>
         <div className="mt-6 space-y-3">
           {activities.map((a) => (
             <details key={a.title} className="rounded-lg border-2 border-ink bg-surface">

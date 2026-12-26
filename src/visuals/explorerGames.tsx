@@ -647,3 +647,34 @@ export const KidStoryOrder = () => (
     ]}
   />
 );
+
+// ---- Added to Missions 6 and 7 ----
+
+export const KidPasskeyOrder = () => (
+  <OrderGame
+    prompt="You log in with a passkey. Put the steps in order."
+    done="You are in, and no secret ever left your tablet!"
+    steps={[
+      { name: "You tap: log in", why: "The site gets ready to test you." },
+      { name: "The site sends a puzzle, a new one each time", why: "An old answer is no use to a thief." },
+      { name: "Your tablet checks the name of the site", why: "On a fake site, it stops right here." },
+      { name: "You show your finger, your face or your PIN", why: "That stays on the tablet. It just unlocks the key." },
+      { name: "The tablet solves the puzzle with its secret key", why: "It sends the answer, not the key." },
+      { name: "The site checks the answer and lets you in", why: "It has the open half, so it can tell that the answer is right." },
+    ]}
+  />
+);
+
+export const KidCloseSort = () => (
+  <SortGame
+    prompt="Which kind of waves would you use?"
+    choices={["Tap (a few cm)", "Bluetooth (one room)", "Wi-Fi (the whole home)"]}
+    items={[
+      { name: "Pay for a snack with a card", answer: 0, why: "You want it to work only when you hold it close. No one can do it from the next street." },
+      { name: "Hear a song in headphones with no wire", answer: 1, why: "It is just from your pocket to your ears, and it saves the battery." },
+      { name: "See a film on a tablet in bed", answer: 2, why: "A film is big, and the router is a few rooms away." },
+      { name: "Open the gate at the train with a card", answer: 0, why: "Tap and go. It must know that you are right there." },
+      { name: "Join a game pad to a console on the shelf", answer: 1, why: "It is in the same room, and it sends just a few tiny packets." },
+    ]}
+  />
+);

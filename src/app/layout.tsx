@@ -34,6 +34,7 @@ const footer = [
       { href: "/lab", label: "The network lab" },
       { href: "/cases", label: "Case files" },
       { href: "/daily", label: "Daily five" },
+      { href: "/activities", label: "Activities" },
       { href: "/tips", label: "Top tips" },
       { href: "/teacher-pack", label: "Teacher pack" },
       { href: "/exam", label: "Test yourself" },

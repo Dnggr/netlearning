@@ -1,0 +1,232 @@
+// Things to make and play away from the screen, for the activities page. Each one prints on a
+// sheet of its own. Written at the same reading level as the Explorers lessons.
+export type Activity = {
+  slug: string;
+  title: string;
+  time: string;
+  who: string;
+  need: string[];
+  // A code to read or a table of words to use.
+  code?: string[];
+  grid?: string[][];
+  steps: string[];
+  ask: string;
+  answer: string;
+  // The Explorers lesson it goes with: "module/lesson".
+  lesson: string;
+};
+
+export const activities: Activity[] = [
+  {
+    slug: "bead-name",
+    title: "Your name in beads",
+    time: "20 minutes",
+    who: "1 or more",
+    need: ["Beads in two colours", "String", "Paper and a pen"],
+    steps: [
+      "Pick one colour to be 1 and the other to be 0.",
+      "Give each letter a number: A is 1, B is 2, and so on up to Z, which is 26.",
+      "Turn each number into five bits. The bits are worth 16, 8, 4, 2 and 1. So C is 3, and that is 00011.",
+      "Put five beads on the string for each letter. Tie a knot after each one.",
+      "Give it to a friend. Can they read your name?",
+    ],
+    ask: "How many letters could you make if you had just four beads for each?",
+    answer: "Just 16, as four bits can make 16 different patterns. That is not enough for A to Z. So you need five.",
+    lesson: "explorer-machines/ones-and-zeros",
+  },
+  {
+    slug: "secret-picture",
+    title: "The secret picture",
+    time: "10 minutes",
+    who: "1 or more",
+    need: ["Squared paper", "A pencil"],
+    code: ["00111100", "01000010", "10100101", "10000001", "10100101", "10011001", "01000010", "00111100"],
+    steps: [
+      "Draw a box that is 8 squares wide and 8 squares tall.",
+      "Read the code one row at a time, from the left.",
+      "For each 1, colour in the square. For each 0, leave it blank.",
+      "Hold it far away and look. What is it?",
+      "Now make a picture of your own, and write the code for a friend.",
+    ],
+    ask: "What did you draw? And what would you need to make it look less blocky?",
+    answer: "It is a smiling face! To make it less blocky you need more and smaller squares. That means a longer code, so the file gets bigger.",
+    lesson: "explorer-media/how-pictures-travel",
+  },
+  {
+    slug: "stop-the-waves",
+    title: "What stops the waves?",
+    time: "20 minutes",
+    who: "2, with a grown-up's phone",
+    need: ["A phone with Wi-Fi", "A tin with a lid, or some kitchen foil", "A thick book, a towel and a big bottle of water", "Paper and a pen"],
+    steps: [
+      "Stand still in one spot, a few rooms away from the router. Write down how many Wi-Fi bars you see.",
+      "Guess first! Which thing will stop the waves the best?",
+      "Hide the phone behind the book for ten seconds. Look at the bars as you take it out, and write them down.",
+      "Do the same with the towel, the water and the foil. Keep the phone dry.",
+      "Do it all once more. Did you get the same?",
+    ],
+    ask: "Why must you stand in the same spot each time?",
+    answer: "If you change two things at once, you do not know which one did it. Metal should stop the waves best. Water stops some, and a towel hardly any.",
+    lesson: "explorer-internet/wires-and-waves",
+  },
+  {
+    slug: "cup-phone",
+    title: "The cup phone",
+    time: "15 minutes",
+    who: "2, or 3 for the spy",
+    need: ["Two paper cups", "A long piece of string", "A sharp pencil and a grown-up to make the holes"],
+    steps: [
+      "Make a small hole in the bottom of each cup. Push the string in and tie a knot inside.",
+      "Walk apart until the string is tight. One talks and the other listens.",
+      "Now let the string hang loose. What do you hear?",
+      "Make it tight again. Have someone pinch the string in the middle.",
+      "Tie a third cup to the middle of the string. Can a spy listen in?",
+    ],
+    ask: "Your string is the cable. What did the pinch and the spy teach you?",
+    answer: "If the cable is hurt, not one word gets by. And a spy on the line can hear it all, so the talk has to be in code.",
+    lesson: "explorer-defenders/sneaky-wifi",
+  },
+  {
+    slug: "crack-it",
+    title: "Crack the secret note",
+    time: "15 minutes",
+    who: "1 or more",
+    need: ["Paper and a pencil"],
+    code: ["PHHW DW WKH", "ROG WUHH", "EULQJ FDNH"],
+    steps: [
+      "You found this note! Each letter was moved along the alphabet by the same number of steps.",
+      "Write A to Z in a line, so that you can count back.",
+      "Look for a short word. WKH has three letters. Which word of three letters do we use the most?",
+      "Try it: how many steps back from W to T? Do the same for K and H.",
+      "Now use the same number of steps for the whole note.",
+    ],
+    ask: "What does it say? And why is this code not safe?",
+    answer: "Move back 3 steps: MEET AT THE OLD TREE. BRING CAKE. There are just 25 keys to try, so a computer can crack it at once.",
+    lesson: "explorer-defenders/secret-codes",
+  },
+  {
+    slug: "dice-words",
+    title: "Roll a password",
+    time: "10 minutes",
+    who: "1 or more",
+    need: ["Two dice", "Paper and a pen"],
+    grid: [
+      ["", "1", "2", "3", "4", "5", "6"],
+      ["1", "frog", "cake", "moon", "sock", "tree", "jam"],
+      ["2", "bell", "duck", "rain", "hat", "gold", "soup"],
+      ["3", "kite", "bus", "lamp", "goat", "sand", "pie"],
+      ["4", "drum", "leaf", "crab", "ship", "milk", "star"],
+      ["5", "fox", "gate", "plum", "snow", "tent", "key"],
+      ["6", "bear", "shoe", "corn", "wolf", "ring", "tea"],
+    ],
+    steps: [
+      "Roll both dice. The first one picks the row. The other one picks the column.",
+      "Write down the word. Do it five times.",
+      "Say the five words out loud. Make up a silly story with all of them, so that they stick.",
+      "Hide the paper. Can you still say them? Try again at bedtime.",
+    ],
+    ask: "Why use dice? Why not just pick five words that you like?",
+    answer: "People pick words that others can guess, such as a pet. Dice do not. This list is small and all can see it, so it is just for play. For a real one, use a password manager or a list with thousands of words.",
+    lesson: "explorer-safety/strong-passwords",
+  },
+  {
+    slug: "catch-the-change",
+    title: "Catch the change",
+    time: "10 minutes",
+    who: "3",
+    need: ["Paper and a pen"],
+    steps: [
+      "One of you is the sender. Write down four small numbers. Add them up and write the sum at the end.",
+      "Pass the paper to the noise. The noise may change one number, or leave it as it is.",
+      "The last player adds it up. Shout: fine! or: broken!",
+      "Swap jobs and play five rounds.",
+      "Now the noise may change two numbers. Can they fool the sum?",
+    ],
+    ask: "How did the noise fool you with two changes?",
+    answer: "Make one number bigger by 1 and the other smaller by 1. The sum stays the same! Real networks use harder maths to catch most of that.",
+    lesson: "explorer-media/lost-and-broken",
+  },
+  {
+    slug: "hub-or-switch",
+    title: "Hub or switch?",
+    time: "15 minutes",
+    who: "5 or more",
+    need: ["Slips of paper", "A pen for each player"],
+    steps: [
+      "Sit in a ring. One player in the middle is the box. The rest write notes with a name on top.",
+      "Round 1: the box is a hub. It reads each note out loud to all.",
+      "Round 2: the box is a switch. It looks at the name and hands the note to just that player.",
+      "Count how many notes you can send in one minute in each round.",
+    ],
+    ask: "Which round was fast, and which one kept your secrets?",
+    answer: "The switch, both times. With a hub, all must wait and all can hear. That is why no one buys hubs any more.",
+    lesson: "explorer-machines/the-clever-switch",
+  },
+  {
+    slug: "clap-storm",
+    title: "The clap storm",
+    time: "5 minutes",
+    who: "6 or more",
+    need: ["Your hands", "A room where you can be loud"],
+    steps: [
+      "Stand in a ring. The rule is: when a player next to you claps, you clap once.",
+      "One player claps once. What happens? Say stop when it gets too loud!",
+      "Now break the ring. Two players turn away and do not listen to each other.",
+      "Make a new rule: do not clap for the one who just clapped for you. One player claps once. What happens now?",
+    ],
+    ask: "Why did it never end in the ring?",
+    answer: "Each clap came back round and set off more. In a network that is a loop, and it can stop the whole school. Good switches find the loop and shut one link.",
+    lesson: "explorer-builders/shapes",
+  },
+  {
+    slug: "string-gps",
+    title: "Find the treasure with string",
+    time: "20 minutes",
+    who: "2",
+    need: ["A big sheet of paper", "Three bits of string", "Two pencils", "Tape"],
+    steps: [
+      "Draw three stars, far apart, near the edges of the paper. Do not put them all in one line. These are your satellites.",
+      "Player 1 thinks of a spot for the treasure. Cut one string for each star, just as long as the way from that star to the spot.",
+      "Player 2 did not look! They hold the first string on its star, pull it tight, and draw a ring round it.",
+      "Do the same with the next star. How many places could the treasure be in?",
+      "Now use the last string. Mark the place where all three rings meet.",
+    ],
+    ask: "Why are two strings not enough?",
+    answer: "Two rings cross in two places. The third one tells you which is right. A phone needs four satellites, as it must work out the time as well.",
+    lesson: "explorer-world/masts-and-satellites",
+  },
+  {
+    slug: "be-the-ai",
+    title: "Be the AI",
+    time: "15 minutes",
+    who: "2 or more",
+    need: ["20 small things from your home, such as spoons, toys and socks"],
+    steps: [
+      "The teacher thinks of a secret rule, such as: it is soft. Do not say it!",
+      "Show six things, one by one. For each one, just say yes or no.",
+      "Now the AI has to guess yes or no for the next six things.",
+      "Let the AI say what it thinks the rule is. Is it right?",
+      "Play again. This time, the teacher shows only red things. What does the AI learn now?",
+    ],
+    ask: "What went wrong when all of the things were red?",
+    answer: "The AI may think that red is the rule. It was not silly. It just did not see a good mix. That is how bias gets in.",
+    lesson: "explorer-world/how-ai-learns",
+  },
+  {
+    slug: "tablet-drill",
+    title: "The bad day drill",
+    time: "15 minutes",
+    who: "The whole family",
+    need: ["A tablet or a phone", "A clock", "Paper and a pen"],
+    steps: [
+      "One of you calls out: a red box says that my files are locked! It is just a drill. Start the clock.",
+      "Who do you tell? Go and tell them.",
+      "Turn off the Wi-Fi on the tablet. Do you know how?",
+      "Say where your backup is. Say which password you would change first, but do not say the password.",
+      "Stop the clock. Write down what was hard, and fix one thing today.",
+    ],
+    ask: "Which password should you change first, and on what device?",
+    answer: "Email comes first, as it can reset all the rest. Do it on some other device, not on the one with the trouble.",
+    lesson: "explorer-media/a-very-bad-day",
+  },
+];

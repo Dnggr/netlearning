@@ -170,6 +170,33 @@ export const module31: Module = {
       },
     },
     {
+      slug: "square-codes",
+      title: "Inside a square code",
+      deeper: "security-basics/phishing",
+      body: [
+        "You see them on posters, food and parcels: a square full of little black squares. It is called a **QR code**. What does it say?",
+        "Most of the time, it is just a link! Black is 1 and white is 0. Your camera reads the squares and turns them back into letters. You know how that works from the secret picture.",
+        "Look for the big squares in three of the corners. They tell the camera: here is the code, and this way is up. So you can scan it from any side.",
+        "Now for the clever part. Some of the squares are spare. They let the camera work out what is lost. Try it! How much mud can this one take?",
+        { visual: "kid-muddy-code" },
+        "In a good code, about 3 in 10 squares can be lost, and it still works. That is why some shops can put a small picture in the middle of theirs.",
+        { warn: "You can not read a square code with your eyes. So you do not know where it goes! A crook can stick a new one on top. Scan it, read the link that pops up, and only then tap." },
+        { wow: "The QR code was made in Japan in 1994, to keep track of car parts. The team wanted a code that could be read very fast. QR is short for Quick Response." },
+        { away: "Go on a code hunt at the shops. Where do you find them? For each one ask: who put it there, and could someone have put a new one on top?" },
+      ],
+      tricks: [
+        "A square code is a link in disguise. Treat it like one.",
+        "Feel the edge: is it a sticker on top of the real one?",
+        "If a code asks for money or a password, stop and ask someone.",
+      ],
+      check: {
+        q: "What are the three big corner squares for?",
+        options: ["They look nice", "They show the camera where the code is and which way is up", "They hold your name", "They stop thieves"],
+        answer: 1,
+        why: "That is why you can scan it upside down and it still works.",
+      },
+    },
+    {
       slug: "a-very-bad-day",
       title: "What to do on a very bad day",
       deeper: "network-defence/responding-and-careers",
@@ -235,6 +262,7 @@ export const module31: Module = {
     { q: "Which three Wi-Fi channels stay fully apart on the 2.4 kind?", options: ["1, 6 and 11", "1, 2 and 3", "5, 6 and 7", "10, 20 and 30"], answer: 0, why: "The ones in between run into each other. These three do not." },
     { q: "Why do you stop the spread before you clean?", options: ["If not, it can come back from the next computer", "It is more fun that way", "To save power", "So that no one finds out about it"], answer: 0, why: "Plug the hole in the boat first. Then scoop out the water." },
     { q: "What is the web?", options: ["One thing that runs on the internet", "Just a new name for the whole internet", "A kind of cable", "A trap made by a spider"], answer: 0, why: "The internet is the roads. Web pages, email and games all drive on them." },
+    { q: "A square code has some mud on it, but it still works. Why?", options: ["It has spare bits that fill the gaps", "The camera can see through the mud", "Mud is a kind of ink", "The code cleans itself"], answer: 0, why: "Up to about 3 in 10 squares can be lost. The spare bits let the camera work out the rest." },
   ],
   tips: [
     "Films, photos and songs are all just numbers. Once you see that, it is not magic any more.",

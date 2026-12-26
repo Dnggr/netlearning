@@ -10,6 +10,8 @@ const FILE = "netlearning-progress.json";
 
 type Facts = { progress: Progress; lessons: number; total: number; passed: number; finished: (slug: string) => boolean };
 
+const HANDS_ON = 6;
+
 // Small rewards along the way. Each one names exactly what earns it.
 const awards: { name: string; how: string; color: string; earned: (facts: Facts) => boolean }[] = [
   { name: "First packet", how: "Finish your first lesson.", color: "orange", earned: (f) => f.lessons >= 1 },
@@ -24,6 +26,7 @@ const awards: { name: string; how: string; color: string; earned: (facts: Facts)
   { name: "Full marks", how: "Score 100% in any module quiz.", color: "green", earned: (f) => Object.entries(f.progress.quiz).some(([name, score]) => name !== "exam" && score === 100) },
   { name: "Lab builder", how: "Solve every challenge in the lab.", color: "brown", earned: (f) => challenges.every((c) => f.progress.done.includes(`lab/${c.slug}`)) },
   { name: "Case closer", how: `Solve ${DETECTIVE_CASES} Case files.`, color: "blue", earned: (f) => isDetective(f.progress) },
+  { name: "Hands on", how: `Do ${HANDS_ON} activities away from the screen.`, color: "green", earned: (f) => f.progress.done.filter((id) => id.startsWith("activity/")).length >= HANDS_ON },
   { name: "Under pressure", how: `Score ${PASS}% or more in the timed test.`, color: "brown", earned: (f) => f.progress.quiz.exam >= PASS },
   { name: "The whole course", how: "Finish every lesson.", color: "brown", earned: (f) => f.lessons >= f.total },
 ];

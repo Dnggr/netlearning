@@ -203,6 +203,9 @@ const visuals: Record<VisualKey, ComponentType> = {
   "kid-channels": dynamic(() => import("./explorerMedia").then((m) => m.Channels)),
   "kid-incident-order": dynamic(() => import("./explorerGames").then((m) => m.KidIncidentOrder)),
   "kid-story-order": dynamic(() => import("./explorerGames").then((m) => m.KidStoryOrder)),
+  "kid-passkey-order": dynamic(() => import("./explorerGames").then((m) => m.KidPasskeyOrder)),
+  "kid-close-sort": dynamic(() => import("./explorerGames").then((m) => m.KidCloseSort)),
+  "kid-muddy-code": dynamic(() => import("./explorerMedia").then((m) => m.MuddyCode)),
 };
 
 export function Visual({ name }: { name: VisualKey }) {

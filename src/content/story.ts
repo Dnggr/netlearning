@@ -1,7 +1,7 @@
 // The story that runs through the Explorers missions. Ping the robot looks after a city whose lights
 // have gone out. Each mission is one place in it. Each lesson opens with some trouble there, and ends
 // with how the learner put it right. The trouble never gives away the answer to the quick check.
-export type PlaceId = "post" | "workshop" | "castle" | "tower" | "site" | "harbour" | "cinema" | "clock" | "racks" | "desk" | "watch";
+export type PlaceId = "post" | "workshop" | "castle" | "tower" | "site" | "harbour" | "cinema" | "clock" | "racks" | "desk" | "watch" | "home" | "school" | "bakery" | "library" | "zoo";
 
 type Mission = {
   place: PlaceId;

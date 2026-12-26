@@ -169,6 +169,9 @@ export function labelOf(slug: string, number: number) {
   return mission < 0 ? `Module ${number}` : `Mission ${mission + 1}`;
 }
 
+// The same word inside a sentence: "the mission quiz", "the module quiz".
+export const kindOf = (slug: string) => (labelOf(slug, 0).startsWith("Mission") ? "mission" : "module");
+
 const byLevel: Record<Level, string> = {
   Beginner: "Nothing at all. This module starts from zero.",
   Intermediate: "The beginner modules of this subject.",

@@ -4,6 +4,8 @@ import { challenges } from "@/lab/challenges";
 import { useProgress } from "@/lib/progress";
 import { wires, wireStyle } from "@/lib/wire";
 import { useCourse, useLessons, useNextLesson, usePaths } from "./Course";
+import { Made } from "./ActivityArt";
+import { Ping } from "./Scene";
 import { TrackArt } from "./TrackArt";
 
 // Sends the learner on from the lesson they finished last.
@@ -37,7 +39,7 @@ export function TrackCards() {
             <TrackArt track={track.id} />
             <h3 className="mt-4 text-3xl">{track.name}</h3>
             <p className="mt-1 font-bold">{track.tagline}</p>
-            <p className="mt-2 flex-1 text-base">{track.intro}</p>
+            <p className="mt-2 hidden flex-1 text-base sm:block">{track.intro}</p>
             <p className="mt-4 text-base text-muted">
               {modules.length} modules, {lessons.length} lessons
             </p>
@@ -63,6 +65,64 @@ export function TrackCards() {
           </article>
         );
       })}
+    </div>
+  );
+}
+
+// Two ways into the parts that are played, not read.
+export function Doors({ cases, activities }: { cases: number; activities: number }) {
+  const { done } = useProgress();
+  const count = (kind: string) => done.filter((id) => id.startsWith(`${kind}/`)).length;
+  return (
+    <div className="grid gap-6 md:grid-cols-2">
+      <Link href="/cases" transitionTypes={["nav-forward"]} className="card door door-cases">
+        <svg viewBox="0 0 400 150" className="block w-full" aria-hidden>
+          <path d="M70 48 205 34 330 62" fill="none" stroke="#d43d2a" strokeWidth={3} />
+          {[
+            [40, 30, -6, "#4d8df0"],
+            [172, 18, 4, "#ffd35c"],
+            [300, 42, 7, "#2e9b57"],
+          ].map(([x, y, turn, fill]) => (
+            <g key={x} className="door-card" transform={`rotate(${turn} ${x} ${y})`} stroke="#0b1526" strokeWidth={3}>
+              <path d={`M${x} ${y}h62v78h-62z`} fill="#f3efe4" />
+              <path d={`M${Number(x) + 7} ${Number(y) + 7}h48v48h-48z`} fill={String(fill)} />
+              <text x={Number(x) + 31} y={Number(y) + 45} textAnchor="middle" fontSize={34} fontWeight={700} fill="#0b1526" stroke="none">
+                ?
+              </text>
+            </g>
+          ))}
+          <g className="door-ping" transform="translate(222 44)">
+            <Ping happy={false} detective size={104} />
+          </g>
+        </svg>
+        <span className="door-text">
+          <h3 className="text-3xl">Case files</h3>
+          <span className="mt-1 block">Something is wrong, and they need a detective. Search the room and find out what.</span>
+          <strong className="mt-2 block">
+            {count("case")} of {cases} solved
+          </strong>
+        </span>
+      </Link>
+      <Link href="/activities" transitionTypes={["nav-forward"]} className="card door door-den">
+        <svg viewBox="0 0 400 150" className="block w-full" aria-hidden>
+          <path d="M0 132h400v12H0z" fill="#5a3a22" stroke="#0b1526" strokeWidth={3} />
+          {["bead-name", "snack-trap", "dice-words"].map((slug, i) => (
+            <g key={slug} className="door-card" transform={`translate(${70 + i * 105} 130)`}>
+              <Made slug={slug} built={1} />
+            </g>
+          ))}
+          <g className="door-ping" transform="translate(322 44)">
+            <Ping happy size={84} />
+          </g>
+        </svg>
+        <span className="door-text">
+          <h3 className="text-3xl">Activities</h3>
+          <span className="mt-1 block">Screens off! Make phones from cups and crack notes with a pen, for real.</span>
+          <strong className="mt-2 block">
+            {count("activity")} of {activities} done
+          </strong>
+        </span>
+      </Link>
     </div>
   );
 }

@@ -53,7 +53,8 @@ export function Ping({ happy, detective, className, size }: { happy: boolean; de
 
 // Each place stands on the ground at y=200 and keeps to the middle of a 360 wide drawing, so that a phone shows all
 // of it. `lit` runs from 0 to 1: the windows come on one after another as the lessons there are finished.
-export function PlaceArt({ place, lit }: { place: PlaceId; lit: number }) {
+// `at` puts it inside another drawing.
+export function PlaceArt({ place, lit, at }: { place: PlaceId; lit: number; at?: { x: number; y: number; width: number } }) {
   const DARK = "#33486b";
   // A row or block of windows. They come on from the first to the last.
   const panes = (spots: number[][], w: number, h: number, rx = 2) => spots.map(([x, y], i) => <rect key={`${x},${y}`} x={x} y={y} width={w} height={h} rx={rx} fill={lit > 0 && i < Math.ceil(lit * spots.length) ? "#ffd35c" : DARK} />);
@@ -222,7 +223,7 @@ export function PlaceArt({ place, lit }: { place: PlaceId; lit: number }) {
     ),
   };
   return (
-    <svg viewBox="0 0 360 200" className="scene-place" aria-hidden>
+    <svg viewBox="0 0 360 200" className={at ? undefined : "scene-place"} {...at} height={at && (at.width * 200) / 360} aria-hidden>
       {art[place]()}
     </svg>
   );

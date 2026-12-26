@@ -1,35 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { DETECTIVE_CASES, isDetective, isExplorer, PASS } from "@/lib/awards";
+import { awards, earnedAwards } from "@/lib/awardList";
 import { challenges } from "@/lab/challenges";
-import { readProgress, replaceProgress, useProgress, type Progress } from "@/lib/progress";
+import { readProgress, replaceProgress, useProgress } from "@/lib/progress";
+import { AwardMark } from "./AwardMark";
 import { useCourse, useLessons, usePaths } from "./Course";
 
 const FILE = "netlearning-progress.json";
-
-type Facts = { progress: Progress; lessons: number; total: number; passed: number; finished: (slug: string) => boolean };
-
-const HANDS_ON = 6;
-
-// Small rewards along the way. Each one names exactly what earns it.
-const awards: { name: string; how: string; color: string; earned: (facts: Facts) => boolean }[] = [
-  { name: "First packet", how: "Finish your first lesson.", color: "orange", earned: (f) => f.lessons >= 1 },
-  { name: "Explorer", how: "Pass the quizzes of the first five Explorers missions.", color: "brown", earned: (f) => isExplorer(f.progress) },
-  { name: "Up and running", how: "Finish ten lessons.", color: "orange", earned: (f) => f.lessons >= 10 },
-  { name: "Halfway there", how: "Finish half of all the lessons.", color: "orange", earned: (f) => f.lessons >= f.total / 2 },
-  { name: "Solid foundations", how: "Finish the first six networking modules.", color: "orange", earned: (f) => ["how-networks-work", "the-layers", "addressing", "switching-and-routing", "services", "troubleshooting"].every(f.finished) },
-  { name: "At home in the terminal", how: "Finish Linux from zero.", color: "green", earned: (f) => f.finished("linux-basics") },
-  { name: "Hard target", how: "Finish Cybersecurity basics.", color: "blue", earned: (f) => f.finished("security-basics") },
-  { name: "Defender", how: "Finish Attacks and defences.", color: "blue", earned: (f) => f.finished("network-defence") },
-  { name: "Quiz regular", how: `Pass five module quizzes with ${PASS}% or more.`, color: "green", earned: (f) => f.passed >= 5 },
-  { name: "Full marks", how: "Score 100% in any module quiz.", color: "green", earned: (f) => Object.entries(f.progress.quiz).some(([name, score]) => name !== "exam" && score === 100) },
-  { name: "Lab builder", how: "Solve every challenge in the lab.", color: "brown", earned: (f) => challenges.every((c) => f.progress.done.includes(`lab/${c.slug}`)) },
-  { name: "Case closer", how: `Solve ${DETECTIVE_CASES} Case files.`, color: "blue", earned: (f) => isDetective(f.progress) },
-  { name: "Hands on", how: `Do ${HANDS_ON} activities away from the screen.`, color: "green", earned: (f) => f.progress.done.filter((id) => id.startsWith("activity/")).length >= HANDS_ON },
-  { name: "Under pressure", how: `Score ${PASS}% or more in the timed test.`, color: "brown", earned: (f) => f.progress.quiz.exam >= PASS },
-  { name: "The whole course", how: "Finish every lesson.", color: "brown", earned: (f) => f.lessons >= f.total },
-];
 
 export function ProgressPanel() {
   const progress = useProgress();
@@ -45,9 +23,11 @@ export function ProgressPanel() {
   const total = all.length;
   const lessonsDone = all.filter((lesson) => done.includes(lesson.id)).length;
   const quizzesTaken = course.filter((m) => quiz[m.slug] !== undefined).length;
-  const finished = (slug: string) => course.find((m) => m.slug === slug)?.lessons.every((l) => done.includes(`${slug}/${l.slug}`)) ?? false;
-  const facts: Facts = { progress, lessons: lessonsDone, total, passed: course.filter((m) => quiz[m.slug] >= PASS).length, finished };
-  const earned = awards.filter((award) => award.earned(facts)).length;
+  const earned = earnedAwards(
+    progress,
+    course,
+    challenges.map((c) => c.slug),
+  ).map((a) => a.name);
 
   const save = () => {
     const blob = new Blob([JSON.stringify(readProgress())], { type: "application/json" });
@@ -72,7 +52,7 @@ export function ProgressPanel() {
   };
 
   return (
-    <div className="max-w-2xl space-y-10">
+    <div className="space-y-12">
       <section>
         <p className="text-xl">
           <strong className="font-mono text-3xl">{lessonsDone}</strong> of {total} lessons done, and {quizzesTaken} of {course.length} quizzes taken.
@@ -85,18 +65,14 @@ export function ProgressPanel() {
       <section>
         <h2 className="text-3xl">Awards</h2>
         <p className="mt-2 text-muted">
-          {earned} of {awards.length} earned.
+          {earned.length} of {awards.length} earned.
         </p>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {awards.map((award) => {
-            const mine = award.earned(facts);
+            const mine = earned.includes(award.name);
             return (
               <li key={award.name} className={`flex items-center gap-3 rounded-xl border-2 px-4 py-3 ${mine ? "border-ink bg-surface shadow-[4px_4px_0_var(--color-ink)]" : "border-dashed border-line"}`}>
-                <span className={`grid h-10 w-10 flex-none place-items-center rounded-full border-2 ${mine ? "pop border-ink" : "border-line"}`} style={mine ? { background: `var(--color-pair-${award.color})` } : undefined} aria-hidden>
-                  <svg viewBox="0 0 20 20" className={`h-5 w-5 ${mine ? "text-white" : "text-line"}`} fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
-                    <path d={mine ? "M4 10.5l4 4 8-9" : "M6 9V6.5a4 4 0 0 1 8 0V9M4.5 9h11v8h-11z"} strokeWidth={mine ? 3 : 2} />
-                  </svg>
-                </span>
+                <AwardMark color={mine ? award.color : undefined} />
                 <span>
                   <strong className="block">
                     {award.name}
@@ -110,47 +86,48 @@ export function ProgressPanel() {
         </ul>
       </section>
 
-      {paths.map(({ track, modules, lessons }) => {
-        const count = lessons.filter((lesson) => done.includes(lesson.id)).length;
-        return (
-          <section key={track.id}>
-            <h2 className="text-3xl">{track.name}</h2>
-            <div className="mt-3 flex items-center gap-3">
-              <div className="h-3 flex-1 overflow-hidden rounded-full border-2 border-ink bg-panel" role="img" aria-label={`${count} of ${lessons.length} ${track.name} lessons done`}>
-                <div className="h-full transition-[width] duration-700" style={{ width: `${(count / lessons.length) * 100}%`, background: `var(--color-pair-${track.color})` }} />
+      <div className="grid gap-x-12 gap-y-10 lg:grid-cols-2">
+        {paths.map(({ track, modules, lessons }) => {
+          const count = lessons.filter((lesson) => done.includes(lesson.id)).length;
+          return (
+            <section key={track.id}>
+              <h2 className="text-3xl">{track.name}</h2>
+              <div className="mt-3 flex items-center gap-3">
+                <div className="h-3 flex-1 overflow-hidden rounded-full border-2 border-ink bg-panel" role="img" aria-label={`${count} of ${lessons.length} ${track.name} lessons done`}>
+                  <div className="h-full transition-[width] duration-700" style={{ width: `${(count / lessons.length) * 100}%`, background: `var(--color-pair-${track.color})` }} />
+                </div>
+                <span className="font-mono font-bold whitespace-nowrap">
+                  {count}/{lessons.length}
+                </span>
               </div>
-              <span className="font-mono font-bold whitespace-nowrap">
-                {count}/{lessons.length}
-              </span>
-            </div>
-            <ul className="mt-4 space-y-1.5">
-              {modules.map((m) => {
-                const n = m.lessons.filter((l) => done.includes(`${m.slug}/${l.slug}`)).length;
-                return (
-                  <li key={m.slug} className="flex items-center gap-3 text-base">
-                    <span className={`led ${n === m.lessons.length ? "led-on" : ""}`} aria-hidden />
-                    <Link href={`/learn/${m.slug}`} className="flex-1 underline-offset-4 hover:underline">
-                      {m.title}
-                    </Link>
-                    <span className="font-mono text-muted">
-                      {n}/{m.lessons.length}
-                    </span>
-                    <span className="w-12 text-right font-mono text-muted" title="Best quiz score">
-                      {quiz[m.slug] !== undefined ? `${quiz[m.slug]}%` : "--"}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        );
-      })}
+              <ul className="mt-4 space-y-1.5">
+                {modules.map((m) => {
+                  const n = m.lessons.filter((l) => done.includes(`${m.slug}/${l.slug}`)).length;
+                  return (
+                    <li key={m.slug} className="flex items-center gap-3 text-base">
+                      <span className={`led ${n === m.lessons.length ? "led-on" : ""}`} aria-hidden />
+                      <Link href={`/learn/${m.slug}`} className="flex-1 underline-offset-4 hover:underline">
+                        {m.title}
+                      </Link>
+                      <span className="font-mono text-muted">
+                        {n}/{m.lessons.length}
+                      </span>
+                      <span className="w-12 text-right font-mono text-muted" title="Best quiz score">
+                        {quiz[m.slug] !== undefined ? `${quiz[m.slug]}%` : "--"}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
 
-      <section>
+      <section className="max-w-2xl">
         <h2 className="text-3xl">Move your progress to another browser</h2>
         <p className="mt-3 max-w-[60ch] text-xl">
-          Your progress is kept in this browser only. Clearing your browsing history erases it, and your phone knows nothing about what you
-          did on a laptop. Save a copy and you can carry it anywhere.
+          Your progress is kept in this browser only. Clearing your browsing history erases it, and your phone knows nothing about what you did on a laptop. Save a copy and you can carry it anywhere.
         </p>
 
         <div className="card mt-5 p-5">
@@ -200,13 +177,7 @@ export function ProgressPanel() {
           <label className="mt-4 block font-bold" htmlFor="code">
             Or paste a code
           </label>
-          <textarea
-            id="code"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            rows={3}
-            className="mt-1 w-full rounded-lg border-2 border-ink bg-surface p-3 font-mono text-base"
-          />
+          <textarea id="code" value={code} onChange={(e) => setCode(e.target.value)} rows={3} className="mt-1 w-full rounded-lg border-2 border-ink bg-surface p-3 font-mono text-base" />
           <button className="btn mt-2" disabled={!code.trim()} onClick={() => load(code, "the code")}>
             Load it
           </button>

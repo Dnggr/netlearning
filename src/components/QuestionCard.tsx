@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { Question } from "@/content/types";
 import { rich } from "@/lib/rich";
+import { play } from "@/lib/sound";
 
 // retry: a wrong pick hides the answer and offers another go (lesson checks).
 // Without it the right answer is revealed and the card locks (quizzes).
@@ -32,6 +33,7 @@ export function QuestionCard({
               disabled={picked !== null}
               onClick={() => {
                 setPicked(i);
+                play(i === question.answer ? "right" : "wrong");
                 onAnswer?.(i === question.answer, i);
               }}
               className={`rounded-lg border-2 bg-surface px-4 py-3 text-left transition-transform ${border} ${picked === null ? "cursor-pointer hover:translate-x-1 hover:border-ink" : ""}`}

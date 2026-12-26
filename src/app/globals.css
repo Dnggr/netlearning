@@ -331,7 +331,7 @@ h3 {
   .to-top {
     position: fixed;
     right: 1rem;
-    bottom: 1rem;
+    bottom: calc(1rem + var(--tabs));
     z-index: 30;
     display: grid;
     width: 3rem;
@@ -387,7 +387,7 @@ h3 {
     height: 9px;
     border-radius: 2px;
     border: 1.5px solid var(--color-ink);
-    animation: burst 1000ms ease-out forwards;
+    animation: burst 1100ms cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
   }
 }
 
@@ -430,7 +430,8 @@ h3 {
 }
 @keyframes burst {
   from { transform: rotate(var(--angle)) translateX(0) scale(1); opacity: 1; }
-  to { transform: rotate(var(--angle)) translateX(var(--reach)) scale(0.4); opacity: 0; }
+  40% { opacity: 1; }
+  to { transform: rotate(var(--angle)) translateX(var(--reach)) rotate(var(--spin)) scale(0.4); opacity: 0; }
 }
 
 /* Page changes. A link that goes deeper brings the new page in from the right, and a link
@@ -570,6 +571,229 @@ html.theme-change::view-transition-new(root) {
   summary {
     padding-block: 0.5rem;
   }
+}
+
+/* The menu at the foot of a phone or a tablet. --tabs is how much room it takes. */
+:root {
+  --tabs: 0px;
+}
+@media (max-width: 63.99rem) and (min-height: 26rem) {
+  :root {
+    --tabs: calc(3.75rem + env(safe-area-inset-bottom));
+  }
+}
+@media screen {
+  body {
+    padding-bottom: var(--tabs);
+  }
+}
+.site-tabs {
+  view-transition-name: site-tabs;
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 20;
+  height: var(--tabs);
+  border-top: 2px solid var(--color-ink);
+  background: var(--color-surface);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@media (max-width: 63.99rem) {
+  .site-tabs {
+    display: flex;
+    justify-content: center;
+  }
+}
+/* A phone on its side has no height to spare, so there the menu is just the last thing on the page. */
+@media (max-height: 25.99rem) {
+  .site-tabs {
+    position: static;
+    height: 3.75rem;
+  }
+}
+.site-tab {
+  display: flex;
+  flex: 1;
+  max-width: 9rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  border-top: 4px solid transparent;
+  padding-bottom: 4px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.site-tab svg { transition: transform 200ms cubic-bezier(0.2, 1.6, 0.4, 1); }
+.site-tab:active svg { transform: scale(0.8); }
+.site-tab[aria-current] { border-color: var(--color-pair-orange); background: var(--color-panel); }
+.site-tab[aria-current] svg { transform: translateY(-1px) scale(1.12); }
+
+/* An award that has just been earned. */
+.award-toast {
+  position: fixed;
+  top: 5.25rem;
+  right: 1rem;
+  left: 1rem;
+  z-index: 40;
+  max-width: 24rem;
+  margin-left: auto;
+  pointer-events: none;
+}
+.award-card {
+  pointer-events: auto;
+  animation: award 700ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes award { from { transform: translateY(-9rem) rotate(-3deg); } }
+
+/* The street at the top of the home page. */
+.home-scene { border-bottom: 2px solid var(--color-ink); }
+.home-ground {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1.5rem;
+  border-top: 3px solid #0b1526;
+  background: #33486b;
+}
+.home-scene > .relative { padding-bottom: calc(1.5rem - 2px); }
+.home-bubble {
+  position: relative;
+  flex: 1;
+  border: 2px solid var(--color-ink);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  padding: 0.75rem 1rem 1rem;
+}
+.home-bubble::before {
+  content: "";
+  position: absolute;
+  bottom: 1.75rem;
+  left: -0.6rem;
+  width: 1rem;
+  height: 1rem;
+  rotate: 45deg;
+  border: solid var(--color-ink);
+  border-width: 0 0 2px 2px;
+  background: var(--color-surface);
+}
+.home-packet { offset-rotate: 0deg; transition: offset-distance 1.7s ease-in-out; }
+.home-ring { animation: home-ring 1.4s ease-out infinite; }
+@keyframes home-ring { from { r: 14px; opacity: 1; } to { r: 34px; opacity: 0; } }
+
+/* The two doors on the home page, to the detective's wall and to the den. */
+.door {
+  --pen: #0b1526;
+  --robot: #ffffff;
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+}
+.door-cases { background: radial-gradient(#7d4f2b 1.5px, transparent 2px) 0 0 / 13px 11px, #a9713f; }
+.door-den { background: repeating-linear-gradient(90deg, transparent 0 58px, rgb(11 21 38 / 0.16) 58px 61px), #8a6f9e; }
+.door-text {
+  flex: 1;
+  border-top: 2px solid var(--color-ink);
+  background: var(--color-surface);
+  padding: 1rem 1.25rem 1.25rem;
+}
+.door-card,
+.door-ping { transition: translate 260ms cubic-bezier(0.2, 1.6, 0.4, 1); }
+.door:hover .door-card { translate: 0 -5px; }
+.door:hover .door-ping { translate: 0 -10px; }
+
+/* Courses: one path at a time, picked with tabs that stand on a line. */
+.path-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.path-tab {
+  border: 2px solid var(--color-ink);
+  border-top: 0.6rem solid var(--track);
+  border-radius: 0.6rem;
+  background: var(--color-surface);
+  padding: 0.5rem 0.9rem 0.6rem;
+  transition: transform 140ms;
+}
+.path-tab:hover { transform: translateY(-3px); }
+.path-tab[aria-current] { background: var(--color-ink); color: var(--color-on-ink); }
+.path:not([hidden]) { animation: rise 420ms ease-out both; }
+@media (min-width: 48rem) {
+  .path-tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: 4px solid var(--color-ink);
+  }
+  .path-tab {
+    border-bottom: 0;
+    border-radius: 0.6rem 0.6rem 0 0;
+  }
+}
+
+/* A case that has not been opened yet: a folder with its number on the tab. */
+.folder { display: flex; padding-top: 1.35rem; }
+.folder-card {
+  position: relative;
+  display: flex;
+  width: 100%;
+  cursor: pointer;
+  flex-direction: column;
+  border: 2px solid var(--color-ink);
+  border-radius: 0 0.75rem 0.75rem;
+  background: var(--color-surface);
+  padding: 1rem 1.1rem;
+  text-align: left;
+  box-shadow: 5px 5px 0 var(--color-ink);
+  transition: transform 160ms, box-shadow 160ms;
+}
+.folder-tab {
+  position: absolute;
+  bottom: 100%;
+  left: -2px;
+  border: 2px solid var(--color-ink);
+  border-bottom: 0;
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--color-pair-orange);
+  color: var(--color-on-orange);
+  padding: 0 0.9rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.folder[data-area="cyber"] .folder-tab { background: var(--color-pair-blue); color: var(--color-on-blue); }
+.folder-card:hover { transform: translateY(-5px) rotate(-0.6deg); box-shadow: 7px 10px 0 var(--color-ink); }
+.folder-card:active { transform: translateY(2px); box-shadow: 2px 2px 0 var(--color-ink); }
+.folder-stamp {
+  rotate: -4deg;
+  border: 3px double var(--color-pair-green);
+  border-radius: 0.3rem;
+  padding: 0 0.6rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+/* A lesson in the list of a module: the whole row is the link. */
+.lesson-row {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  border: 2px solid transparent;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-weight: 700;
+  transition: transform 120ms, background-color 120ms;
+}
+.lesson-row:hover { transform: translateX(4px); background: var(--color-surface); text-decoration: underline; text-underline-offset: 4px; }
+.lesson-next { border-color: var(--color-ink); background: var(--color-surface); box-shadow: 3px 3px 0 var(--track, var(--color-pair-orange)); }
+
+.quiz-streak {
+  display: inline-block;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-pair-orange);
+  color: var(--color-on-orange);
+  padding: 0 0.9rem;
+  font-weight: 700;
+  animation: pop 420ms cubic-bezier(0.2, 1.8, 0.4, 1);
 }
 
 /* What should I do today? A city from edge to edge, under a sky that follows the clock. */

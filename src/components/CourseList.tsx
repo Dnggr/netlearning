@@ -1,12 +1,14 @@
 "use client";
 import { kindOf } from "@/content/tracks";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import type { OutlineModule } from "@/content/types";
 import { challenges } from "@/lab/challenges";
+import { useHash } from "@/lib/hash";
 import { useProgress } from "@/lib/progress";
 import { duration } from "@/lib/time";
 import { wires, wireStyle } from "@/lib/wire";
-import { useCourse, usePaths } from "./Course";
+import { useCourse, useNextLesson, usePaths } from "./Course";
 import { LessonList } from "./LessonList";
 import { TrackArt } from "./TrackArt";
 
@@ -58,59 +60,48 @@ export function CourseList() {
   const course = useCourse();
   const paths = usePaths();
   const { done, quiz } = useProgress();
+  const hash = useHash();
+  const { started, next } = useNextLesson();
+  // The one in the address, or else the one that the learner is on.
+  const shown = (paths.find((p) => p.track.id === hash) ?? paths.find((p) => started && p.lessons.some((l) => l.id === next?.id)) ?? paths[0]).track;
   const solved = challenges.filter((c) => done.includes(`lab/${c.slug}`)).length;
 
   return (
     <>
-      {/* The ways in. Each jumps to its own part of the page. */}
-      <nav aria-label="Subjects" className="mb-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {paths.map(({ track, modules, lessons }) => {
+      {/* One path at a time. The address says which, so that a link such as /courses#linux opens it. */}
+      <nav aria-label="Subjects" className="path-tabs">
+        {paths.map(({ track, lessons }) => {
           const finished = lessons.filter((lesson) => done.includes(lesson.id)).length;
           return (
-            <a key={track.id} href={`#${track.id}`} className="card relative overflow-hidden p-4 pt-6">
-              <span className="absolute inset-x-0 top-0 h-2.5 border-b-2 border-ink" style={{ background: `var(--color-pair-${track.color})` }} aria-hidden />
-              <span className="block font-display text-2xl font-bold">{track.name}</span>
-              <span className="block text-base text-muted">
-                {modules.length} modules, {duration(modules.reduce((sum, m) => sum + m.minutes, 0))}
-              </span>
-              <span className="mt-2 flex items-center gap-2 text-base font-bold">
-                <span className={`led ${finished === lessons.length ? "led-on" : ""}`} aria-hidden />
-                {finished} of {lessons.length} lessons done
+            <a key={track.id} href={`#${track.id}`} aria-current={track === shown ? "true" : undefined} className="path-tab" style={{ "--track": `var(--color-pair-${track.color})` } as CSSProperties}>
+              <span className="block font-display text-xl font-bold sm:text-2xl">{track.name}</span>
+              <span className="block text-base">
+                {finished} of {lessons.length} lessons
               </span>
             </a>
           );
         })}
       </nav>
+      <noscript>
+        <style>{".path[hidden]{display:block!important}"}</style>
+      </noscript>
 
-      {paths.map(({ track }) => (
-        <section key={track.id} id={track.id} className="mb-16 scroll-mt-24">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b-2 border-ink pb-5">
+      {paths.map(({ track, modules }) => (
+        <section key={track.id} id={track.id} hidden={track !== shown} className="path mb-16 scroll-mt-24">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-6">
             <TrackArt track={track.id} className="h-20 w-40 flex-none" />
             <div className="min-w-0 flex-1 basis-80">
               <h2 className="text-4xl sm:text-5xl">{track.name}</h2>
               <p className="mt-1 font-bold">{track.tagline}</p>
               <p className="mt-1 max-w-[62ch]">{track.intro}</p>
+              <p className="mt-1 text-muted">
+                {modules.length} {track.id === "junior" ? "missions" : "modules"}, about {duration(modules.reduce((sum, m) => sum + m.minutes, 0))} in all.
+              </p>
               {track.id === "junior" && (
-                <p className="mt-2">
-                  <Link href="/today" className="font-bold underline underline-offset-4">
-                    What should I do today?
-                  </Link>
-                  {" "}
-                  <Link href="/grown-ups" className="font-bold underline underline-offset-4">
-                    For parents and teachers
-                  </Link>
-                  {", "}
-                  <Link href="/cases" className="font-bold underline underline-offset-4">
-                    Case files
-                  </Link>
-                  {", "}
-                  <Link href="/daily" className="font-bold underline underline-offset-4">
-                    Daily five
-                  </Link>
-                  {" and "}
-                  <Link href="/certificate" className="font-bold underline underline-offset-4">
-                    your certificate
-                  </Link>
+                <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 font-bold underline underline-offset-4">
+                  <Link href="/daily">Daily five</Link>
+                  <Link href="/certificate">Your certificate</Link>
+                  <Link href="/grown-ups">For parents and teachers</Link>
                 </p>
               )}
             </div>

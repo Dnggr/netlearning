@@ -12,13 +12,10 @@ export default function CoursesPage() {
   return (
     <PageTransition>
       <h1 className="text-4xl sm:text-5xl">Courses</h1>
-      <p className="mt-4 max-w-[62ch] text-xl">
-        {totals.modules} modules: an easy path for young explorers, and three full subjects. Each one starts from zero. Work through a subject in order, or open any module to jump straight to a lesson. Every module ends with a quiz and a list of tips.
-      </p>
-      <p className="mt-3 mb-8">
-        Not sure where to begin?{" "}
+      <p className="mt-3 mb-6 max-w-[62ch] text-xl">
+        Pick a path. Each one starts from zero.{" "}
         <Link href="/start" transitionTypes={["nav-forward"]} className="font-bold underline underline-offset-4">
-          Start here
+          Not sure? Start here
         </Link>
       </p>
       <CourseList />

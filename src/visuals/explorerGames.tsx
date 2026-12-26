@@ -678,3 +678,79 @@ export const KidCloseSort = () => (
     ]}
   />
 );
+
+// ---- Mission 8 ----
+
+export const KidRefereeSort = () => (
+  <SortGame
+    prompt="Who should be in charge of this?"
+    choices={["The server", "Your tablet"]}
+    items={[
+      { name: "How many coins you have", answer: 0, why: "If your tablet could say, a cheat would have millions." },
+      { name: "How loud the music is", answer: 1, why: "It is just for you. It does not change the game for the rest." },
+      { name: "If the ball went in the goal", answer: 0, why: "Both teams must see the same thing. The referee has to say." },
+      { name: "The colour of your buttons", answer: 1, why: "No one else can see them. Pick what you like!" },
+      { name: "How fast you can run", answer: 0, why: "If a tablet could say, one player would fly past all the rest." },
+      { name: "Who won", answer: 0, why: "Of course! If not, both players would say: me!" },
+    ]}
+  />
+);
+
+export const KidMetaSort = () => (
+  <SortGame
+    prompt="Is it in the picture, or is it metadata?"
+    choices={["You can see it", "It is metadata"]}
+    items={[
+      { name: "A rope that hangs from a tree", answer: 0, why: "It is right there in the photo." },
+      { name: "It was taken at 4:12 on Sunday", answer: 1, why: "The file knows. The picture does not show it." },
+      { name: "The spot on the map where you stood", answer: 1, why: "This is the one to be careful with. It could lead to your home." },
+      { name: "Your friend with a muddy face", answer: 0, why: "You can see that very well!" },
+      { name: "The kind of phone that took it", answer: 1, why: "The phone writes its name in the file." },
+      { name: "The name of your school on your top", answer: 0, why: "This one is in the picture. So look at that before you share, too." },
+    ]}
+  />
+);
+
+export const KidBotSort = () => (
+  <SortGame
+    prompt="Is it a person or a bot?"
+    choices={["Most likely a person", "Most likely a bot"]}
+    items={[
+      { name: "It tries 200 passwords in one minute", answer: 1, why: "That is more than three each second. No hand can type that fast." },
+      { name: "It types the wrong password, waits, and gets it right", answer: 0, why: "We all do that. It is very human!" },
+      { name: "It writes the same five star review on 60 pages", answer: 1, why: "Same words, over and over. That is a program." },
+      { name: "It is on the site day and night and never stops", answer: 1, why: "People have to sleep. Bots do not." },
+      { name: "It reads one page for six minutes and then looks at a photo", answer: 0, why: "Slow and a bit random. That is how people read." },
+      { name: "A new account likes 900 posts in an hour", answer: 1, why: "That is one each four seconds, with no break. Someone may have paid for those." },
+    ]}
+  />
+);
+
+export const KidTrapSort = () => (
+  <SortGame
+    prompt="Is it a good trap?"
+    choices={["Good trap", "Bad idea"]}
+    items={[
+      { name: "A fake file called all-passwords that rings a bell when it is opened", answer: 0, why: "No one needs that file. So the bell means trouble." },
+      { name: "The real list of pupils, left open to see who looks", answer: 1, why: "Never use the real thing! If it works, you have lost it." },
+      { name: "A fake server that no one at school has to use", answer: 0, why: "Each login on it is odd. That makes the log very easy to read." },
+      { name: "A fake file that all the teachers open each day by mistake", answer: 1, why: "Then the bell rings all day, and soon no one looks up." },
+      { name: "A trap that breaks the computer of the thief", answer: 1, why: "That is hacking back, and it is against the law. You could hit the wrong person, too." },
+      { name: "A fake login that is not used by anyone", answer: 0, why: "If someone tries it, you know that they found your fake note." },
+    ]}
+  />
+);
+
+export const KidWhoRuns = () => (
+  <SortGame
+    prompt="Who does this job?"
+    choices={["Your internet provider", "The name keepers", "The rule writers", "The site owner"]}
+    items={[
+      { name: "Brings the line to your home", answer: 0, why: "You pay them each month, and they join you to the rest." },
+      { name: "Makes sure that no two sites have the same name", answer: 1, why: "A group called ICANN looks after the top of the list of names." },
+      { name: "Agrees how all computers should talk", answer: 2, why: "People from all over the world write the rules, and all can read them." },
+      { name: "Picks what goes on a web page", answer: 3, why: "It is their page. So if it is wrong, that is who to write to." },
+      { name: "Sends someone out to mend the cable in your street", answer: 0, why: "It is their cable. A grown-up can call them." },
+    ]}
+  />
+);

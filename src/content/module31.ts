@@ -236,7 +236,7 @@ export const module31: Module = {
         "Look at that. The internet is older than the web! The internet is the roads. The web is just one thing that drives on them. Email, games and calls use the same roads.",
         "The man who made the web, Tim Berners-Lee, worked with lots of people who had to share what they knew. The web was put out for all to use, for free. No one has to ask him before they make a page.",
         { wow: "One of the first webcams in the world looked at a coffee pot! It was in a lab in Cambridge. People wanted to see if it was full before they walked to it." },
-        "That is the end of Mission 7. The story is not over, though. Who will make the next part? It could be you.",
+        "That is the end of Mission 7. One more bonus mission waits for you. The story is not over, though. Who will make the next part? It could be you.",
       ],
       tricks: [
         "The internet is the roads. The web is one thing that uses them.",

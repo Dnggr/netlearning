@@ -202,7 +202,15 @@ export type VisualKey =
   | "kid-story-order"
   | "kid-passkey-order"
   | "kid-close-sort"
-  | "kid-muddy-code";
+  | "kid-muddy-code"
+  | "kid-referee-sort"
+  | "kid-html"
+  | "kid-salt"
+  | "kid-deleted-disk"
+  | "kid-meta-sort"
+  | "kid-bot-sort"
+  | "kid-trap-sort"
+  | "kid-who-runs";
 
 export type Question = { q: string; options: string[]; answer: number; why: string };
 

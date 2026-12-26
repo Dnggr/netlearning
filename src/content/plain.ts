@@ -213,4 +213,13 @@ export const plain: Record<string, string> = {
   "explorer-world/no-password": "Your device keeps a secret key and solves a puzzle to let you in. There is no password to steal, and it will not work on a fake site.",
   "explorer-world/tap-and-beep": "Some waves only go a tiny way. Tap works very close, and Bluetooth works across a room.",
   "explorer-media/square-codes": "A square code is a link made of black and white squares. It has spare bits, so it works with some mud on it. Read the link before you tap.",
+
+  "explorer-behind/inside-an-online-game": "The server is the referee. Your tablet says what you pressed and draws the picture. The server says what is true.",
+  "explorer-behind/make-a-web-page": "A web page is a file of words with labels. Your browser reads the labels and draws the page.",
+  "explorer-behind/how-sites-keep-passwords": "A good site keeps a hash, not your password. It adds salt, so that two of the same do not look the same.",
+  "explorer-behind/where-deleted-things-go": "When you delete a file, only its name goes at first. The rest stays until something new is written on top.",
+  "explorer-behind/notes-that-files-hide": "A photo has hidden facts in it, such as when and where. Take the place out before you share.",
+  "explorer-behind/robots-or-people": "A bot is a program that does a job over and over. If it is too fast and never stops, it may be a bot.",
+  "explorer-behind/traps-for-thieves": "Defenders leave out something fake that looks good. If someone touches it, they know that a thief is there.",
+  "explorer-behind/who-runs-the-internet": "No one owns the internet. Lots of groups agree on the rules, and you rent a site name year by year.",
 };

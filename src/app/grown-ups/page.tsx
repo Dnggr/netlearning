@@ -39,6 +39,10 @@ const missions: Record<string, { learns: string; ask: string[] }> = {
     learns: "A second bonus: how pictures become numbers, compression, streaming and buffering, error checking, what a speed test means, Wi-Fi channels, QR codes, what to do after an attack, and how the internet began.",
     ask: ["Can you explain our speed test to me?", "What is our plan if a tablet gets a virus?", "Why does a film stop to load?"],
   },
+  "explorer-behind": {
+    learns: "A third bonus: how online games stay fair, HTML, how sites store passwords with hashes and salt, what deleting really does, photo metadata, bots and CAPTCHAs, honeypots, and who looks after the internet.",
+    ask: ["Did we reset our old phone before we gave it away?", "Does your camera save where you are?", "If a site can email you your old password, what does that tell you?"],
+  },
 };
 
 const activities = [
@@ -65,7 +69,7 @@ export default function GrownUpsPage() {
         <h2 className="text-3xl sm:text-4xl">What to know first</h2>
         <ul className="mt-4 list-disc space-y-2 pl-6">
           <li>
-            There are {lessons} lessons in {modules.length} missions, about {duration(modules.reduce((sum, m) => sum + m.minutes, 0))} in all. Two or three short lessons a week takes roughly six months.
+            There are {lessons} lessons in {modules.length} missions, about {duration(modules.reduce((sum, m) => sum + m.minutes, 0))} in all. Two or three short lessons a week takes roughly seven months.
           </li>
           <li>The text is kept at a primary school reading level, and an automatic check stops harder text from creeping in. New words are explained when tapped, and Read it to me reads a lesson aloud in browsers that have a voice.</li>
           <li>
@@ -100,7 +104,7 @@ export default function GrownUpsPage() {
       </section>
 
       <section className="mt-14">
-        <h2 className="text-3xl sm:text-4xl">The seven missions</h2>
+        <h2 className="text-3xl sm:text-4xl">The eight missions</h2>
         <ul className="mt-6 grid gap-6 md:grid-cols-2">
           {modules.map((m) => (
             <li key={m.slug} className="card p-5">

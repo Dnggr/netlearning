@@ -562,8 +562,47 @@ html.theme-change::view-transition-new(root) {
 
 /* Printing the Explorer certificate: the certificate and nothing else. */
 @media print {
-  body:has(.certificate) :is(.site-header, footer) {
+  /* Paper is white, so every theme prints in the light colours. */
+  :root[data-theme] {
+    --panel: #eef3f7;
+    --surface: #ffffff;
+    --ink: #14233b;
+    --on-ink: #ffffff;
+    --muted: #4a5a75;
+    --line: #c3cfdb;
+    --warn: #7a4b2a;
+  }
+  body:has(.certificate, .print-pack) :is(.site-header, footer) {
     display: none;
+  }
+  body:has(.certificate, .print-pack) {
+    background: none;
+  }
+  .certificate,
+  .answer {
+    break-inside: avoid;
+  }
+  /* One worksheet to a page, without the frame it has on screen. */
+  .sheet {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 11.5pt;
+    line-height: 1.4;
+    break-after: page;
+  }
+  .sheet:last-child {
+    break-after: auto;
+  }
+  .sheet h3 {
+    font-size: 20pt;
+  }
+  .sheet h4 {
+    font-size: 13pt;
+  }
+  .answer {
+    font-size: 9.5pt;
+    line-height: 1.35;
   }
   .certificate {
     print-color-adjust: exact;

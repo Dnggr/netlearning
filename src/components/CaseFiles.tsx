@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Case, Choice } from "@/content/cases";
+import { areas, inArea } from "@/lib/caseOrder";
 import { markDone, useProgress } from "@/lib/progress";
 import { rich } from "@/lib/rich";
 import { Burst } from "./Burst";
@@ -110,17 +111,6 @@ function OpenCase({ item, lesson, next, onNext, onClose }: { item: Case; lesson:
   );
 }
 
-const areas = [
-  { id: "network", title: "Network cases" },
-  { id: "cyber", title: "Cyber cases" },
-] as const;
-
-// One group of cases as the page shows it: the harder ones come last.
-const inArea = (cases: Case[], area: Case["area"]) => {
-  const group = cases.filter((c) => c.area === area);
-  return [...group.filter((c) => !c.hard), ...group.filter((c) => c.hard)];
-};
-
 // `lessons` gives the title of each lesson a case points at.
 export function CaseFiles({ cases, lessons }: { cases: Case[]; lessons: Record<string, string> }) {
   const { done } = useProgress();
@@ -148,7 +138,11 @@ export function CaseFiles({ cases, lessons }: { cases: Case[]; lessons: Record<s
       <p className="mb-5 text-xl font-bold">
         {solved} of {cases.length} solved
       </p>
-      {solved < cases.length && (
+      {solved === cases.length ? (
+        <Link className="btn mb-8" href="/certificate/detective">
+          Get your detective certificate
+        </Link>
+      ) : (
         <button className="btn mb-8" onClick={pickOne}>
           Pick a case for me
         </button>

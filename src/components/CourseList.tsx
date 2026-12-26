@@ -1,4 +1,5 @@
 "use client";
+import { kindOf } from "@/content/tracks";
 import Link from "next/link";
 import type { OutlineModule } from "@/content/types";
 import { challenges } from "@/lab/challenges";
@@ -45,8 +46,8 @@ function ModuleCard({ module: m, Heading }: { module: OutlineModule; Heading: "h
         </div>
       </details>
       <div className="mt-5">
-        <Link href={`/learn/${m.slug}`} transitionTypes={["nav-forward"]} className="btn btn-quiet" aria-label={`Open the module ${m.title}`}>
-          Open the module
+        <Link href={`/learn/${m.slug}`} transitionTypes={["nav-forward"]} className="btn btn-quiet" aria-label={`Open the ${kindOf(m.slug)} ${m.title}`}>
+          Open the {kindOf(m.slug)}
         </Link>
       </div>
     </li>

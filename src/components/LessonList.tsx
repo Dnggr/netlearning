@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { kindOf } from "@/content/tracks";
 import { useProgress } from "@/lib/progress";
 import { useCourse } from "./Course";
 
@@ -35,7 +36,7 @@ export function LessonList({ slug, current, times }: { slug: string; current?: s
       <li className="-ml-[0.5rem] flex items-center gap-3 py-0.5">
         <span className={`led ${best >= 70 ? "led-on" : ""} ring-2 ring-ink`} aria-hidden />
         <Link href={`/learn/${slug}/quiz`} transitionTypes={["nav-forward"]} className="py-2 underline underline-offset-4">
-          Module quiz{best !== undefined && ` (best ${best}%)`}
+          {kindOf(slug) === "mission" ? "Mission" : "Module"} quiz{best !== undefined && ` (best ${best}%)`}
         </Link>
         {times && <span className="ml-auto pl-2 text-sm whitespace-nowrap text-muted">{mod.questions} questions</span>}
       </li>

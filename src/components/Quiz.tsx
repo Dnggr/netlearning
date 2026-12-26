@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { PlaceId } from "@/content/story";
+import { kindOf } from "@/content/tracks";
 import type { Question } from "@/content/types";
 import { saveQuiz } from "@/lib/progress";
 import { Burst } from "./Burst";
@@ -22,6 +23,7 @@ export function Quiz({
   place?: PlaceId;
   ending?: string;
 }) {
+  const kind = kindOf(slug);
   const [index, setIndex] = useState(0);
   const [given, setGiven] = useState<number[]>([]);
   const score = questions.filter((q, i) => given[i] === q.answer).length;
@@ -37,7 +39,7 @@ export function Quiz({
         </p>
         <p className="mt-3">
           {percent >= PASS
-            ? "You passed this module."
+            ? `You passed this ${kind}.`
             : `You need ${PASS}% to pass. Read the corrections below and have another go.`}
         </p>
         {percent >= PASS && place && ending && <SceneEnd slug={slug} place={place} says={ending} />}
@@ -57,7 +59,7 @@ export function Quiz({
             Take the quiz again
           </button>
           <Link className="btn" href={`/learn/${slug}`}>
-            Back to the module
+            Back to the {kind}
           </Link>
         </div>
       </div>

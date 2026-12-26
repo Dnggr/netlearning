@@ -1,4 +1,6 @@
 import { PageTransition } from "@/components/PageTransition";
+import { outline } from "@/content";
+import { jobs } from "@/lab/jobs";
 import { Lab } from "@/lab/Lab";
 
 export const metadata = {
@@ -7,10 +9,11 @@ export const metadata = {
 };
 
 export default function LabPage() {
+  const titles = new Map(outline.flatMap((m) => m.lessons.map((l) => [`${m.slug}/${l.slug}`, l.title])));
+  const lessons = Object.fromEntries(Object.values(jobs).map((job) => [job.lesson, titles.get(job.lesson) ?? ""]));
   return (
     <PageTransition>
-      <h1 className="mb-6 text-4xl sm:text-5xl">The lab</h1>
-      <Lab />
+      <Lab lessons={lessons} />
     </PageTransition>
   );
 }

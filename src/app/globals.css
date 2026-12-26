@@ -646,6 +646,86 @@ html.theme-change::view-transition-new(root) {
 }
 @keyframes award { from { transform: translateY(-9rem) rotate(-3deg); } }
 
+/* The lab. First the control room: a wall of screens, dark until the network of that place works. */
+.scene.lab-room {
+  --pen: #eef3f7;
+  --robot: #1c2f4d;
+  margin-bottom: -2.5rem;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.05) 2px, transparent 2px) 0 0 / 120px 100%, linear-gradient(#1a2740, #2c3f61);
+}
+body:has(.lab-room) footer { margin-top: 0; }
+.lab-screen {
+  display: flex;
+  width: 100%;
+  overflow: hidden;
+  flex-direction: column;
+  border: 7px solid #0b1526;
+  border-radius: 0.9rem;
+  background: linear-gradient(#0f1a30, #1d3050 75%);
+  box-shadow: 0 0 0 2px #4a5f86, 0 7px 0 2px #0b1526;
+  transition: transform 160ms, box-shadow 160ms;
+}
+.lab-screen-on { background: linear-gradient(#5fa8df, #c5e8f8 75%); box-shadow: 0 0 0 2px #5fd08a, 0 7px 0 2px #0b1526, 0 0 26px 4px rgb(95 208 138 / 0.35); }
+.lab-screen:hover { transform: translateY(-5px) scale(1.015); }
+.lab-screen:active { transform: translateY(3px); }
+.lab-screen:focus-visible { outline: 4px solid #ffd35c; outline-offset: 4px; }
+.lab-label { flex: 1; background: #0b1526; color: #ffffff; padding: 0.6rem 0.9rem 0.8rem; }
+
+/* A job: the place that called at the top, and the room to work in below it. */
+.scene.lab-scene { margin-bottom: 1.5rem; border-bottom: 2px solid var(--color-ink); padding-bottom: calc(1.5rem - 2px); }
+.lab-place { display: flex; height: 8.5rem; align-items: flex-end; margin: 0.75rem auto 0; }
+@media (min-width: 64rem) { .lab-place { height: 13rem; } }
+.lab-tool { font-size: 1rem; }
+.lab-bench {
+  /* The colours of the room. They do not follow the theme: the light in here is on or off. */
+  --tint: #4d6fa8;
+  --ink: #e7eef7;
+  --surface: #17243a;
+  --wall: color-mix(in srgb, var(--tint) 30%, #0f1a2e);
+  overflow-x: auto;
+  border: 2px solid var(--color-ink);
+  border-radius: 0.9rem;
+  background: color-mix(in srgb, var(--tint) 16%, #17243a);
+  box-shadow: 5px 5px 0 var(--color-ink);
+  transition: background-color 1.2s;
+}
+.lab-bench.lab-lit {
+  --ink: #14233b;
+  --surface: #ffffff;
+  --wall: color-mix(in srgb, var(--tint) 75%, #ffffff);
+  background: color-mix(in srgb, var(--tint) 14%, #ffffff);
+}
+.lab-bench[data-place="workshop"] { --tint: #3f8a6c; }
+.lab-bench[data-place="harbour"] { --tint: #2f8fb8; }
+.lab-bench[data-place="post"] { --tint: #b8452f; }
+.lab-bench[data-place="site"] { --tint: #c98a2b; }
+.lab-bench[data-place="cinema"] { --tint: #8a4c9a; }
+.lab-bench[data-place="clock"] { --tint: #a98452; }
+.lab-bench[data-place="castle"] { --tint: #6f7f96; }
+.lab-bench[data-place="tower"] { --tint: #c0503c; }
+.lab-bench[data-place="watch"] { --tint: #2e9b57; }
+.lab-glow { transition: fill 900ms; }
+.lab-light { transition: opacity 1.4s; }
+.lab-cabling { border-color: var(--color-pair-orange); }
+.lab-packet { transition: transform 520ms ease-in-out; }
+.lab-cheer > * { animation: lab-cheer 520ms ease-in-out infinite alternate; }
+@keyframes lab-cheer { to { translate: 0 -5px; } }
+.lab-trace { margin-top: 0.9rem; font-family: var(--font-mono); font-size: 1rem; font-weight: 700; }
+.lab-trace > p { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1.1rem; margin-top: 0.35rem; }
+.lab-hop {
+  position: relative;
+  border: 2px solid var(--color-line);
+  border-radius: 0.4rem;
+  background: var(--color-surface);
+  color: var(--color-muted);
+  padding: 0 0.6rem;
+  transition: background-color 200ms, border-color 200ms;
+}
+.lab-hop + .lab-hop::before { content: ""; position: absolute; top: 50%; right: 100%; width: 1.1rem; border-top: 3px solid var(--color-line); }
+.lab-hop-there { border-color: var(--color-ink); background: var(--color-pair-orange); color: var(--color-on-orange); }
+.lab-hop-back { border-color: var(--color-ink); background: var(--color-pair-green); color: var(--color-on-green); }
+.lab-hop-stuck { border-color: var(--color-ink); background: var(--color-pair-brown); color: #ffffff; text-decoration: line-through; }
+
 /* The street at the top of the home page. */
 .home-scene { border-bottom: 2px solid var(--color-ink); }
 .home-ground {

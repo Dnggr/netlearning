@@ -92,6 +92,10 @@ h3 {
   outline: 3px solid var(--color-pair-blue);
   outline-offset: 2px;
 }
+/* Headings that are given focus by a script, so that a screen reader starts there. They are not controls. */
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
 
 @layer components {
   /* Buttons sit on a hard shadow and press down into it. */
@@ -503,6 +507,13 @@ html.theme-change::view-transition-new(root) {
   }
 }
 
+@media print {
+  .lesson-scene > :not(:nth-child(2)),
+  .scene-end .scene-street {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .motion-only {
     display: none;
@@ -516,6 +527,7 @@ html.theme-change::view-transition-new(root) {
   * {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     animation-timeline: auto !important;
   }
@@ -558,6 +570,260 @@ html.theme-change::view-transition-new(root) {
   summary {
     padding-block: 0.5rem;
   }
+}
+
+/* What should I do today? A city from edge to edge, under a sky that follows the clock. */
+body:has(.scene) {
+  overflow-x: clip;
+}
+.scene {
+  --pen: #eef3f7;
+  --robot: #1c2f4d;
+  --post: #8fa3bf;
+  position: relative;
+  width: 100vw;
+  margin: -2rem calc(50% - 50vw) 0;
+  overflow: hidden;
+  background: linear-gradient(#060c1c, #142a52 70%, #274a7d);
+}
+@media (min-width: 40rem) {
+  .scene {
+    margin-top: -2.5rem;
+  }
+}
+.today-scene {
+  margin-bottom: -2.5rem;
+}
+body:has(.today-scene) footer {
+  margin-top: 0;
+}
+[data-sky="dawn"] .scene { background: linear-gradient(#33477a, #c9789a 55%, #ffc27a); }
+[data-sky="day"] .scene {
+  --pen: #14233b;
+  --robot: #ffffff;
+  --post: #14233b;
+  background: linear-gradient(#3f8fd6, #a9dbf5 70%, #dff3fb);
+}
+[data-sky="dusk"] .scene { background: linear-gradient(#2a2b5e, #a8507a 60%, #f59a5b); }
+[data-sky="day"] .scene-stars { display: none; }
+[data-sky="dawn"] .scene-stars,
+[data-sky="dusk"] .scene-stars { opacity: 0.4; }
+.scene-orb {
+  position: absolute;
+  top: 9%;
+  right: 9%;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: #eef3f7;
+  box-shadow: inset -14px -6px 0 #c3cfdb, 0 0 50px 12px rgb(238 243 247 / 0.25);
+}
+[data-sky="day"] .scene-orb {
+  background: #ffe08a;
+  box-shadow: 0 0 60px 20px rgb(255 224 138 / 0.45);
+}
+[data-sky="dawn"] .scene-orb,
+[data-sky="dusk"] .scene-orb {
+  top: 48%;
+  background: #ffb25e;
+  box-shadow: 0 0 60px 20px rgb(255 224 138 / 0.45);
+}
+
+/* The place where a lesson happens, and the street in front of it. */
+.lesson-scene {
+  margin-bottom: 2rem;
+  border-bottom: 2px solid var(--color-ink);
+}
+.scene-end {
+  width: auto;
+  margin: 1.5rem 0 0;
+  border: 2px solid var(--color-ink);
+  border-radius: 1rem;
+}
+.scene-street {
+  position: relative;
+  height: 11.5rem;
+  container-type: inline-size;
+}
+.scene-place {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  height: 9rem;
+  translate: -50% 0;
+  overflow: visible;
+}
+.scene-road {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1.5rem;
+  background: repeating-linear-gradient(90deg, #33486b 0 14px, transparent 14px 30px) 0 50% / 30px 2px repeat-x, #0b1526;
+}
+.scene-lamp {
+  position: absolute;
+  bottom: 1rem;
+  height: 4rem;
+  translate: -50% 0;
+}
+.scene-walk {
+  position: absolute;
+  bottom: 0.25rem;
+  translate: -50% 0;
+  animation: scene-walk 1.6s ease-in-out both;
+}
+.scene-here {
+  position: absolute;
+  bottom: 5.4rem;
+  width: 1.25rem;
+  margin-left: -0.625rem;
+}
+@media (min-width: 40rem) {
+  .scene-street { height: 15rem; }
+  .scene-place { height: 12.5rem; }
+  .scene-lamp { height: 5.25rem; }
+  .scene-here { bottom: 6.6rem; }
+}
+.scene-lamp-new { animation: scene-lamp 900ms steps(1) 300ms both; }
+.scene-smoke { animation: scene-smoke 4s ease-out infinite; }
+.scene-flag { animation: scene-flag 1.8s ease-in-out infinite; }
+.scene-beam { transform-origin: 180px 52px; animation: scene-beam 9s ease-in-out infinite; }
+.scene-hook { transform-origin: 256px 34px; animation: scene-hook 5s ease-in-out infinite; }
+.scene-hand { transform-origin: 180px 88px; animation: spin 12s steps(12) infinite; }
+@keyframes scene-walk { from { transform: translateX(var(--step)); } }
+@keyframes scene-lamp { 0%, 40% { filter: grayscale(1) brightness(0.5); } 20%, 60% { filter: none; } }
+@keyframes scene-smoke { to { transform: translate(18px, -42px); opacity: 0; } }
+@keyframes scene-flag { 50% { transform: skewY(3deg); } }
+@keyframes scene-beam { 50% { transform: rotate(-24deg); } }
+@keyframes scene-hook { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+.today-cloud {
+  position: absolute;
+  left: -14rem;
+  width: 11rem;
+  height: 2.6rem;
+  border-radius: 2rem;
+  background: rgb(255 255 255 / 0.22);
+  box-shadow: 2.5rem -1.2rem 0 -0.2rem rgb(255 255 255 / 0.18);
+  animation: today-drift 80s linear infinite;
+}
+.twinkle { animation: twinkle 3.2s ease-in-out infinite; }
+.today-bob { animation: today-bob 3.5s ease-in-out infinite; }
+.today-look { animation: today-look 6s ease-in-out infinite; }
+.today-new { animation: today-new 1.6s ease-in-out infinite; }
+@keyframes today-drift { to { transform: translateX(calc(100vw + 30rem)); } }
+@keyframes twinkle { 50% { opacity: 0.25; } }
+@keyframes today-bob { 50% { transform: translateY(-9px); } }
+@keyframes today-look {
+  0%, 35%, 100% { transform: none; }
+  45%, 60% { transform: translateX(6px); }
+  70%, 85% { transform: translateX(-6px); }
+}
+@keyframes today-new { 50% { fill: #ffffff; } }
+
+/* The room of a case. It is dark until the clues are found, and the torch follows the pointer. */
+.scene.case-room {
+  --pen: #0b1526;
+  --robot: #ffffff;
+  margin-bottom: 2rem;
+  border-bottom: 2px solid var(--color-ink);
+  background: var(--wall);
+}
+.case-room > svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto;
+  overflow: visible;
+}
+.case-dark { transition: opacity 1.4s; }
+.case-thing { cursor: pointer; }
+.case-thing:hover .case-badge { transform: scale(1.2); }
+.case-badge {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 140ms;
+  animation: case-badge 2.4s ease-in-out infinite;
+}
+.case-ping { transition: transform 900ms ease-in-out; }
+.case-hole { transition: r 500ms; animation: case-hole 600ms ease-out; }
+.case-stamp {
+  position: relative;
+  width: fit-content;
+  rotate: -4deg;
+  transform-origin: left;
+  border: 4px double var(--color-pair-green);
+  border-radius: 0.4rem;
+  background: var(--color-surface);
+  padding: 0.15rem 1rem;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  animation: case-stamp 420ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes case-badge { 50% { translate: 0 -6px; } }
+@keyframes case-hole { from { r: 10px; } }
+@keyframes case-stamp { from { transform: scale(1.25) rotate(8deg); opacity: 0; } }
+
+/* The wall of the detective office: a card for each case, which gets its colour once the case is closed. */
+.scene.case-board {
+  --pen: #0b1526;
+  --robot: #ffffff;
+  margin-bottom: 2.5rem;
+  border-bottom: 2px solid var(--color-ink);
+  background: radial-gradient(#7d4f2b 1.5px, transparent 2px) 0 0 / 13px 11px, #a9713f;
+}
+.case-card {
+  width: 1.35rem;
+  height: 1.7rem;
+  border: 1.5px solid #0b1526;
+  background: #d9cdb8;
+  padding: 2px 2px 7px;
+  box-shadow: 2px 2px 0 rgb(11 21 38 / 0.35);
+}
+.case-card > span {
+  display: block;
+  height: 100%;
+  background: #6d6a66;
+}
+@media (min-width: 40rem) {
+  .case-card { width: 2.1rem; height: 2.6rem; }
+}
+@media print {
+  .case-room > svg,
+  .case-pins { display: none; }
+}
+
+/* The den, where the activities are. What is made there stands on the shelves. */
+.scene.den {
+  --pen: #0b1526;
+  --robot: #ffffff;
+  margin-bottom: 2rem;
+  border-bottom: 2px solid var(--color-ink);
+  background: repeating-linear-gradient(90deg, transparent 0 118px, rgb(11 21 38 / 0.16) 118px 121px), #8a6f9e;
+}
+.den > svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto;
+  overflow: visible;
+}
+.den-shelf {
+  border-bottom: 10px solid #5a3a22;
+  box-shadow: 0 3px 0 #0b1526;
+}
+.den-ghost {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+.den-shelf a:hover .den-made { transform: translateY(-5px) rotate(-3deg); }
+.den-made { transition: transform 160ms; }
+.den-build { transition: transform 700ms ease-in-out; }
+@media print {
+  .den,
+  .den-work { display: none; }
 }
 
 /* Printing the Explorer certificate: the certificate and nothing else. */

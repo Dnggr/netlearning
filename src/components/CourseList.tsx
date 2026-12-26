@@ -91,6 +91,10 @@ export function CourseList() {
               <p className="mt-1 max-w-[62ch]">{track.intro}</p>
               {track.id === "junior" && (
                 <p className="mt-2">
+                  <Link href="/today" className="font-bold underline underline-offset-4">
+                    What should I do today?
+                  </Link>
+                  {" "}
                   <Link href="/grown-ups" className="font-bold underline underline-offset-4">
                     For parents and teachers
                   </Link>

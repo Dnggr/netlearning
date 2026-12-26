@@ -4,6 +4,7 @@ import { Atkinson_Hyperlegible, Bricolage_Grotesque, JetBrains_Mono } from "next
 import { CourseProvider } from "@/components/Course";
 import { Logo } from "@/components/Logo";
 import { Nav } from "@/components/Nav";
+import { TodayBar } from "@/components/TodayBar";
 import { outline } from "@/content";
 import { tracks } from "@/content/tracks";
 import { SITE } from "@/lib/site";
@@ -31,6 +32,7 @@ const footer = [
   {
     title: "Practise",
     links: [
+      { href: "/today", label: "What should I do today?" },
       { href: "/lab", label: "The network lab" },
       { href: "/cases", label: "Case files" },
       { href: "/daily", label: "Daily five" },
@@ -59,6 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none sm:px-5 sm:py-10">
             {children}
           </main>
+          <TodayBar />
         </CourseProvider>
         <footer className="mt-10 border-t-2 border-ink bg-surface">
           <div className="flex h-1.5" aria-hidden>

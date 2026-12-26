@@ -1,10 +1,11 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import { afterCase, type Again } from "./review";
+import { readToday, type Today } from "./today";
 
 const KEY = "netlearning-progress";
-// `again`: cases to look at once more, and when. See review.ts.
-export type Progress = { done: string[]; quiz: Record<string, number>; again: Again };
+// `again`: cases to look at once more, and when. See review.ts. `today`: the job of the day. See today.ts.
+export type Progress = { done: string[]; quiz: Record<string, number>; again: Again; today?: Today };
 const EMPTY: Progress = { done: [], quiz: {}, again: {} };
 
 const numbers = (value: unknown): Record<string, number> => (typeof value === "object" && value !== null ? Object.fromEntries(Object.entries(value).filter(([, n]) => typeof n === "number" && Number.isFinite(n))) : {});
@@ -16,11 +17,12 @@ let cached = EMPTY;
 // version wrote. Keep only what has the right shape, and never throw.
 function clean(value: unknown): Progress {
   if (typeof value !== "object" || value === null) return EMPTY;
-  const { done, quiz, again } = value as Partial<Progress>;
+  const { done, quiz, again, today } = value as Partial<Progress>;
   return {
     done: Array.isArray(done) ? done.filter((id) => typeof id === "string") : [],
     quiz: numbers(quiz),
     again: numbers(again),
+    today: readToday(today),
   };
 }
 
@@ -69,6 +71,22 @@ export function useProgress() {
 const HOUR = 60 * 60 * 1000;
 const still = () => () => {};
 export const useNow = () => useSyncExternalStore(still, () => Math.floor(Date.now() / HOUR) * HOUR, () => 0);
+
+// The day on the visitor's own clock, for the job of the day. It is "" on the server.
+export const useDay = () =>
+  useSyncExternalStore(
+    still,
+    () => new Date().toDateString(),
+    () => "",
+  );
+
+export const setToday = (today: Omit<Today, "at">) => write({ ...read(), today: { ...today, at: Date.now() } });
+
+// The learner has seen that today's job is done.
+export function seeToday() {
+  const p = read();
+  if (p.today) write({ ...p, today: { ...p.today, seen: true } });
+}
 
 export function markDone(id: string) {
   const p = read();

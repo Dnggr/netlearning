@@ -1,0 +1,229 @@
+import type { ReactNode } from "react";
+import type { PlaceId } from "@/content/story";
+
+const STARS = Array.from({ length: 36 }, (_, i) => ({ x: (i * i * 17 + i * 29 + 11) % 101, y: (i * i * 7 + i * 13 + 5) % 61, size: 2 + (i % 3), wait: (i % 7) * 0.6 }));
+
+// The sky behind a scene. What it looks like is decided in the styles, by the hour that <html> carries.
+export function SkyArt() {
+  return (
+    <div aria-hidden className="absolute inset-0 overflow-hidden">
+      <div className="scene-stars">
+        {STARS.map((s, i) => (
+          <span key={i} className="twinkle absolute rounded-full bg-white" style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.size, height: s.size, animationDelay: `${s.wait}s` }} />
+        ))}
+      </div>
+      <span className="scene-orb" />
+      {[0, 1, 2].map((i) => (
+        <span key={i} className="today-cloud" style={{ top: `${8 + i * 17}%`, animationDuration: `${70 + i * 25}s`, animationDelay: `${-20 - i * 31}s`, scale: `${1 - i * 0.2}` }} />
+      ))}
+    </div>
+  );
+}
+
+// Ping, the robot who looks after the city.
+export function Ping({ happy, detective, className, size }: { happy: boolean; detective?: boolean; className?: string; size?: number }) {
+  return (
+    <svg viewBox="0 0 120 130" width={size} height={size} className={`today-bob flex-none ${className ?? ""}`} aria-hidden>
+      <path d="M60 22V8" stroke="var(--pen)" strokeWidth={4} />
+      <circle className="twinkle" cx={60} cy={8} r={6} fill="#e8731a" stroke="var(--pen)" strokeWidth={3} />
+      <rect x={20} y={22} width={80} height={58} rx={16} fill="var(--robot)" stroke="var(--pen)" strokeWidth={4} />
+      <rect x={30} y={33} width={60} height={34} rx={9} fill="#14233b" />
+      {happy ? (
+        <path d="M40 50q6-9 12 0M68 50q6-9 12 0M52 57q8 6 16 0" fill="none" stroke="#ffd35c" strokeWidth={4} strokeLinecap="round" />
+      ) : (
+        <g className="today-look" fill="#ffd35c">
+          <circle cx={47} cy={49} r={6} />
+          <circle cx={73} cy={49} r={6} />
+        </g>
+      )}
+      <rect x={34} y={84} width={52} height={32} rx={10} fill="#e8731a" stroke="var(--pen)" strokeWidth={4} />
+      <path d={happy ? "M34 94L14 76M86 94L106 76" : "M34 94L16 106M86 94L106 80"} stroke="var(--pen)" strokeWidth={6} strokeLinecap="round" />
+      <path d="M48 116v10M72 116v10" stroke="var(--pen)" strokeWidth={6} strokeLinecap="round" />
+      {detective && (
+        <g stroke="var(--pen)" strokeWidth={3} strokeLinejoin="round">
+          <path d="M26 27q2-23 34-23t34 23z" fill="#a9773f" />
+          <path d="M14 27h92l-8 7H22z" fill="#8a5a2c" />
+          <circle cx={108} cy={72} r={12} fill="#cfe8f7" fillOpacity={0.7} />
+          <path d="M106 84v16" strokeWidth={5} />
+        </g>
+      )}
+    </svg>
+  );
+}
+
+// Each place stands on the ground at y=200 and keeps to the middle of a 360 wide drawing, so that a phone shows all
+// of it. `lit` runs from 0 to 1: the windows come on one after another as the lessons there are finished.
+export function PlaceArt({ place, lit }: { place: PlaceId; lit: number }) {
+  const DARK = "#33486b";
+  // A row or block of windows. They come on from the first to the last.
+  const panes = (spots: number[][], w: number, h: number, rx = 2) => spots.map(([x, y], i) => <rect key={`${x},${y}`} x={x} y={y} width={w} height={h} rx={rx} fill={lit > 0 && i < Math.ceil(lit * spots.length) ? "#ffd35c" : DARK} />);
+  const lamp = lit === 1 ? "#ffd35c" : DARK;
+  const line = { stroke: "#0b1526", strokeWidth: 3, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
+  const art: Record<PlaceId, () => ReactNode> = {
+    post: () => (
+      <g {...line}>
+        <path d="M70 200v-86h220v86z" fill="#b8452f" />
+        <path d="M58 114 180 62l122 52z" fill="#8f3324" />
+        <path d="M180 62V22M160 34h40M166 46h28" fill="none" />
+        <circle className="twinkle" cx={180} cy={20} r={5} fill="#ff6b4a" />
+        <rect x={150} y={84} width={60} height={24} rx={3} fill="#f3efe4" />
+        <path d="m150 86 30 14 30-14" fill="none" />
+        {panes([[86, 128], [118, 128], [218, 128], [250, 128], [86, 162], [118, 162], [250, 162]], 24, 22)}
+        <path d="M160 200v-52a20 20 0 0 1 40 0v52z" fill="#14233b" />
+        <path d="M308 200v-34a12 12 0 0 1 24 0v34z" fill="#d43d2a" />
+        <path d="M314 168h12" />
+      </g>
+    ),
+    workshop: () => (
+      <g {...line}>
+        <path d="M60 200v-96l44-30v30l44-30v30l44-30v30h108v96z" fill="#3f6b5c" />
+        <path d="M240 104V38h26v66M280 104V54h20v50" fill="#2c4d42" />
+        <g className="motion-only" stroke="none" fill="#ffffff" opacity={0.45}>
+          <circle className="scene-smoke" cx={253} cy={30} r={9} />
+          <circle className="scene-smoke" cx={290} cy={46} r={7} style={{ animationDelay: "1.4s" }} />
+        </g>
+        <g className="spin-slow">
+          <circle cx={244} cy={150} r={26} fill="#e8a13a" />
+          <path d="M244 118v64M212 150h64M221 127l46 46M267 127l-46 46" strokeWidth={8} stroke="#e8a13a" />
+          <circle cx={244} cy={150} r={20} fill="#e8a13a" stroke="none" />
+          <circle cx={244} cy={150} r={8} fill="#14233b" />
+        </g>
+        {panes([[76, 122], [106, 122], [136, 122], [166, 122], [76, 156], [106, 156]], 20, 22)}
+        <path d="M138 200v-44h50v44zM138 170h50M138 184h50" fill="#14233b" />
+      </g>
+    ),
+    castle: () => (
+      <g {...line}>
+        <path d="M92 200v-84h176v84z" fill="#7d8797" />
+        <path d="M92 116v-14h18v14h20v-14h18v14h20v-14h24v14h20v-14h18v14h20v-14h18v14z" fill="#7d8797" />
+        <path d="M54 200V78h54v122zM252 200V78h54v122z" fill="#99a3b2" />
+        <path d="M48 78l33-42 33 42zM246 78l33-42 33 42z" fill="#2f5fb3" />
+        <path className="scene-flag" d="M81 36V14l22 7-22 7M279 36V14l22 7-22 7" fill="#e8731a" />
+        {panes([[74, 96], [272, 96], [74, 132], [272, 132], [116, 134], [230, 134]], 14, 22, 7)}
+        <path d="M148 200v-40a32 32 0 0 1 64 0v40z" fill="#5a3a22" />
+        <path d="M164 200v-62M180 200v-70M196 200v-62" />
+        <rect x={168} y={160} width={24} height={20} rx={3} fill={lit === 1 ? "#ffd35c" : "#c9a227"} />
+        <path d="M173 160v-6a7 7 0 0 1 14 0v6" fill="none" />
+      </g>
+    ),
+    tower: () => (
+      <g {...line}>
+        {lit > 0 && (
+          <g className="scene-beam" stroke="none">
+            <path d="M180 52 420-10v90z" fill="#fff3b8" opacity={0.4} />
+          </g>
+        )}
+        <path d="m148 200 12-122h40l12 122z" fill="#f3efe4" />
+        <path d="m157 110-3 30h52l-3-30zM151 168l-3 32h64l-3-32z" fill="#d43d2a" />
+        <path d="M146 78h68v-8h-68zM158 70V40h44v30z" fill="#14233b" />
+        <circle cx={180} cy={54} r={10} fill={lit > 0 ? "#ffd35c" : DARK} />
+        <path d="m152 40 28-24 28 24z" fill="#d43d2a" />
+        <path d="M212 200v-46h84v46zM206 154l48-24 48 24z" fill="#33548a" />
+        <path d="M66 200v-30h82v30z" fill="#33548a" />
+        {panes([[173, 88], [173, 146], [226, 166], [250, 166], [274, 166], [80, 178], [102, 178], [124, 178]], 14, 14)}
+      </g>
+    ),
+    site: () => (
+      <g {...line}>
+        <path d="M118 200V20h16v180M118 44h16M118 68h16M118 92h16M118 116h16M118 140h16M118 164h16" fill="none" stroke="#e8a13a" strokeWidth={5} />
+        <path d="M70 34h226M126 10 90 34M126 10l130 24" fill="none" stroke="#e8a13a" strokeWidth={5} />
+        <rect x={64} y={34} width={26} height={20} fill="#7d8797" />
+        <g className="scene-hook">
+          <path d="M256 34v44" fill="none" />
+          <rect x={236} y={78} width={40} height={14} fill="#e8731a" />
+        </g>
+        <path d="M172 200v-90h116v90z" fill="#8a5a3a" />
+        <path d="M172 140h116M172 170h116M210 110v90M250 110v90" fill="none" />
+        {panes([[180, 176], [219, 176], [259, 176], [180, 146], [219, 146], [259, 146], [180, 116], [219, 116]], 22, 18)}
+        <path d="m60 200 14-34 14 34z" fill="#e8731a" />
+        <path d="M66 186h16" stroke="#fff" />
+      </g>
+    ),
+    harbour: () => (
+      <g {...line}>
+        <path d="M74 200V84h12v116M80 84V44M60 62q20-22 40 0M50 52q30-34 60 0" fill="none" />
+        <circle className="twinkle" cx={80} cy={42} r={5} fill="#ff6b4a" />
+        <g className="today-bob">
+          <path d="M112 160h180l-24 42H140z" fill="#b8452f" />
+          <path d="M150 160v-34h92v34zM170 126v-26h50v26z" fill="#f3efe4" />
+          <path d="M230 126V92h20v34z" fill="#e8a13a" />
+          {panes([[160, 136], [182, 136], [204, 136], [226, 136], [178, 106], [200, 106]], 12, 12, 6)}
+        </g>
+        <path d="M40 190q14-10 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0v12H40z" fill="#2f6fc0" />
+      </g>
+    ),
+    cinema: () => (
+      <g {...line}>
+        <path d="M66 200V96h228v104z" fill="#6b3a78" />
+        <path d="M100 96V46h160v50z" fill="#8a4c9a" />
+        <rect x={116} y={56} width={128} height={30} rx={4} fill={lit > 0 ? "#fff3b8" : DARK} />
+        <text x={180} y={78} textAnchor="middle" fontSize={20} fontWeight={700} fill={lit > 0 ? "#14233b" : "#c3cfdb"} stroke="none">
+          {lit === 1 ? "THE END" : "TONIGHT"}
+        </text>
+        <path d="M54 118h252v16H54z" fill="#d43d2a" />
+        {panes([[66, 122], [88, 122], [110, 122], [132, 122], [154, 122], [176, 122], [198, 122], [220, 122], [242, 122], [264, 122], [286, 122]], 8, 8, 4)}
+        {panes([[82, 148], [248, 148]], 30, 38)}
+        <path d="M140 200v-52h80v52zM180 148v52" fill="#14233b" />
+      </g>
+    ),
+    clock: () => (
+      <g {...line}>
+        <path d="M140 200V50h80v150z" fill="#a98452" />
+        <path d="M132 50h96L180 6z" fill="#2c4d42" />
+        <path d="M76 200v-58h64v58zM220 200v-58h64v58z" fill="#8a6a40" />
+        <circle cx={180} cy={88} r={30} fill={lit > 0 ? "#fff3b8" : "#c3cfdb"} />
+        <path d="M180 62v5M180 109v5M154 88h5M201 88h5" />
+        <path d="M180 88V72" strokeWidth={5} />
+        <g className="scene-hand">
+          <path d="M180 88h18" />
+        </g>
+        {panes([[88, 156], [112, 156], [156, 132], [190, 132], [232, 156], [256, 156]], 16, 20)}
+        <path d="M168 200v-30a12 12 0 0 1 24 0v30z" fill="#14233b" />
+        <circle cx={180} cy={34} r={5} fill={lamp} />
+      </g>
+    ),
+    racks: () => (
+      <g {...line}>
+        <path d="M52 200V70h256v130z" fill="#2b4468" />
+        <path d="M44 70h272l-18-22H62z" fill="#1c2f4d" />
+        {[74, 132, 190, 248].map((x, i) => (
+          <g key={x}>
+            <rect x={x} y={86} width={38} height={114} fill="#0b1526" />
+            {[0, 1, 2, 3, 4, 5].map((row) => (
+              <g key={row} strokeWidth={1.5}>
+                <rect x={x + 4} y={92 + row * 17} width={30} height={12} rx={1} fill="#33486b" />
+                <circle className="led-blink" cx={x + 10} cy={98 + row * 17} r={2.5} stroke="none" fill={(i * 6 + row) / 24 < lit ? "#5fd08a" : "#e8a13a"} style={{ animationDelay: `${((i * 5 + row * 3) % 9) * -0.4}s` }} />
+              </g>
+            ))}
+          </g>
+        ))}
+      </g>
+    ),
+    desk: () => (
+      <g {...line}>
+        <rect x={84} y={40} width={192} height={124} rx={10} fill="#c9c3b2" />
+        <rect x={98} y={54} width={164} height={94} rx={6} fill="#07140c" />
+        <g stroke="none" fill="#5fd08a">
+          {[80, 118, 56, 134, 92].map((w, i) => (i === 0 || i / 5 < lit) && <rect key={i} x={110} y={64 + i * 14} width={w} height={6} rx={2} />)}
+          <rect className="caret" x={110} y={136} width={9} height={8} />
+        </g>
+        <path d="M152 164h56v18h-56zM110 182h140l16 18H94z" fill="#a9a291" />
+        <path d="M120 191h120" strokeDasharray="6 7" />
+      </g>
+    ),
+    watch: () => (
+      <g {...line}>
+        <path d="M64 200v-96h232v96z" fill="#23456b" />
+        <path d="M180 14c22 14 42 18 62 18 0 48-16 76-62 98-46-22-62-50-62-98 20 0 40-4 62-18z" fill={lit > 0 ? "#2e9b57" : "#33486b"} />
+        <path d="m156 70 18 18 32-36" fill="none" stroke={lit === 1 ? "#ffd35c" : "#eef3f7"} strokeWidth={9} />
+        {panes([[78, 120], [78, 152], [108, 152], [236, 152], [266, 120], [266, 152]], 18, 20)}
+        <path d="M160 200v-42h40v42z" fill="#0b1526" />
+      </g>
+    ),
+  };
+  return (
+    <svg viewBox="0 0 360 200" className="scene-place" aria-hidden>
+      {art[place]()}
+    </svg>
+  );
+}

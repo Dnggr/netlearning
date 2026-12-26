@@ -516,6 +516,7 @@ html.theme-change::view-transition-new(root) {
   * {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     animation-timeline: auto !important;
   }
@@ -559,6 +560,71 @@ html.theme-change::view-transition-new(root) {
     padding-block: 0.5rem;
   }
 }
+
+/* What should I do today? A city from edge to edge, under a sky that follows the clock. */
+body:has(.today-scene) {
+  overflow-x: clip;
+}
+.today-scene {
+  position: relative;
+  width: 100vw;
+  margin: -2rem calc(50% - 50vw) -2rem;
+  overflow: hidden;
+}
+@media (min-width: 40rem) {
+  .today-scene {
+    margin-block: -2.5rem;
+  }
+}
+body:has(.today-scene) footer {
+  margin-top: 0;
+}
+.today-dawn { background: linear-gradient(#33477a, #c9789a 55%, #ffc27a); }
+.today-day { background: linear-gradient(#3f8fd6, #a9dbf5 70%, #dff3fb); }
+.today-dusk { background: linear-gradient(#2a2b5e, #a8507a 60%, #f59a5b); }
+.today-night { background: linear-gradient(#060c1c, #142a52 70%, #274a7d); }
+.today-orb {
+  position: absolute;
+  top: 9%;
+  right: 9%;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: #ffe08a;
+  box-shadow: 0 0 60px 20px rgb(255 224 138 / 0.45);
+}
+.today-orb-night {
+  background: #eef3f7;
+  box-shadow: inset -14px -6px 0 #c3cfdb, 0 0 50px 12px rgb(238 243 247 / 0.25);
+}
+.today-orb-dawn,
+.today-orb-dusk {
+  top: 48%;
+  background: #ffb25e;
+}
+.today-cloud {
+  position: absolute;
+  left: -14rem;
+  width: 11rem;
+  height: 2.6rem;
+  border-radius: 2rem;
+  background: rgb(255 255 255 / 0.22);
+  box-shadow: 2.5rem -1.2rem 0 -0.2rem rgb(255 255 255 / 0.18);
+  animation: today-drift 80s linear infinite;
+}
+.twinkle { animation: twinkle 3.2s ease-in-out infinite; }
+.today-bob { animation: today-bob 3.5s ease-in-out infinite; }
+.today-look { animation: today-look 6s ease-in-out infinite; }
+.today-new { animation: today-new 1.6s ease-in-out infinite; }
+@keyframes today-drift { to { transform: translateX(calc(100vw + 30rem)); } }
+@keyframes twinkle { 50% { opacity: 0.25; } }
+@keyframes today-bob { 50% { transform: translateY(-9px); } }
+@keyframes today-look {
+  0%, 35%, 100% { transform: none; }
+  45%, 60% { transform: translateX(6px); }
+  70%, 85% { transform: translateX(-6px); }
+}
+@keyframes today-new { 50% { fill: #ffffff; } }
 
 /* Printing the Explorer certificate: the certificate and nothing else. */
 @media print {

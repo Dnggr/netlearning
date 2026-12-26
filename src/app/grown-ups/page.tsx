@@ -69,6 +69,13 @@ export default function GrownUpsPage() {
         <h2 className="text-3xl sm:text-4xl">What to know first</h2>
         <ul className="mt-4 list-disc space-y-2 pl-6">
           <li>
+            Not sure what to do next? The{" "}
+            <Link href="/today" className="font-bold underline underline-offset-4">
+              What should I do today?
+            </Link>{" "}
+            page gives your child one small job a day and says when it is time to stop. There is no streak to keep up.
+          </li>
+          <li>
             There are {lessons} lessons in {modules.length} missions, about {duration(modules.reduce((sum, m) => sum + m.minutes, 0))} in all. Two or three short lessons a week takes roughly seven months.
           </li>
           <li>The text is kept at a primary school reading level, and an automatic check stops harder text from creeping in. New words are explained when tapped, and Read it to me reads a lesson aloud in browsers that have a voice.</li>

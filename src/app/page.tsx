@@ -59,6 +59,9 @@ export default function Home() {
           </p>
           <div className="rise mt-7 flex flex-wrap items-center gap-x-5 gap-y-3" style={{ animationDelay: "240ms" }}>
             <ContinueButton />
+            <Link href="/today" transitionTypes={["nav-forward"]} className="btn btn-quiet text-xl">
+              What should I do today?
+            </Link>
             <Link href="/start" transitionTypes={["nav-forward"]} className="font-bold underline underline-offset-4">
               New here? Start here
             </Link>

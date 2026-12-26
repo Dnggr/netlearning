@@ -209,4 +209,8 @@ export const plain: Record<string, string> = {
   "explorer-media/share-the-air": "All the Wi-Fi near you shares the same air. Homes next door should use different channels.",
   "explorer-media/a-very-bad-day": "When something bad happens: tell someone, stop the spread, clean it, bring it back, and learn from it.",
   "explorer-media/story-of-the-internet": "The internet began in 1969 with two letters. The web came later, and it is just one thing that uses the internet.",
+
+  "explorer-world/no-password": "Your device keeps a secret key and solves a puzzle to let you in. There is no password to steal, and it will not work on a fake site.",
+  "explorer-world/tap-and-beep": "Some waves only go a tiny way. Tap works very close, and Bluetooth works across a room.",
+  "explorer-media/square-codes": "A square code is a link made of black and white squares. It has spare bits, so it works with some mud on it. Read the link before you tap.",
 };

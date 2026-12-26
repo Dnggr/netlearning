@@ -235,3 +235,13 @@ export function playFilm(wait: number, need: number): boolean[] {
 export const CHANNELS = [1, 6, 11];
 export const FLAT_PAIRS: [number, number][] = [[0, 1], [2, 3], [4, 5], [0, 2], [2, 4], [1, 3], [3, 5]];
 export const clashes = (flats: number[]) => FLAT_PAIRS.filter(([a, b]) => flats[a] === flats[b]);
+
+// ---- A square code you can scratch ----
+// 25 tiles. Three of the corners show the camera which way is up. The rest hold the link, with
+// spare bits, so up to 3 in 10 of them can be lost.
+export const QR_CORNERS = [0, 4, 20];
+export const QR_SPARE = 6; // 30% of the 22 other tiles, rounded down
+export function scanCode(dirty: number[]): "reads" | "lost" | "full" {
+  if (dirty.some((tile) => QR_CORNERS.includes(tile))) return "lost";
+  return dirty.length <= QR_SPARE ? "reads" : "full";
+}

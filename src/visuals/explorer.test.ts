@@ -2,7 +2,7 @@
 // Plays the Explorers games: each puzzle must have an answer, and the numbers must match the lessons.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clashes, FLAT_PAIRS, PICTURE, playFilm, rowsRight, aiSays, aiTests, type AiLesson, lessonsForAi, BUDGET, COINS, WORDS, attacks, bestCuts, cost, flood, holds, howLong, lag, notes, orders, parts, planCost, planScore, seconds, shields, shift, shortest, slice, trips, type ShieldId } from "./explorer.ts";
+import { clashes, FLAT_PAIRS, PICTURE, playFilm, QR_CORNERS, QR_SPARE, rowsRight, scanCode, aiSays, aiTests, type AiLesson, lessonsForAi, BUDGET, COINS, WORDS, attacks, bestCuts, cost, flood, holds, howLong, lag, notes, orders, parts, planCost, planScore, seconds, shields, shift, shortest, slice, trips, type ShieldId } from "./explorer.ts";
 
 test("secret notes: only one key turns each note back into words", () => {
   assert.equal(shift("CAT", 3), "FDW");
@@ -101,4 +101,13 @@ test("the film: a jar hides a gap, a small picture needs none, and a huge one al
 test("channels: all the same clashes at every wall, and a mix has no clash", () => {
   assert.equal(clashes([6, 6, 6, 6, 6, 6]).length, FLAT_PAIRS.length);
   assert.equal(clashes([1, 6, 6, 11, 11, 1]).length, 0);
+});
+
+test("the square code reads with some dirt, but not without a corner", () => {
+  const rest = Array.from({ length: 25 }, (_, i) => i).filter((i) => !QR_CORNERS.includes(i));
+  assert.equal(QR_SPARE, Math.floor(rest.length * 0.3));
+  assert.equal(scanCode([]), "reads");
+  assert.equal(scanCode(rest.slice(0, QR_SPARE)), "reads");
+  assert.equal(scanCode(rest.slice(0, QR_SPARE + 1)), "full");
+  for (const corner of QR_CORNERS) assert.equal(scanCode([corner]), "lost");
 });

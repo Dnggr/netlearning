@@ -2,7 +2,7 @@
 // Plays the Explorers games: each puzzle must have an answer, and the numbers must match the lessons.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clashes, FLAT_PAIRS, PICTURE, playFilm, QR_CORNERS, QR_SPARE, rowsRight, scanCode, aiSays, aiTests, type AiLesson, lessonsForAi, BUDGET, COINS, WORDS, attacks, bestCuts, cost, flood, holds, howLong, lag, notes, orders, parts, planCost, planScore, seconds, shields, shift, shortest, slice, trips, type ShieldId } from "./explorer.ts";
+import { canRescue, freeBlocks, removeFile, saveFile, startDisk, toyHash, clashes, FLAT_PAIRS, PICTURE, playFilm, QR_CORNERS, QR_SPARE, rowsRight, scanCode, aiSays, aiTests, type AiLesson, lessonsForAi, BUDGET, COINS, WORDS, attacks, bestCuts, cost, flood, holds, howLong, lag, notes, orders, parts, planCost, planScore, seconds, shields, shift, shortest, slice, trips, type ShieldId } from "./explorer.ts";
 
 test("secret notes: only one key turns each note back into words", () => {
   assert.equal(shift("CAT", 3), "FDW");
@@ -110,4 +110,24 @@ test("the square code reads with some dirt, but not without a corner", () => {
   assert.equal(scanCode(rest.slice(0, QR_SPARE)), "reads");
   assert.equal(scanCode(rest.slice(0, QR_SPARE + 1)), "full");
   for (const corner of QR_CORNERS) assert.equal(scanCode([corner]), "lost");
+});
+
+test("hash and salt: the same words match, and salt sets them apart", () => {
+  assert.equal(toyHash("frogcake"), toyHash("frogcake"));
+  assert.notEqual(toyHash("frogcake"), toyHash("frogcakf"));
+  assert.notEqual(toyHash("x7Qfrogcake"), toyHash("m2Zfrogcake"));
+  assert.match(toyHash("a"), /^[0-9a-f]{8}$/);
+});
+
+test("deleted files stay until new ones are written on top", () => {
+  let disk = removeFile(startDisk, "cat photo");
+  assert.deepEqual(disk.names, ["story"]);
+  assert.equal(canRescue(disk, "cat photo"), 2);
+  assert.equal(freeBlocks(disk), 3);
+  disk = saveFile(disk, "song", 1);
+  assert.equal(canRescue(disk, "cat photo"), 1);
+  disk = saveFile(disk, "film", 2);
+  assert.equal(canRescue(disk, "cat photo"), 0);
+  assert.equal(canRescue(disk, "story"), 2);
+  assert.equal(saveFile(disk, "more", 1), disk);
 });

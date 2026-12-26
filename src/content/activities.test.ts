@@ -9,9 +9,10 @@ import { module28 } from "./module28.ts";
 import { module29 } from "./module29.ts";
 import { module30 } from "./module30.ts";
 import { module31 } from "./module31.ts";
+import { module32 } from "./module32.ts";
 
 test("every activity is easy to read and goes with a real lesson", () => {
-  const ids = new Set([module25, module26, module27, module28, module29, module30, module31].flatMap((m) => m.lessons.map((l) => `${m.slug}/${l.slug}`)));
+  const ids = new Set([module25, module26, module27, module28, module29, module30, module31, module32].flatMap((m) => m.lessons.map((l) => `${m.slug}/${l.slug}`)));
   assert.equal(new Set(activities.map((a) => a.slug)).size, activities.length);
   for (const a of activities) {
     const text = [...a.steps, a.ask, a.answer];

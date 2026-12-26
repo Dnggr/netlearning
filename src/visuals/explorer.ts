@@ -245,3 +245,35 @@ export function scanCode(dirty: number[]): "reads" | "lost" | "full" {
   if (dirty.some((tile) => QR_CORNERS.includes(tile))) return "lost";
   return dirty.length <= QR_SPARE ? "reads" : "full";
 }
+
+// ---- A page made of tags ----
+export const TAGS = ["h1", "p", "button"] as const;
+export type Tag = (typeof TAGS)[number];
+export const pageLines: { text: string; tag: Tag }[] = [
+  { text: "All about frogs", tag: "h1" },
+  { text: "A frog can jump very far for its size.", tag: "p" },
+  { text: "Hear a frog", tag: "button" },
+];
+
+// ---- Hash and salt ----
+// A toy hash: good enough to show that the same words give the same jumble. Not for real use.
+export function toyHash(text: string): string {
+  let h = 2166136261;
+  for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
+  return ((h ^ (h >>> 13)) >>> 0).toString(16).padStart(8, "0");
+}
+
+// ---- Deleted files ----
+// Each block holds the name of the file that was last written there, or "" if it is empty.
+export type Disk = { names: string[]; blocks: string[] };
+export const startDisk: Disk = { names: ["cat photo", "story"], blocks: ["cat photo", "cat photo", "story", "story", ""] };
+export const removeFile = (disk: Disk, name: string): Disk => ({ ...disk, names: disk.names.filter((n) => n !== name) });
+export const freeBlocks = (disk: Disk) => disk.blocks.filter((b) => !disk.names.includes(b)).length;
+export function saveFile(disk: Disk, name: string, size: number): Disk {
+  if (freeBlocks(disk) < size) return disk;
+  let left = size;
+  return { names: [...disk.names, name], blocks: disk.blocks.map((b) => (!disk.names.includes(b) && left-- > 0 ? name : b)) };
+}
+// What a rescue program can still find of a file that is off the list.
+export const canRescue = (disk: Disk, name: string) => disk.blocks.filter((b) => b === name).length;

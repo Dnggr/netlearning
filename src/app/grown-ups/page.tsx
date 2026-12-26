@@ -64,7 +64,11 @@ export default function GrownUpsPage() {
             <Link href="/cases" className="font-bold underline underline-offset-4">
               Case files
             </Link>{" "}
-            are forty short mysteries that mix the missions together. They are the best way to see whether the ideas have sunk in. Ask your child to explain each clue to you.
+            are forty short mysteries that mix the missions together. They are the best way to see whether the ideas have sunk in. Ask your child to explain each clue to you. For a class, the{" "}
+            <Link href="/teacher-pack" className="font-bold underline underline-offset-4">
+              teacher pack
+            </Link>{" "}
+            prints them as worksheets with an answer key.
           </li>
           <li>
             The{" "}

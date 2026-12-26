@@ -70,7 +70,7 @@ export function Bench({ challenge, job, number, lesson, next }: Props) {
       setRun({ ...run, step });
       if (step < run.result.path.length - 1) play("tap");
       else {
-        play(run.result.ok ? "right" : "wrong");
+        play(!run.result.ok ? "wrong" : run.goal || !challenge ? "right" : "tap");
         if (run.goal && challenge) {
           markDone(`lab/${challenge.slug}`);
           setFixed(true);
@@ -81,6 +81,16 @@ export function Bench({ challenge, job, number, lesson, next }: Props) {
   }, [run, challenge]);
   // On a small screen the room, the settings and the answer are far apart. Show the room while
   // the packet travels, and then the answer.
+  // An answer came back, but it is not the one that the job asks for.
+  const got = finished && run.result.ok ? byId(run.result.targetId!)?.name : undefined;
+  const wanted = challenge && byId(challenge.to);
+  const missed =
+    !got || !challenge || run?.goal
+      ? undefined
+      : wanted && got !== wanted.name && toIp === wanted.ip
+        ? `Someone answered, but it was ${got} and not ${wanted.name}! They both have the address ${toIp}.`
+        : `${got} answered, so that way is good. But this job is to get a ping from ${byId(challenge.from)?.name ?? "PC1"} to ${wanted?.name ?? "PC2"}.`;
+  const unnamed = wanted && !wanted.ip ? wanted : undefined;
   const travelling = run !== null && !finished;
   useEffect(() => {
     if (travelling && narrow()) svg.current!.parentElement!.scrollIntoView({ block: "start", behavior: smooth() });
@@ -158,8 +168,7 @@ export function Bench({ challenge, job, number, lesson, next }: Props) {
 
   const send = () => {
     const result = ping(net, fromId, toIp);
-    const target = targets.find((t) => t.ip === toIp)?.id;
-    const turn = result.path.indexOf(target ?? "");
+    const turn = result.path.indexOf(result.targetId ?? "");
     const goal = result.ok && !!challenge && fromId === challenge.from && result.targetId === challenge.to;
     setNote("");
     setReport(null);
@@ -172,13 +181,14 @@ export function Bench({ challenge, job, number, lesson, next }: Props) {
   const check = () => {
     // In a challenge the goal itself is checked too, so a missing route shows up.
     const goal = challenge && byId(challenge.from) && byId(challenge.to) ? ping(net, challenge.from, byId(challenge.to)!.ip || "0.0.0.0") : null;
-    setReport([...inspect(net), ...(goal && !goal.ok ? [`The goal is not reached yet. ${goal.why}`] : [])]);
+    setReport([...inspect(net), ...(goal && !goal.ok ? [`The ping would not get there yet. ${goal.plain}`] : [])]);
   };
 
   const step = run ? Math.min(run.step, last) : 0;
   const packetAt = run ? byId(run.result.path[step]) : undefined;
-  // On a phone only part of the room fits, so look at the place where the packet is.
-  const packetX = packetAt?.x;
+  // On a phone only part of the room fits, so look at the place where the packet is, and in the end at both of those who talked.
+  const target = won ? byId(run.result.targetId!) : undefined;
+  const packetX = packetAt && (target ? (packetAt.x + target.x) / 2 : packetAt.x);
   useEffect(() => {
     const bench = svg.current!.parentElement!;
     if (packetX === undefined || bench.scrollWidth <= bench.clientWidth) return;
@@ -224,7 +234,15 @@ export function Bench({ challenge, job, number, lesson, next }: Props) {
           <p>
             <strong>The job:</strong> {challenge.brief}
           </p>
-          <details className="mt-2">
+          <dl className="mt-3 space-y-1">
+            {job.words.map(([word, means]) => (
+              <div key={word}>
+                <dt className="inline font-bold">New word, {word}: </dt>
+                <dd className="inline">{means}</dd>
+              </div>
+            ))}
+          </dl>
+          <details className="mt-3">
             <summary className="cursor-pointer font-bold">Show a hint</summary>
             <p>
               {challenge.hint} Stuck? The lesson{" "}
@@ -328,8 +346,8 @@ export function Bench({ challenge, job, number, lesson, next }: Props) {
               })}
               {cabling && first && pointer && <line x1={first.x} y1={first.y} x2={pointer.x} y2={pointer.y} stroke="#e8731a" strokeWidth={4} strokeDasharray="8 7" strokeLinecap="round" pointerEvents="none" />}
               {net.devices.map((d, i) => {
-                const stopped = finished && d.id === run.result.path[last];
-                const met = won && (d.id === fromId || d.id === run.result.targetId);
+                const stopped = finished && !run.result.ok && d.id === run.result.path[last];
+                const met = won && !missed && (d.id === fromId || d.id === run.result.targetId);
                 const fill = met ? "#2e9b57" : stopped ? "#b8653a" : selected === d.id ? "#e8731a" : "var(--surface)";
                 return (
                   <g
@@ -412,11 +430,20 @@ export function Bench({ challenge, job, number, lesson, next }: Props) {
           )}
           <p ref={answer} role="status" className="mt-3 min-h-[4.5em] scroll-mb-[calc(1rem+var(--tabs))]">
             {note}
-            {!note && !run && (!fromId || !toIp) && "To ping you need a PC to send from and a device with an address to send to."}
+            {!note &&
+              !run &&
+              (!fromId || !toIp) &&
+              (unnamed ? `${unnamed.name} has no address yet, so there is nowhere to send a ping. Tap it and give it one.` : "To ping you need a PC to send from and a device with an address to send to.")}
             {run && !finished && "Packet on its way."}
             {finished && (
               <>
-                <strong>{run.result.ok ? "Ping succeeded." : "Ping failed."}</strong> {run.result.why}
+                <strong>{!run.result.ok ? "Ping failed." : missed ? "Not quite." : "Ping succeeded."}</strong> {missed ?? run.result.plain}
+                {!run.result.ok && (
+                  <span className="mt-2 block text-base text-muted">
+                    <strong>In network words: </strong>
+                    {run.result.why}
+                  </span>
+                )}
               </>
             )}
           </p>

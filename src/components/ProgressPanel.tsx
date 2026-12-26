@@ -23,11 +23,7 @@ export function ProgressPanel() {
   const total = all.length;
   const lessonsDone = all.filter((lesson) => done.includes(lesson.id)).length;
   const quizzesTaken = course.filter((m) => quiz[m.slug] !== undefined).length;
-  const earned = earnedAwards(
-    progress,
-    course,
-    challenges.map((c) => c.slug),
-  ).map((a) => a.name);
+  const earned = earnedAwards(progress, course, challenges).map((a) => a.name);
 
   const save = () => {
     const blob = new Blob([JSON.stringify(readProgress())], { type: "application/json" });

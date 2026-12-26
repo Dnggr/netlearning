@@ -124,6 +124,70 @@ export function PlaceArt({ place, lit, at }: { place: PlaceId; lit: number; at?:
         {panes([[173, 88], [173, 146], [226, 166], [250, 166], [274, 166], [80, 178], [102, 178], [124, 178]], 14, 14)}
       </g>
     ),
+    home: () => (
+      <g {...line}>
+        <path d="M112 200v-82h136v82z" fill="#d98a4a" />
+        <path d="M94 122l86-70 86 70z" fill="#7a3b2a" />
+        <path d="M222 86V52h18v48" fill="#7a3b2a" />
+        {panes([[126, 134], [208, 134], [167, 86]], 28, 26)}
+        <path d="M166 200v-46h30v46z" fill="#2f5fb3" />
+        <path d="M188 178v2" />
+        <path d="M296 200v-34" strokeWidth={7} stroke="#5a3a22" />
+        <circle cx={296} cy={146} r={26} fill="#2e7d4f" />
+        <path d="M52 200v-20h42v20M66 200v-26M80 200v-26" fill="none" stroke="#f3efe4" strokeWidth={4} />
+      </g>
+    ),
+    school: () => (
+      <g {...line}>
+        <path d="M64 200v-74h232v74z" fill="#c9693f" />
+        <path d="M136 200V94h88v106z" fill="#b1552f" />
+        <path d="M124 98l56-40 56 40z" fill="#33548a" />
+        <path className="scene-flag" d="M180 58V26l24 8-24 8" fill="#ffd35c" />
+        <circle cx={180} cy={84} r={9} fill={lit === 1 ? "#ffd35c" : "#f3efe4"} />
+        <path d="M180 79v5h4" strokeWidth={2} fill="none" />
+        {panes([[76, 140], [106, 140], [232, 140], [262, 140], [146, 112], [190, 112], [76, 170], [106, 170], [232, 170], [262, 170]], 22, 20)}
+        <path d="M160 200v-44h40v44zM180 156v44" fill="#14233b" />
+      </g>
+    ),
+    bakery: () => (
+      <g {...line}>
+        <path d="M96 200V74h168v126z" fill="#e2b77a" />
+        <path d="M86 74h188v-16H86z" fill="#8a5a3a" />
+        <path d="M136 58q-10-32 22-32 22-16 44 0 32 0 22 32z" fill="#f0c27a" />
+        <path d="m160 38 8 12M180 32l6 14M200 36l4 12" fill="none" />
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <path key={i} d={`M${90 + i * 30} 96h30v14a15 15 0 0 1-30 0z`} fill={i % 2 ? "#ffffff" : "#d43d2a"} />
+        ))}
+        {panes([[110, 138], [140, 138]], 30, 36)}
+        <path d="M196 200v-66h46v66z" fill="#5a3a22" />
+        <path d="M104 178h72" strokeWidth={5} />
+      </g>
+    ),
+    library: () => (
+      <g {...line}>
+        <path d="M78 200V96h204v104z" fill="#8a7fb0" />
+        <path d="M64 98l116-52 116 52z" fill="#5f5590" />
+        <path d="M150 78q15-10 30 0 15-10 30 0v14q-15-10-30 0-15-10-30 0zM180 78v14" fill="#f3efe4" />
+        {panes([[88, 126], [246, 126], [88, 160], [246, 160]], 24, 24)}
+        <path d="M120 188V104h18v84zM222 188V104h18v84z" fill="#f3efe4" />
+        <path d="M160 200v-60a20 20 0 0 1 40 0v60z" fill="#14233b" />
+        <path d="M66 200v-12h228v12z" fill="#c9c3dd" />
+      </g>
+    ),
+    zoo: () => (
+      <g {...line}>
+        <path d="M60 200v-62h84v62z" fill="#3f8a6c" />
+        <path d="M50 142l52-34 52 34z" fill="#2c5f4a" />
+        {panes([[72, 152], [106, 152]], 24, 24)}
+        <path d="M164 200V74h14v126zM290 200V74h14v126z" fill="#8a5a3a" />
+        <path d="M156 78q78-52 156 0v16q-78-46-156 0z" fill="#e8a13a" />
+        <path d="M190 200v-60M206 200v-64M262 200v-64M278 200v-60" stroke="#7d8797" strokeWidth={4} />
+        <circle cx={234} cy={158} r={29} fill="#a8571f" />
+        <path d="M222 200v-20h24v20z" fill="#e8a13a" />
+        <circle cx={234} cy={158} r={18} fill="#f0b95a" />
+        <path d="M227 155v1M241 155v1M230 165q4 4 8 0" fill="none" />
+      </g>
+    ),
     site: () => (
       <g {...line}>
         <path d="M118 200V20h16v180M118 44h16M118 68h16M118 92h16M118 116h16M118 140h16M118 164h16" fill="none" stroke="#e8a13a" strokeWidth={5} />

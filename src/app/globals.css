@@ -651,7 +651,7 @@ html.theme-change::view-transition-new(root) {
   --pen: #eef3f7;
   --robot: #1c2f4d;
   margin-bottom: -2.5rem;
-  background: linear-gradient(90deg, rgb(255 255 255 / 0.05) 2px, transparent 2px) 0 0 / 120px 100%, linear-gradient(#1a2740, #2c3f61);
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.05) 2px, transparent 2px) 0 0 / 120px 100%, linear-gradient(#1a2740, #2c3f61) #233453;
 }
 body:has(.lab-room) footer { margin-top: 0; }
 .lab-screen {
@@ -704,6 +704,11 @@ body:has(.lab-room) footer { margin-top: 0; }
 .lab-bench[data-place="castle"] { --tint: #6f7f96; }
 .lab-bench[data-place="tower"] { --tint: #c0503c; }
 .lab-bench[data-place="watch"] { --tint: #2e9b57; }
+.lab-bench[data-place="home"] { --tint: #d98a4a; }
+.lab-bench[data-place="school"] { --tint: #c9693f; }
+.lab-bench[data-place="bakery"] { --tint: #d6a35c; }
+.lab-bench[data-place="library"] { --tint: #8a7fb0; }
+.lab-bench[data-place="zoo"] { --tint: #3f8a6c; }
 .lab-glow { transition: fill 900ms; }
 .lab-light { transition: opacity 1.4s; }
 .lab-cabling { border-color: var(--color-pair-orange); }

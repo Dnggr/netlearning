@@ -1,10 +1,66 @@
 import type { PlaceId } from "@/content/story";
 
 // The story around each challenge: a place in the city that has lost its network, who calls for help,
-// what the job teaches and the lesson that goes with it. `thanks` is said once the ping gets through.
-export type Job = { place: PlaceId; where: string; who: string; call: string; thanks: string; skill: string; lesson: string };
+// what the job teaches, the lesson that goes with it, and the new words, for someone who has never heard them. `thanks` is said once the ping gets through.
+export type Job = { place: PlaceId; where: string; who: string; call: string; thanks: string; skill: string; lesson: string; words: [word: string, means: string][] };
 
 export const jobs: Record<string, Job> = {
+  "plug-it-in": {
+    place: "home",
+    where: "The Little House",
+    who: "Mia",
+    call: "I made a card for my gran on my computer. It will not go to her computer, and hers is in the next room!",
+    thanks: "She got it! And she sent me one back. Thank you!",
+    skill: "Cables and switches",
+    lesson: "explorer-machines/the-clever-switch",
+    words: [
+      ["Ping", "A tiny message that asks: are you there? If the answer comes back, the way is good."],
+      ["Switch", "A box that joins computers with cables. It passes each message to the right one."],
+    ],
+  },
+  "the-gap": {
+    place: "school",
+    where: "The School",
+    who: "Miss Okoro",
+    call: "Room 1 made a quiz for Room 2. But the two rooms can not find each other at all!",
+    thanks: "The quiz is here! Now we will see how much Room 2 knows.",
+    skill: "Joining two switches",
+    lesson: "explorer-machines/the-clever-switch",
+    words: [["Cable", "The road for a message. If there is a gap in the road, the message stops there."]],
+  },
+  "no-address": {
+    place: "bakery",
+    where: "The Bakery",
+    who: "Sam",
+    call: "This is our new computer for cake orders. It is plugged in, but not one order gets to it!",
+    thanks: "Ten cakes in one go! I had better turn the oven on.",
+    skill: "Giving an address",
+    lesson: "explorer-machines/getting-an-address",
+    words: [["IP address", "The number of a computer on a network. No one can send to it without one."]],
+  },
+  "same-number": {
+    place: "library",
+    where: "The Library",
+    who: "Mr Page",
+    call: "I ask the desk by the door for a book. But the desk by the stairs gives me the answer!",
+    thanks: "Now I get the right desk each time. One number for each, of course!",
+    skill: "One address each",
+    lesson: "explorer-internet/addresses",
+    words: [["Address", "Two houses with one number mix up the mail. Two computers with one address do that too."]],
+  },
+  "the-way-out": {
+    place: "zoo",
+    where: "The Zoo",
+    who: "Leo",
+    call: "The lions are hungry! I have to ask the food store for meat. But my note does not get out of this hut.",
+    thanks: "Meat is on the way! Hear that? The lions say thank you.",
+    skill: "The door to other networks",
+    lesson: "explorer-internet/routers",
+    words: [
+      ["Router", "A box that joins networks. It has one address on each side."],
+      ["Default gateway", "The address of the router on your side. It is the door out of your network."],
+    ],
+  },
   "first-link": {
     place: "workshop",
     where: "The Workshop",
@@ -13,6 +69,7 @@ export const jobs: Record<string, Job> = {
     thanks: "They can talk! Now I can send my plans from one desk to the other.",
     skill: "Addresses",
     lesson: "addressing/ipv4",
+    words: [["Subnet mask", "It says how much of an address is the street, and how much is the door. With 255.255.255.0, the first three numbers are the street."]],
   },
   "the-typo": {
     place: "harbour",
@@ -22,6 +79,7 @@ export const jobs: Record<string, Job> = {
     thanks: "There are my ships! One small number was wrong, and I lost a whole fleet.",
     skill: "Same network or not",
     lesson: "addressing/subnetting",
+    words: [["Network", "A group of devices that can talk with no help from a router. The first part of their addresses is the same."]],
   },
   "one-way-trip": {
     place: "post",
@@ -31,6 +89,7 @@ export const jobs: Record<string, Job> = {
     thanks: "An answer, at last! They did write to me. The note just had no way home.",
     skill: "The way back",
     lesson: "addressing/mac-and-ip",
+    words: [["Default gateway", "The address of the router: the door out of a network. A device sends all mail for other networks there."]],
   },
   "two-routers": {
     place: "site",
@@ -40,6 +99,10 @@ export const jobs: Record<string, Job> = {
     thanks: "Loud and clear! Now each hut knows the way to the other.",
     skill: "Static routes",
     lesson: "configuring-devices/router-setup",
+    words: [
+      ["Static route", "A note that you give to a router. It says: for that network, send it this way."],
+      ["Next hop", "The next router on the way."],
+    ],
   },
   "wrong-vlan": {
     place: "cinema",
@@ -49,6 +112,7 @@ export const jobs: Record<string, Job> = {
     thanks: "There it is! Quick, the film starts in five minutes.",
     skill: "VLANs",
     lesson: "switching-and-routing/vlans",
+    words: [["VLAN", "A room inside a switch. Ports in one room can talk to each other, but not to the next room."]],
   },
   "the-trunk": {
     place: "clock",
@@ -58,6 +122,7 @@ export const jobs: Record<string, Job> = {
     thanks: "Tick, tock, talk! The two floors are one team again.",
     skill: "Trunks",
     lesson: "configuring-devices/trunks-and-inter-vlan",
+    words: [["Trunk", "A cable that carries every VLAN. Each message gets a tag, so it does not end up in the wrong room."]],
   },
   "router-on-a-stick": {
     place: "castle",
@@ -67,6 +132,7 @@ export const jobs: Record<string, Job> = {
     thanks: "Two networks on one cable. That is a good trick! The Castle is safe.",
     skill: "Sub-interfaces",
     lesson: "configuring-devices/trunks-and-inter-vlan",
+    words: [["Sub-interface", "One router port that acts as two. Each part has its own VLAN and its own address."]],
   },
   "default-route": {
     place: "tower",
@@ -76,6 +142,7 @@ export const jobs: Record<string, Job> = {
     thanks: "It went all the way! I can see the far side from up here, and now I can talk to it too.",
     skill: "Default routes",
     lesson: "configuring-devices/router-setup",
+    words: [["Default route", "What a router does when it knows no better way. It says: send all the rest this way."]],
   },
   "bad-directions": {
     place: "watch",
@@ -85,5 +152,6 @@ export const jobs: Record<string, Job> = {
     thanks: "Back on track! Now I want a word with the one who wrote down that route.",
     skill: "Finding a bad route",
     lesson: "cli-troubleshooting/router-tickets",
+    words: [["Next hop", "The next router on the way. If this address is wrong, the message goes to no one."]],
   },
 };

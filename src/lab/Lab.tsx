@@ -26,6 +26,11 @@ export function Lab({ lessons }: { lessons: Record<string, string> }) {
   return <ControlRoom solved={solved} back={hash === "jobs"} />;
 }
 
+const groups = [
+  { title: "Start here", about: "Never seen a network? Do these five first. They take a few minutes each.", jobs: challenges.filter((c) => c.starter) },
+  { title: "City repairs", about: "Bigger places and harder faults. The same skills are used by people who do this for a job.", jobs: challenges.filter((c) => !c.starter) },
+];
+
 // A wall of screens, one for each place. A screen is dark until the network there works.
 function ControlRoom({ solved, back }: { solved: (slug: string) => boolean; back: boolean }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -48,8 +53,8 @@ function ControlRoom({ solved, back }: { solved: (slug: string) => boolean; back
             <p className="mt-3 text-xl">
               <strong className="font-display">Ping: </strong>
               {next
-                ? "Nine places in the city have lost their network. Pick a screen, go there, and get a ping through. You can not break a thing!"
-                : "All nine places are online, and that was you! Go to the empty room and build something of your own."}
+                ? `${challenges.length} places in the city have lost their network. Pick a screen, go there, and get a ping through. You can not break a thing!`
+                : `All ${challenges.length} places are online, and that was you! Go to the empty room and build something of your own.`}
             </p>
             <p className="mt-4 text-xl font-bold">
               {count} of {challenges.length} back online
@@ -68,43 +73,49 @@ function ControlRoom({ solved, back }: { solved: (slug: string) => boolean; back
           <Ping happy={count > 0} className="hidden h-48 w-48 lg:block" />
         </div>
 
-        <ol className="mt-9 grid gap-x-6 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
-          {challenges.map((c, i) => {
-            const job = jobs[c.slug];
-            const on = solved(c.slug);
-            return (
-              <li key={c.slug} className="flex">
-                <a href={`#${c.slug}`} className={`lab-screen ${on ? "lab-screen-on" : ""}`}>
-                  <svg viewBox="0 0 360 200" className="block w-full" aria-hidden>
-                    <PlaceArt place={job.place} lit={on ? 1 : 0} at={{ x: 45, y: 38, width: 270 }} />
-                    <path d="M0 188h360v12H0z" fill="#0b1526" />
-                    {!on && (
-                      <g className="twinkle">
-                        <circle cx={326} cy={34} r={17} fill="#d43d2a" stroke="#0b1526" strokeWidth={3} />
-                        <path d="M326 25v10M326 41v1" stroke="#fff" strokeWidth={5} strokeLinecap="round" />
-                      </g>
-                    )}
-                    {on && (
-                      <g>
-                        <circle cx={326} cy={34} r={17} fill="#2e9b57" stroke="#0b1526" strokeWidth={3} />
-                        <path d="m318 34 6 7 11-13" fill="none" stroke="#fff" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
-                      </g>
-                    )}
-                  </svg>
-                  <span className="lab-label">
-                    <span className="block text-base">
-                      {job.where}: {on ? "online" : "no network"}
-                    </span>
-                    <strong className="block font-display text-2xl leading-tight">
-                      {i + 1}. {c.title}
-                    </strong>
-                    <span className="block text-base">You learn: {job.skill.replace(/^[A-Z](?=[a-z])/, (l) => l.toLowerCase())}</span>
-                  </span>
-                </a>
-              </li>
-            );
-          })}
-        </ol>
+        {groups.map((group) => (
+          <section key={group.title}>
+            <h2 className="mt-10 text-3xl text-white sm:text-4xl">{group.title}</h2>
+            <p className="mt-1 text-xl text-white">{group.about}</p>
+            <ol className="mt-5 grid gap-x-6 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+              {group.jobs.map((c) => {
+                const job = jobs[c.slug];
+                const on = solved(c.slug);
+                return (
+                  <li key={c.slug} className="flex">
+                    <a href={`#${c.slug}`} className={`lab-screen ${on ? "lab-screen-on" : ""}`}>
+                      <svg viewBox="0 0 360 200" className="block w-full" aria-hidden>
+                        <PlaceArt place={job.place} lit={on ? 1 : 0} at={{ x: 45, y: 38, width: 270 }} />
+                        <path d="M0 188h360v12H0z" fill="#0b1526" />
+                        {!on && (
+                          <g className="twinkle">
+                            <circle cx={326} cy={34} r={17} fill="#d43d2a" stroke="#0b1526" strokeWidth={3} />
+                            <path d="M326 25v10M326 41v1" stroke="#fff" strokeWidth={5} strokeLinecap="round" />
+                          </g>
+                        )}
+                        {on && (
+                          <g>
+                            <circle cx={326} cy={34} r={17} fill="#2e9b57" stroke="#0b1526" strokeWidth={3} />
+                            <path d="m318 34 6 7 11-13" fill="none" stroke="#fff" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
+                          </g>
+                        )}
+                      </svg>
+                      <span className="lab-label">
+                        <span className="block text-base">
+                          {job.where}: {on ? "online" : "no network"}
+                        </span>
+                        <strong className="block font-display text-2xl leading-tight">
+                          {challenges.indexOf(c) + 1}. {c.title}
+                        </strong>
+                        <span className="block text-base">You learn: {job.skill.replace(/^[A-Z](?=[a-z])/, (l) => l.toLowerCase())}</span>
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        ))}
       </div>
     </div>
   );

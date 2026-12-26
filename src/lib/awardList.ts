@@ -3,7 +3,8 @@ import type { Progress } from "./progress";
 
 const HANDS_ON = 6;
 type Module = { slug: string; lessons: { slug: string }[] };
-type Facts = { progress: Progress; lessons: number; total: number; passed: number; labs: string[]; finished: (slug: string) => boolean };
+type Lab = { slug: string; starter?: boolean };
+type Facts = { progress: Progress; lessons: number; total: number; passed: number; labs: Lab[]; finished: (slug: string) => boolean };
 export type Award = { name: string; how: string; color: string };
 
 // Small rewards along the way. Each one names exactly what earns it.
@@ -18,14 +19,15 @@ export const awards: (Award & { earned: (facts: Facts) => boolean })[] = [
   { name: "Defender", how: "Finish Attacks and defences.", color: "blue", earned: (f) => f.finished("network-defence") },
   { name: "Quiz regular", how: `Pass five quizzes with ${PASS}% or more.`, color: "green", earned: (f) => f.passed >= 5 },
   { name: "Full marks", how: "Score 100% in any quiz.", color: "green", earned: (f) => Object.entries(f.progress.quiz).some(([name, score]) => name !== "exam" && score === 100) },
-  { name: "Lab builder", how: "Solve every challenge in the lab.", color: "brown", earned: (f) => f.labs.every((slug) => f.progress.done.includes(`lab/${slug}`)) },
+  { name: "Plugged in", how: "Do the starter jobs in the lab.", color: "orange", earned: (f) => f.labs.every((lab) => !lab.starter || f.progress.done.includes(`lab/${lab.slug}`)) },
+  { name: "Lab builder", how: "Do all the city repairs in the lab.", color: "brown", earned: (f) => f.labs.every((lab) => lab.starter || f.progress.done.includes(`lab/${lab.slug}`)) },
   { name: "Case closer", how: `Solve ${DETECTIVE_CASES} Case files.`, color: "blue", earned: (f) => isDetective(f.progress) },
   { name: "Hands on", how: `Do ${HANDS_ON} activities away from the screen.`, color: "green", earned: (f) => f.progress.done.filter((id) => id.startsWith("activity/")).length >= HANDS_ON },
   { name: "Under pressure", how: `Score ${PASS}% or more in the timed test.`, color: "brown", earned: (f) => f.progress.quiz.exam >= PASS },
   { name: "The whole course", how: "Finish every lesson.", color: "brown", earned: (f) => f.lessons >= f.total },
 ];
 
-export function earnedAwards(progress: Progress, course: Module[], labs: string[]): Award[] {
+export function earnedAwards(progress: Progress, course: Module[], labs: Lab[]): Award[] {
   const ids = course.flatMap((m) => m.lessons.map((l) => `${m.slug}/${l.slug}`));
   const done = new Set(progress.done);
   const facts: Facts = {

@@ -11,6 +11,11 @@ const dev = (net: Net, id: string) => net.devices.find((d) => d.id === id)!;
 
 // The way out of each challenge that its own hint describes.
 const fixes: Record<string, (net: Net) => void> = {
+  "plug-it-in": (n) => void n.links.push({ id: "l100", a: "pc2", b: "sw1" }),
+  "the-gap": (n) => void n.links.push({ id: "l100", a: "sw1", b: "sw2" }),
+  "no-address": (n) => void (dev(n, "pc2").ip = "192.168.1.20"),
+  "same-number": (n) => void (dev(n, "pc3").ip = "192.168.1.30"),
+  "the-way-out": (n) => void (dev(n, "pc1").gateway = "192.168.1.1"),
   "first-link": (n) => {
     dev(n, "pc1").ip = "192.168.1.10";
     dev(n, "pc2").ip = "192.168.1.20";
@@ -43,7 +48,8 @@ test("every challenge starts broken, and its hint puts it right", () => {
   assert.deepEqual(Object.keys(fixes), challenges.map((c) => c.slug));
   for (const c of challenges) {
     const net = structuredClone(c.net);
-    assert.equal(reach(net, c.from, c.to).ok, false, `${c.slug} works from the start`);
+    const before = reach(net, c.from, c.to);
+    assert.ok(!before.ok || before.targetId !== c.to, `${c.slug} works from the start`);
     fixes[c.slug](net);
     const result = reach(net, c.from, c.to);
     assert.equal(result.ok, true, `${c.slug}: ${result.why}`);
@@ -69,6 +75,60 @@ test("every challenge has its own place, a short story and a real lesson", () =>
   assert.equal(new Set(all.map((j) => j.place)).size, all.length);
   const said = all.flatMap((j) => [j.call, j.thanks]);
   assert.deepEqual(said.filter((t) => grade(t) > 4 || longestSentence(t) > 20), []);
+});
+
+const hard = (texts: string[], most: number) => [...new Set(texts)].filter((t) => grade(t) > most || longestSentence(t) > 20).map((t) => `${grade(t).toFixed(1)} ${t}`);
+
+test("a ten-year-old can read what to do, and the new words", () => {
+  const starters = challenges.filter((c) => c.starter);
+  assert.equal(starters.length, 5);
+  assert.deepEqual(hard(starters.flatMap((c) => [c.brief, c.hint]), 4), []);
+  assert.deepEqual(hard(challenges.flatMap((c) => [c.brief, c.hint]), 5), []);
+  assert.ok(Object.values(jobs).every((j) => j.words.length > 0));
+  assert.deepEqual(hard(Object.values(jobs).flatMap((j) => j.words.map(([, means]) => means)), 4), []);
+});
+
+test("two devices with one address: the wrong one answers", () => {
+  const c = challenges.find((c) => c.slug === "same-number")!;
+  const result = reach(c.net, c.from, c.to);
+  assert.equal(result.ok, true);
+  assert.equal(result.targetId, "pc3");
+  assert.ok(inspect(c.net).some((line) => /PC2 and PC3 share|PC3 and PC2 share/.test(line)));
+});
+
+test("every way that a ping can fail is also said in plain words", () => {
+  const got = new Map<string, string>();
+  const lines: string[] = [];
+  const attempt = (slug: string, breakIt: (net: Net) => void, dst?: string) => {
+    const net = structuredClone(challenges.find((c) => c.slug === slug)!.net);
+    fixes[slug](net);
+    breakIt(net);
+    const c = challenges.find((c) => c.slug === slug)!;
+    const r = dst ? ping(net, c.from, dst) : reach(net, c.from, c.to);
+    assert.ok(!r.ok, `${slug} still works`);
+    // The names and the numbers do not matter here, only which message it is.
+    got.set(r.why.replace(/[\d.]+/g, "#"), r.plain);
+    lines.push(...inspect(net));
+  };
+  attempt("first-link", (n) => void (dev(n, "pc1").ip = "1.2.3"));
+  attempt("first-link", (n) => void (n.links = []));
+  attempt("first-link", () => {}, "10.9.9.9");
+  attempt("first-link", () => {}, "192.168.1.99");
+  attempt("first-link", (n) => void (dev(n, "pc1").gateway = "10.0.0.1"), "10.9.9.9");
+  attempt("wrong-vlan", (n) => void (dev(n, "sw1").vlans!.l2 = 20));
+  attempt("two-routers", (n) => void (dev(n, "r1").routes = []));
+  attempt("two-routers", (n) => void (dev(n, "r2").routes = []));
+  attempt("two-routers", (n) => void (dev(n, "r1").routes[0].via = "10.0.0.9"));
+  attempt("two-routers", (n) => void (dev(n, "r1").routes[0].via = "172.16.0.1"));
+  const lost = (via: string) => ({ net: "9.9.9.0", prefix: 24, via });
+  attempt("two-routers", (n) => void (dev(n, "r1").routes.push(lost("10.0.0.2")), dev(n, "r2").routes.push(lost("10.0.0.1"))), "9.9.9.9");
+  // A PC used as a gateway is asked to pass something on.
+  attempt("first-link", (n) => void (dev(n, "pc1").gateway = "192.168.1.20"), "10.9.9.9");
+  for (const c of challenges) attempt(c.slug, (n) => Object.assign(n, structuredClone(c.net)), c.slug === "same-number" ? "192.168.1.77" : undefined);
+  assert.equal(got.size >= 12, true, [...got.keys()].join("\n"));
+  assert.ok([...got].every(([why, plain]) => plain && plain !== why));
+  assert.deepEqual(hard([...got.values()], 4), []);
+  assert.deepEqual(hard(lines, 6), []);
 });
 
 test("the lesson of every job exists", async () => {

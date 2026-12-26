@@ -9,17 +9,15 @@ import { AwardMark } from "./AwardMark";
 import { Burst } from "./Burst";
 import { useCourse } from "./Course";
 
-const labs = challenges.map((c) => c.slug);
-
 // Says so, wherever you are, at the moment that an award is earned.
 export function AwardToast() {
   const course = useCourse();
   const [fresh, setFresh] = useState<Award[]>([]);
 
   useEffect(() => {
-    let had = earnedAwards(readProgress(), course, labs).map((a) => a.name);
+    let had = earnedAwards(readProgress(), course, challenges).map((a) => a.name);
     const check = () => {
-      const now = earnedAwards(readProgress(), course, labs);
+      const now = earnedAwards(readProgress(), course, challenges);
       const gained = now.filter((a) => !had.includes(a.name));
       had = now.map((a) => a.name);
       // More than three at once is a saved copy being loaded, not something that was just done.

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { CaseScene } from "@/content/caseScenes";
 import type { Case, Choice } from "@/content/cases";
 import { areas, inArea } from "@/lib/caseOrder";
 import { DETECTIVE_CASES, isDetective } from "@/lib/awards";
@@ -8,6 +9,7 @@ import { solveCase, useNow, useProgress } from "@/lib/progress";
 import { due } from "@/lib/review";
 import { rich } from "@/lib/rich";
 import { Burst } from "./Burst";
+import { CaseRoom, EvidenceBoard } from "./CaseRoom";
 
 const FIX_HINT = "Look for the one that ends the trouble for good, and does no harm to anyone.";
 
@@ -23,7 +25,7 @@ function Pick({ title, choices, answer, hint, onWrong, onRight }: { title: strin
   const open = choices.map((_, i) => i).filter((i) => i !== answer && !tried.includes(i) && !crossed.includes(i));
   return (
     <section className="pop mt-8">
-      <h3 className="text-2xl">{title}</h3>
+      <h2 className="text-2xl">{title}</h2>
       <div className="mt-3 grid gap-2">
         {choices.map((choice, i) => {
           const used = tried.includes(i);
@@ -69,76 +71,100 @@ function Pick({ title, choices, answer, hint, onWrong, onRight }: { title: strin
   );
 }
 
-function OpenCase({ item, hint, lesson, next, onNext, onClose }: { item: Case; hint: Hint; lesson: string; next?: Case; onNext: () => void; onClose: () => void }) {
+function OpenCase({ item, scene, hint, lesson, next, onNext, onClose }: { item: Case; scene: CaseScene; hint: Hint; lesson: string; next?: Case; onNext: () => void; onClose: () => void }) {
   const [seen, setSeen] = useState<number[]>([]);
   const [stage, setStage] = useState(0);
   const [clean, setClean] = useState(true);
   const slip = () => setClean(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  // A thing tapped in the room: what it tells you is in the list below, which may be out of sight.
+  const look = (i: number) => {
+    if (!seen.includes(i)) setSeen([...seen, i]);
+    requestAnimationFrame(() => list.current?.children[i]?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+  };
   useEffect(() => heading.current?.focus(), []);
 
   return (
-    <article className="card max-w-3xl p-5 sm:p-8">
-      <h2 ref={heading} tabIndex={-1} className="text-3xl outline-none sm:text-4xl">
-        {item.title}
-      </h2>
-      <p className="mt-3 text-xl">{item.story}</p>
+    <article>
+      <CaseRoom scene={scene} found={seen} solved={stage === 2} onLook={look}>
+        <p className="text-base font-bold text-muted">Case files: {item.area === "cyber" ? "a cyber case" : "a network case"}</p>
+        <h1 ref={heading} tabIndex={-1} className="mt-1 text-3xl outline-none sm:text-5xl">
+          {item.title}
+        </h1>
+        <p className="mt-3 text-xl">{item.story}</p>
+      </CaseRoom>
+      <div className="max-w-3xl">
+        <h2 className="text-2xl">1. Look for clues</h2>
+        <p className="mt-1">It is dark in here! Tap a thing in the room, or pick it from this list. Look at two or more. Not all of them will help!</p>
+        <p className="mt-1 font-bold">
+          {seen.length} of {item.clues.length} clues found
+        </p>
+        <ul ref={list} className="mt-3 grid gap-2 sm:grid-cols-2">
+          {item.clues.map((clue, i) => (
+            <li key={clue.look} className="rounded-lg border-2 border-ink bg-panel">
+              <button className="flex w-full cursor-pointer items-start gap-3 px-4 py-3 text-left font-bold disabled:cursor-default" disabled={seen.includes(i)} onClick={() => setSeen([...seen, i])}>
+                <span className={`grid h-7 w-7 flex-none place-items-center rounded-full border-2 border-ink ${seen.includes(i) ? "bg-pair-green text-on-green" : "bg-surface"}`} aria-hidden>
+                  {i + 1}
+                </span>
+                {clue.look}
+              </button>
+              <p role="status" className={seen.includes(i) ? "pop px-4 pb-3" : ""}>
+                {seen.includes(i) && rich(clue.find)}
+              </p>
+            </li>
+          ))}
+        </ul>
 
-      <h3 className="mt-8 text-2xl">1. Look for clues</h3>
-      <p className="mt-1">Look at two or more. Not all of them will help!</p>
-      <ul className="mt-3 grid gap-2">
-        {item.clues.map((clue, i) => (
-          <li key={clue.look} className="rounded-lg border-2 border-ink bg-panel">
-            <button className="w-full cursor-pointer px-4 py-3 text-left font-bold disabled:cursor-default" disabled={seen.includes(i)} onClick={() => setSeen([...seen, i])}>
-              {clue.look}
-            </button>
-            <p role="status" className={seen.includes(i) ? "pop px-4 pb-3" : ""}>
-              {seen.includes(i) && rich(clue.find)}
-            </p>
-          </li>
-        ))}
-      </ul>
-
-      {seen.length >= 2 && <Pick title="2. What is going on?" choices={item.causes} answer={item.cause} hint={`${hint[1]} Look once more at this clue: ${item.clues[hint[0]].look}.`} onWrong={slip} onRight={() => setStage(1)} />}
-      {stage >= 1 && (
-        <Pick
-          title="3. What should they do?"
-          choices={item.fixes}
-          answer={item.fix}
-          hint={FIX_HINT}
-          onWrong={slip}
-          onRight={() => {
-            setStage(2);
-            solveCase(item.slug, clean);
-          }}
-        />
-      )}
-      {stage === 2 && (
-        <div role="status" className="pop relative mt-6 border-l-8 border-pair-green bg-panel px-5 py-4">
-          <p className="font-display text-2xl font-bold">
-            Case closed!
-            <Burst />
-          </p>
-          <p className="mt-1">{item.learned}</p>
-          {!clean && <p className="mt-2">You took a wrong turn or two. That is how we learn! This case will come back in a few days, so you can try it once more.</p>}
-          <p className="mt-2">
-            Want to know more? Read{" "}
-            <Link href={`/learn/${item.lesson}`} className="font-bold underline underline-offset-4">
-              {lesson}
-            </Link>
-            .
-          </p>
-        </div>
-      )}
-      <div className="mt-6 flex flex-wrap gap-3">
-        {stage === 2 && next && (
-          <button className="btn" onClick={onNext}>
-            Next case
-          </button>
+        {seen.length >= 2 && (
+          <Pick title="2. What is going on?" choices={item.causes} answer={item.cause} hint={`${hint[1]} Look once more at this clue: ${item.clues[hint[0]].look}.`} onWrong={slip} onRight={() => setStage(1)} />
         )}
-        <button className={`btn ${stage === 2 && !next ? "" : "btn-quiet"}`} onClick={onClose}>
-          Back to all the cases
-        </button>
+        {stage >= 1 && (
+          <Pick
+            title="3. What should they do?"
+            choices={item.fixes}
+            answer={item.fix}
+            hint={FIX_HINT}
+            onWrong={slip}
+            onRight={() => {
+              setStage(2);
+              solveCase(item.slug, clean);
+            }}
+          />
+        )}
+        {stage === 2 && (
+          <div role="status" className="pop relative mt-6 border-l-8 border-pair-green bg-panel px-5 py-4">
+            <p className="case-stamp">
+              Case closed!
+              <Burst />
+            </p>
+            <p className="mt-3 text-xl">
+              <strong className="font-display">{scene[2]}: </strong>
+              {scene[3]}
+            </p>
+            <p className="mt-3">
+              <strong>What you learned:</strong> {item.learned}
+            </p>
+            {!clean && <p className="mt-2">You took a wrong turn or two. That is how we learn! This case will come back in a few days, so you can try it once more.</p>}
+            <p className="mt-2">
+              Want to know more? Read{" "}
+              <Link href={`/learn/${item.lesson}`} className="font-bold underline underline-offset-4">
+                {lesson}
+              </Link>
+              .
+            </p>
+          </div>
+        )}
+        <div className="mt-6 flex flex-wrap gap-3">
+          {stage === 2 && next && (
+            <button className="btn" onClick={onNext}>
+              Next case
+            </button>
+          )}
+          <button className={`btn ${stage === 2 && !next ? "" : "btn-quiet"}`} onClick={onClose}>
+            Back to all the cases
+          </button>
+        </div>
       </div>
     </article>
   );
@@ -149,12 +175,17 @@ const onHash = (cb: () => void) => {
   window.addEventListener("hashchange", cb);
   return () => window.removeEventListener("hashchange", cb);
 };
-const useHash = () => useSyncExternalStore(onHash, () => location.hash.slice(1), () => "");
+const useHash = () =>
+  useSyncExternalStore(
+    onHash,
+    () => location.hash.slice(1),
+    () => "",
+  );
 
 type Hint = [clue: number, think: string];
 
 // `lessons` gives the title of each lesson a case points at.
-export function CaseFiles({ cases, hints, lessons }: { cases: Case[]; hints: Record<string, Hint>; lessons: Record<string, string> }) {
+export function CaseFiles({ cases, scenes, hints, lessons }: { cases: Case[]; scenes: Record<string, CaseScene>; hints: Record<string, Hint>; lessons: Record<string, string> }) {
   const progress = useProgress();
   const { done, again } = progress;
   const now = useNow();
@@ -180,23 +211,27 @@ export function CaseFiles({ cases, hints, lessons }: { cases: Case[]; hints: Rec
     const shown = areas.flatMap((area) => inArea(cases, area.id));
     const at = shown.indexOf(item);
     const next = [...shown.slice(at + 1), ...shown.slice(0, at)].find((c) => !done.includes(`case/${c.slug}`));
-    return <OpenCase key={item.slug} item={item} hint={hints[item.slug]} lesson={lessons[item.lesson]} next={next} onNext={() => next && setOpen(next.slug)} onClose={() => setOpen(null)} />;
+    return <OpenCase key={item.slug} item={item} scene={scenes[item.slug]} hint={hints[item.slug]} lesson={lessons[item.lesson]} next={next} onNext={() => next && setOpen(next.slug)} onClose={() => setOpen(null)} />;
   }
   return (
     <>
-      <p className="mb-5 text-xl font-bold">
-        {solved} of {cases.length} solved
-      </p>
-      <div className="mb-8 flex flex-wrap items-center gap-3">
-        {solved < cases.length && (
-          <button className="btn" onClick={pickOne}>
-            Pick a case for me
-          </button>
-        )}
-        <Link className={isDetective(progress) ? "btn btn-quiet" : "font-bold underline underline-offset-4"} href="/certificate/detective">
-          {isDetective(progress) ? "Get your detective certificate" : `Solve ${DETECTIVE_CASES} for a certificate`}
-        </Link>
-      </div>
+      <EvidenceBoard solved={areas.flatMap((area) => inArea(cases, area.id)).map((c) => done.includes(`case/${c.slug}`))}>
+        <h1 className="text-4xl sm:text-5xl">Case files</h1>
+        <p className="mt-3 text-xl">Something is wrong, and they need a detective. Go in, find the clues, and work out what is going on. You will use what you learned in the Explorers missions.</p>
+        <p className="mt-4 text-xl font-bold">
+          {solved} of {cases.length} solved
+        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          {solved < cases.length && (
+            <button className="btn" onClick={pickOne}>
+              Pick a case for me
+            </button>
+          )}
+          <Link className={isDetective(progress) ? "btn btn-quiet" : "font-bold underline underline-offset-4"} href="/certificate/detective">
+            {isDetective(progress) ? "Get your detective certificate" : `Solve ${DETECTIVE_CASES} for a certificate`}
+          </Link>
+        </div>
+      </EvidenceBoard>
       {back.length > 0 && (
         <section className="mb-10 rounded-xl border-2 border-ink bg-surface p-5 shadow-[6px_6px_0_var(--color-pair-orange)]">
           <h2 className="text-3xl">Time for another look</h2>
@@ -228,7 +263,7 @@ export function CaseFiles({ cases, hints, lessons }: { cases: Case[]; hints: Rec
                     <span className={`led ${closed ? "led-on" : ""}`} aria-hidden />
                     Case {i + 1}
                     {closed && ", solved"}
-                {c.hard && <span className="rounded border-2 border-line px-2 font-bold text-ink">Harder</span>}
+                    {c.hard && <span className="rounded border-2 border-line px-2 font-bold text-ink">Harder</span>}
                   </p>
                   <h3 className="mt-1 text-2xl">{c.title}</h3>
                   <p className="mt-2 mb-4">{c.story}</p>

@@ -92,6 +92,10 @@ h3 {
   outline: 3px solid var(--color-pair-blue);
   outline-offset: 2px;
 }
+/* Headings that are given focus by a script, so that a screen reader starts there. They are not controls. */
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
 
 @layer components {
   /* Buttons sit on a hard shadow and press down into it. */
@@ -714,6 +718,81 @@ body:has(.today-scene) footer {
   70%, 85% { transform: translateX(-6px); }
 }
 @keyframes today-new { 50% { fill: #ffffff; } }
+
+/* The room of a case. It is dark until the clues are found, and the torch follows the pointer. */
+.scene.case-room {
+  --pen: #0b1526;
+  --robot: #ffffff;
+  margin-bottom: 2rem;
+  border-bottom: 2px solid var(--color-ink);
+  background: var(--wall);
+}
+.case-room > svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto;
+  overflow: visible;
+}
+.case-dark { transition: opacity 1.4s; }
+.case-thing { cursor: pointer; }
+.case-thing:hover .case-badge { transform: scale(1.2); }
+.case-badge {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 140ms;
+  animation: case-badge 2.4s ease-in-out infinite;
+}
+.case-ping { transition: transform 900ms ease-in-out; }
+.case-hole { transition: r 500ms; animation: case-hole 600ms ease-out; }
+.case-stamp {
+  position: relative;
+  width: fit-content;
+  rotate: -4deg;
+  transform-origin: left;
+  border: 4px double var(--color-pair-green);
+  border-radius: 0.4rem;
+  background: var(--color-surface);
+  padding: 0.15rem 1rem;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  animation: case-stamp 420ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes case-badge { 50% { translate: 0 -6px; } }
+@keyframes case-hole { from { r: 10px; } }
+@keyframes case-stamp { from { transform: scale(1.25) rotate(8deg); opacity: 0; } }
+
+/* The wall of the detective office: a card for each case, which gets its colour once the case is closed. */
+.scene.case-board {
+  --pen: #0b1526;
+  --robot: #ffffff;
+  margin-bottom: 2.5rem;
+  border-bottom: 2px solid var(--color-ink);
+  background: radial-gradient(#7d4f2b 1.5px, transparent 2px) 0 0 / 13px 11px, #a9713f;
+}
+.case-card {
+  width: 1.35rem;
+  height: 1.7rem;
+  border: 1.5px solid #0b1526;
+  background: #d9cdb8;
+  padding: 2px 2px 7px;
+  box-shadow: 2px 2px 0 rgb(11 21 38 / 0.35);
+}
+.case-card > span {
+  display: block;
+  height: 100%;
+  background: #6d6a66;
+}
+@media (min-width: 40rem) {
+  .case-card { width: 2.1rem; height: 2.6rem; }
+}
+@media print {
+  .case-room > svg,
+  .case-pins { display: none; }
+}
 
 /* Printing the Explorer certificate: the certificate and nothing else. */
 @media print {

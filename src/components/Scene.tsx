@@ -21,9 +21,9 @@ export function SkyArt() {
 }
 
 // Ping, the robot who looks after the city.
-export function Ping({ happy, className }: { happy: boolean; className: string }) {
+export function Ping({ happy, detective, className, size }: { happy: boolean; detective?: boolean; className?: string; size?: number }) {
   return (
-    <svg viewBox="0 0 120 130" className={`today-bob flex-none ${className}`} aria-hidden>
+    <svg viewBox="0 0 120 130" width={size} height={size} className={`today-bob flex-none ${className ?? ""}`} aria-hidden>
       <path d="M60 22V8" stroke="var(--pen)" strokeWidth={4} />
       <circle className="twinkle" cx={60} cy={8} r={6} fill="#e8731a" stroke="var(--pen)" strokeWidth={3} />
       <rect x={20} y={22} width={80} height={58} rx={16} fill="var(--robot)" stroke="var(--pen)" strokeWidth={4} />
@@ -39,6 +39,14 @@ export function Ping({ happy, className }: { happy: boolean; className: string }
       <rect x={34} y={84} width={52} height={32} rx={10} fill="#e8731a" stroke="var(--pen)" strokeWidth={4} />
       <path d={happy ? "M34 94L14 76M86 94L106 76" : "M34 94L16 106M86 94L106 80"} stroke="var(--pen)" strokeWidth={6} strokeLinecap="round" />
       <path d="M48 116v10M72 116v10" stroke="var(--pen)" strokeWidth={6} strokeLinecap="round" />
+      {detective && (
+        <g stroke="var(--pen)" strokeWidth={3} strokeLinejoin="round">
+          <path d="M26 27q2-23 34-23t34 23z" fill="#a9773f" />
+          <path d="M14 27h92l-8 7H22z" fill="#8a5a2c" />
+          <circle cx={108} cy={72} r={12} fill="#cfe8f7" fillOpacity={0.7} />
+          <path d="M106 84v16" strokeWidth={5} />
+        </g>
+      )}
     </svg>
   );
 }

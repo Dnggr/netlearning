@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PageTransition } from "@/components/PageTransition";
 import { outline } from "@/content";
+import { cases } from "@/content/cases";
 import { tracks } from "@/content/tracks";
 import { duration } from "@/lib/time";
 
@@ -64,7 +65,7 @@ export default function GrownUpsPage() {
             <Link href="/cases" className="font-bold underline underline-offset-4">
               Case files
             </Link>{" "}
-            are forty short mysteries that mix the missions together. They are the best way to see whether the ideas have sunk in. Ask your child to explain each clue to you. For a class, the{" "}
+            are {cases.length} short mysteries that mix the missions together. They are the best way to see whether the ideas have sunk in. Ask your child to explain each clue to you. For a class, the{" "}
             <Link href="/teacher-pack" className="font-bold underline underline-offset-4">
               teacher pack
             </Link>{" "}

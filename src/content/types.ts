@@ -229,7 +229,15 @@ export type VisualKey =
   | "kid-meta-sort"
   | "kid-bot-sort"
   | "kid-trap-sort"
-  | "kid-who-runs";
+  | "kid-who-runs"
+  | "kid-form-sort"
+  | "kid-robot-note"
+  | "kid-wall-sort"
+  | "kid-lockers"
+  | "kid-ticket-sort"
+  | "kid-find-slip"
+  | "kid-spare-sort"
+  | "kid-bell-sort";
 
 export type Question = { q: string; options: string[]; answer: number; why: string };
 

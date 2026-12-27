@@ -151,6 +151,22 @@ export const story: Record<string, Mission> = {
       "who-runs-the-internet": ["One last thing, agent. Who is the boss of the whole internet? I want to say thank you.", "So there is no one boss. It is lots of people, working as a team. A bit like us!"],
     },
   },
+  "explorer-websites": {
+    place: "bakery",
+    where: "the Bakery",
+    arrive: "Can you smell that, agent? This is the Bakery. It sells cakes on the web, but the site is full of holes. And not the good kind, like in a ring bun!",
+    leave: "The oven is on, the site is safe, and the bells are quiet. The baker made you a cake. It has your name on it!",
+    lessons: {
+      "do-not-trust-the-form": ["Someone just got ten cakes for no coins at all! The baker is in tears. How did they do it?", "We look in our own book now. The next cheat has to pay, like all the rest!"],
+      "words-that-give-orders": ["The Bakery robot gave all the cakes away! It says: I just did what I was told. But who told it?", "The words go in a box now. The robot is happy, and so are the cakes."],
+      "the-wall-that-came-alive": ["People write nice things on our wall. But now, those who read it get sent to a strange page!", "The trap is just some odd words now. I left it up, so that you can laugh at it."],
+      "is-this-yours": ["A girl looked at her cake order, and saw what a boy had got for his mum. It was a secret!", "Each one sees just their own now. The boy's secret is safe, and I will not tell!"],
+      "the-coat-ticket": ["Someone got a cake with the baker's name. But no one knows the baker's password! How can that be?", "The old ticket is torn up. No one can be the baker now but the baker."],
+      "the-server-that-will-not-wake": ["The site is down! I pushed the server. I sang to it. It will not wake up. What now?", "It is up! All that fuss for two tiny slips. I will read the log next time, and not sing."],
+      "the-spare-key": ["A thief was in here last night. The hole is shut now. So why do I still feel cold in my wires?", "Out they go, each one of them! Now I can sleep. Well, I can charge."],
+      "which-bell-first": ["Ding! Ding! Ding! Six bells at once, agent! I ran to all of them, and now I am dizzy.", "You sorted them, and we got there in time. You keep a cool head. I wish I had one!"],
+    },
+  },
 };
 
 // The three subjects for older learners have a place too, but no story.

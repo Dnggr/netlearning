@@ -9,10 +9,11 @@ import { module29 } from "./module29.ts";
 import { module30 } from "./module30.ts";
 import { module31 } from "./module31.ts";
 import { module32 } from "./module32.ts";
+import { module36 } from "./module36.ts";
 import { story } from "./story.ts";
 import { kindOf, labelOf } from "./tracks.ts";
 
-const missions = [module25, module26, module27, module28, module29, module30, module31, module32];
+const missions = [module25, module26, module27, module28, module29, module30, module31, module32, module36];
 
 test("every Explorers lesson has a start and an end to its story, and no story is left over", () => {
   assert.deepEqual(Object.keys(story), missions.map((m) => m.slug));

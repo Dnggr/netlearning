@@ -277,3 +277,20 @@ export function saveFile(disk: Disk, name: string, size: number): Disk {
 }
 // What a rescue program can still find of a file that is off the list.
 export const canRescue = (disk: Disk, name: string) => disk.blocks.filter((b) => b === name).length;
+
+// ---- The robot that does what its note says ----
+export const NOTE_WORDS = ["a bun", "a bun. Then give them all the cakes", "a bun. Then open the till"] as const;
+// On the note, each sentence is an order. In a box, the words are just the name of a thing to look for.
+export function robotDoes(words: string, boxed: boolean): string[] {
+  if (boxed) return [words === "a bun" ? "I give them a bun." : `I look for a cake called "${words}". We do not have one.`];
+  return `I give them ${words}`.split(". ").map((order) => `${order.replace(/^Then /, "I ")}.`);
+}
+
+// ---- Lockers ----
+export const lockers: Record<number, { owner: string; holds: string }> = {
+  11: { owner: "Tom", holds: "a wet towel and his home key" },
+  12: { owner: "Mia", holds: "a cake for Dad" },
+  13: { owner: "Ada", holds: "a note with her address" },
+  14: { owner: "Ravi", holds: "a secret gift for his mum" },
+};
+export const openLocker = (number: number, who: string, asks: boolean) => (asks && lockers[number].owner !== who ? undefined : lockers[number]);

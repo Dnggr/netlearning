@@ -43,6 +43,10 @@ const missions: Record<string, { learns: string; ask: string[] }> = {
     learns: "A third bonus: how online games stay fair, HTML, how sites store passwords with hashes and salt, what deleting really does, photo metadata, bots and CAPTCHAs, honeypots, and who looks after the internet.",
     ask: ["Did we reset our old phone before we gave it away?", "Does your camera save where you are?", "If a site can email you your old password, what does that tell you?"],
   },
+  "explorer-websites": {
+    learns: "A fourth bonus: why a site must check what it is sent, injection, cross-site scripting, access control, sessions and cookies, reading a log to repair a server, what intruders leave behind, and sorting alarms.",
+    ask: ["If you could change the number at the end of a web address, what should the site do?", "Did we log out of the computer at the library?", "What would you do if you saw someone else's page by mistake?"],
+  },
 };
 
 const activities = [
@@ -111,7 +115,7 @@ export default function GrownUpsPage() {
       </section>
 
       <section className="mt-14">
-        <h2 className="text-3xl sm:text-4xl">The eight missions</h2>
+        <h2 className="text-3xl sm:text-4xl">The nine missions</h2>
         <ul className="mt-6 grid gap-6 md:grid-cols-2">
           {modules.map((m) => (
             <li key={m.slug} className="card p-5">

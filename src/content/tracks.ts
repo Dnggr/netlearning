@@ -18,7 +18,7 @@ export const tracks: Track[] = [
     id: "junior",
     name: "Explorers",
     tagline: "Networks and staying safe, for ages 10 and up",
-    intro: "Eight missions in short words, with a game in every lesson. Find out how the internet works, spot tricks, crack codes and defend a school. Great for grown-ups who are new to this, too.",
+    intro: "Nine missions in short words, with a game in every lesson. Find out how the internet works, spot tricks, crack codes and defend a school. Great for grown-ups who are new to this, too.",
     color: "brown",
     groups: [
       {
@@ -28,8 +28,8 @@ export const tracks: Track[] = [
       },
       {
         title: "Bonus missions",
-        intro: "Email, search, AI, photos, films, games and web pages: the things you use each day. You do not need these for your certificate.",
-        modules: ["explorer-world", "explorer-media", "explorer-behind"],
+        intro: "Email, search, AI, photos, films, games and web sites: the things you use each day. You do not need these for your certificate.",
+        modules: ["explorer-world", "explorer-media", "explorer-behind", "explorer-websites"],
       },
     ],
   },
@@ -149,6 +149,7 @@ export const levels: Record<string, Level> = {
   "explorer-world": "Beginner",
   "explorer-media": "Beginner",
   "explorer-behind": "Beginner",
+  "explorer-websites": "Beginner",
 };
 
 export const trackOf = (slug: string) => tracks.find((t) => t.groups.some((g) => g.modules.includes(slug)));
@@ -164,6 +165,7 @@ const before: Record<string, string> = {
   "explorer-world": "Mission 1. The rest helps, too.",
   "explorer-media": "Missions 1 and 2. The rest helps, too.",
   "explorer-behind": "Missions 1 to 4. The rest helps, too.",
+  "explorer-websites": "Missions 1 to 4. Mission 8 helps, too.",
   "linux-networking": "Linux from zero. The networking foundations (modules 1 to 6) explain the ideas that these commands show you.",
   "network-defence": "Cybersecurity basics. The later lessons also use the Linux command line and the networking foundations.",
   "linux-command-line": "Linux from zero.",

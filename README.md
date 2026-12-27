@@ -6,7 +6,7 @@ Learn networking, Linux and cybersecurity by doing, starting from age ten. Every
 
 | Track | Modules | Covers |
 | --- | --- | --- |
-| Explorers | 25 to 32, shown as Missions 1 to 8 | For ages 10 and up: how the internet works, inside the machines, staying safe online, codes and cyber detectives, building your own network, and three bonus missions on email, search, AI, pictures, films, speed, games and web pages. Short words and a game in every lesson |
+| Explorers | 25 to 32 and 36, shown as Missions 1 to 9 | For ages 10 and up: how the internet works, inside the machines, staying safe online, codes and cyber detectives, building your own network, and four bonus missions on email, search, AI, pictures, films, speed, games, web pages and how to guard a web site. Short words and a game in every lesson |
 | Networking | 1 to 18 | How networks work, the layers, addressing and subnetting, switching and routing, Wi-Fi, services, troubleshooting, packet captures, a CCNA track and a capstone project |
 | Linux | 19, 22, 23, 33, 24 and 14 | The terminal, files and permissions, then command line power tools, running a server (SSH keys, users, disk space, cron, backups), fixing a broken server, shell scripting and Linux networking, practised in a simulated shell |
 | Cybersecurity | 20, 21, 34 and 35 | What security protects, passwords and MFA, phishing, malware, encryption, then firewalls, hardening, logs and how attacks unfold, how websites are attacked and defended, and a day as a defender |

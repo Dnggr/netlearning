@@ -345,6 +345,10 @@ h3 {
     box-shadow: 0 4px 0 var(--color-ink);
     transition: transform 90ms, box-shadow 90ms;
   }
+  /* Out of the way while someone types in a practice terminal or a lab. */
+  body:has(.visual input:focus) .to-top {
+    display: none;
+  }
   .to-top:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 0 var(--color-pair-orange);
@@ -431,7 +435,7 @@ h3 {
 @keyframes burst {
   from { transform: rotate(var(--angle)) translateX(0) scale(1); opacity: 1; }
   40% { opacity: 1; }
-  to { transform: rotate(var(--angle)) translateX(var(--reach)) rotate(var(--spin)) scale(0.4); opacity: 0; }
+  to { transform: rotate(var(--angle)) translateX(min(var(--reach), 38vw)) rotate(var(--spin)) scale(0.4); opacity: 0; }
 }
 
 /* Page changes. A link that goes deeper brings the new page in from the right, and a link

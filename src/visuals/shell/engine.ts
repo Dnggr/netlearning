@@ -203,6 +203,8 @@ const bytesOf = (text: string) => {
 export function modeText(entry: Entry): string {
   let bits = "";
   for (let i = 8; i >= 0; i--) bits += entry.mode & (1 << i) ? "rwx"[(8 - i) % 3] : "-";
+  // The set-user-ID bit (4000): run this program as its owner. It takes the place of the owner's x.
+  if (entry.mode & 0o4000) bits = `${bits.slice(0, 2)}${entry.mode & 0o100 ? "s" : "S"}${bits.slice(3)}`;
   return (entry.kind === "dir" ? "d" : "-") + bits;
 }
 
@@ -699,6 +701,7 @@ export const core: Commands = {
     let name: RegExp | undefined;
     let type: string | undefined;
     let size: ((bytes: number) => boolean) | undefined;
+    let perm: ((mode: number) => boolean) | undefined;
     for (let i = 0; i < args.length; i++) {
       if (args[i] === "-name" || args[i] === "-iname") name = globToRegex(args[i + 1] ?? "*", args[i++] === "-iname" ? "i" : "");
       else if (args[i] === "-type") type = args[++i];
@@ -707,13 +710,18 @@ export const core: Commands = {
         const limit = bytesOf(spec[2]);
         if (Number.isNaN(limit)) return { err: `find: invalid argument \`${args[i] ?? ""}' to \`-size'. For example: -size +100M`, code: 1 };
         size = (bytes) => (spec[1] === "+" ? bytes > limit : spec[1] === "-" ? bytes < limit : Math.abs(bytes - limit) < 1024);
-      } else if (args[i].startsWith("-")) return { err: `find: this practice terminal knows -name, -type and -size, not ${args[i]}`, code: 1 };
+      } else if (args[i] === "-perm") {
+        const spec = /^(-?)([0-7]{3,4})$/.exec(args[++i] ?? "");
+        if (!spec) return { err: `find: invalid mode '${args[i] ?? ""}'. For example: -perm -4000`, code: 1 };
+        const want = parseInt(spec[2], 8);
+        perm = (mode) => (spec[1] ? (mode & want) === want : mode === want);
+      } else if (args[i].startsWith("-")) return { err: `find: this practice terminal knows -name, -type, -size and -perm, not ${args[i]}`, code: 1 };
       else starts.push(args[i]);
     }
     const out: string[] = [];
     const errors: string[] = [];
     const visit = (label: string, entry: Entry) => {
-      if ((!name || name.test(baseName(label))) && (!type || type === (entry.kind === "dir" ? "d" : "f")) && (!size || (entry.kind === "file" && size(sizeOf(entry))))) out.push(label);
+      if ((!name || name.test(baseName(label))) && (!type || type === (entry.kind === "dir" ? "d" : "f")) && (!size || (entry.kind === "file" && size(sizeOf(entry)))) && (!perm || perm(entry.mode))) out.push(label);
       if (entry.kind !== "dir") return;
       if (!can(sh, who, entry, "r") || !can(sh, who, entry, "x")) {
         errors.push(`find: '${label}': Permission denied`);

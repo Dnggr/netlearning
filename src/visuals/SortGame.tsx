@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { rich } from "@/lib/rich";
 
 export type SortItem = { name: string; answer: number; why: string };
 
@@ -44,7 +45,7 @@ export function SortGame({ prompt, choices, items }: { prompt: string; choices: 
       <p className="text-base text-muted">
         Item {index + 1} of {items.length}. {prompt}
       </p>
-      <p className="mt-1 font-display text-3xl font-bold">{item.name}</p>
+      <p className="mt-1 font-display text-3xl font-bold">{rich(item.name)}</p>
       <div className="mt-4 grid max-w-sm gap-1.5">
         {choices.map((name, i) => {
           let style = "bg-surface";

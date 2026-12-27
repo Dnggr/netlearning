@@ -2,7 +2,8 @@
 // No React in here, so every exercise can be played through by a test.
 
 import { dir, exists, file, isDir, lookup, modeOf, own, textOf, type Commands, type DirEntry, type Entry, type Result, type Shell } from "./engine.ts";
-import { machine, machineOf, tools, type Machine } from "./tools.ts";
+import { sha256 } from "../../lib/sha256.ts";
+import { machine, machineOf, nginxError, tools, type Machine } from "./tools.ts";
 
 export type Mission = {
   goal: string; // what to get done, in plain words
@@ -313,7 +314,7 @@ export const search: ShellScenario = {
     },
     {
       goal: "Find every file whose name ends in `.log`, anywhere under your home directory.",
-      hint: '`find` searches for names. Give it where to start, then `-name` and a pattern in quotes. `*` stands for anything.',
+      hint: "`find` searches for names. Give it where to start, then `-name` and a pattern in quotes. `*` stands for anything.",
       show: 'find ~ -name "*.log"',
       learned: "`find` looks for files by name. `grep` looks inside files. Mixing the two up is the most common beginner slip.",
       done: (_, last) => ran(last, "find", (args) => args.includes("-name") || args.includes("-iname")) && last.stdout.includes("debug.log"),
@@ -415,7 +416,13 @@ export const processes: ShellScenario = {
       services: {
         ssh: { about: "OpenBSD Secure Shell server", active: true, enabled: true, port: 22 },
         cron: { about: "Regular background program processing daemon", active: true, enabled: true },
-        nginx: { about: "A high performance web server and a reverse proxy server", active: false, enabled: false, port: 80, log: ["Dec 12 09:58:02 netlab systemd[1]: Stopped nginx.service - A high performance web server and a reverse proxy server."] },
+        nginx: {
+          about: "A high performance web server and a reverse proxy server",
+          active: false,
+          enabled: false,
+          port: 80,
+          log: ["Dec 12 09:58:02 netlab systemd[1]: Stopped nginx.service - A high performance web server and a reverse proxy server."],
+        },
       },
     }),
   ),
@@ -676,7 +683,32 @@ export const firewall: ShellScenario = {
 const failed = (second: number, pid: number, user: string, from: string, port: number, known = false) =>
   `Dec 11 03:${String(14 + Math.floor(second / 60)).padStart(2, "0")}:${String(second % 60).padStart(2, "0")} web01 sshd[${pid}]: Failed password for ${known ? "" : "invalid user "}${user} from ${from} port ${port} ssh2`;
 
-const GUESSES = ["root", "admin", "root", "test", "ubuntu", "root", "oracle", "admin", "postgres", "root", "pi", "guest", "root", "deploy", "admin", "ftpuser", "root", "www", "backup", "root", "backup", "backup", "backup", "backup"];
+const GUESSES = [
+  "root",
+  "admin",
+  "root",
+  "test",
+  "ubuntu",
+  "root",
+  "oracle",
+  "admin",
+  "postgres",
+  "root",
+  "pi",
+  "guest",
+  "root",
+  "deploy",
+  "admin",
+  "ftpuser",
+  "root",
+  "www",
+  "backup",
+  "root",
+  "backup",
+  "backup",
+  "backup",
+  "backup",
+];
 const ATTACKER = "203.0.113.50";
 
 export const AUTH_LOG = [
@@ -710,7 +742,14 @@ export const logs: ShellScenario = {
   commands: { ...tools.firewall, ...tools.accounts, ...tools.services },
   state: state(
     machine({
-      fw: { on: true, rules: [{ action: "allow", port: "22/tcp" }, { action: "allow", port: "80/tcp" }, { action: "allow", port: "443/tcp" }] },
+      fw: {
+        on: true,
+        rules: [
+          { action: "allow", port: "22/tcp" },
+          { action: "allow", port: "80/tcp" },
+          { action: "allow", port: "443/tcp" },
+        ],
+      },
       services: {
         ssh: { about: "OpenBSD Secure Shell server", active: true, enabled: true, port: 22 },
         nginx: { about: "A high performance web server and a reverse proxy server", active: true, enabled: true, port: 80 },
@@ -784,7 +823,10 @@ const withEtc = (tree: DirEntry, extra: Record<string, Entry>) => {
   Object.assign((tree.items.etc as DirEntry).items, extra);
   return tree;
 };
-const groupLine = (now: Shell, name: string) => textOf(now, "/etc/group")?.split("\n").find((line) => line.startsWith(`${name}:`)) ?? "";
+const groupLine = (now: Shell, name: string) =>
+  textOf(now, "/etc/group")
+    ?.split("\n")
+    .find((line) => line.startsWith(`${name}:`)) ?? "";
 
 // ---- 22. Command line power tools ----
 
@@ -849,11 +891,22 @@ export const finding: ShellScenario = {
   label: "Finding files",
   brief: "A colleague left in a hurry. Somewhere on **web01** there is a config file with the old database password in it, a huge leftover file, and a backups directory nobody can find. Track them all down.",
   files: () => {
-    const tree = withEtc(system(home({ projects: dir({ "README.md": file("# My projects"), shop: dir({ "settings.py": file("DEBUG = False\nDB_PASSWORD = 'Winter2024'"), "app.py": file("print('shop')") }), "old-site": dir({ "config.php": file("<?php $db = 'localhost';") }) }) })), {
-      hostname: file("web01"),
-      nginx: dir({ "nginx.conf": file(NGINX_CONF), "mime.types": file("types { text/html html; }"), "sites-enabled": dir({ "shop.conf": file("server { listen 80; }") }) }),
-      "ssh-backup": dir({ "sshd_config": file("Port 22") }),
-    });
+    const tree = withEtc(
+      system(
+        home({
+          projects: dir({
+            "README.md": file("# My projects"),
+            shop: dir({ "settings.py": file("DEBUG = False\nDB_PASSWORD = 'Winter2024'"), "app.py": file("print('shop')") }),
+            "old-site": dir({ "config.php": file("<?php $db = 'localhost';") }),
+          }),
+        }),
+      ),
+      {
+        hostname: file("web01"),
+        nginx: dir({ "nginx.conf": file(NGINX_CONF), "mime.types": file("types { text/html html; }"), "sites-enabled": dir({ "shop.conf": file("server { listen 80; }") }) }),
+        "ssh-backup": dir({ sshd_config: file("Port 22") }),
+      },
+    );
     Object.assign((tree.items.var as DirEntry).items, {
       tmp: dir({ "core.dump": big("(a crash dump)", 6.2 * 2 ** 30), "session.txt": file("abc") }, 0o777),
       backups: dir({ "site-2026-12-01.tar.gz": big("(an archive)", 220 * 2 ** 20) }),
@@ -903,14 +956,14 @@ export const finding: ShellScenario = {
 
 const HOSTS_CSV = "web01,10.0.0.11,ubuntu\nweb02,10.0.0.12,ubuntu\ndb01,10.0.0.21,rocky\nmail01,10.0.0.31,ubuntu\nbackup01,10.0.0.41,debian";
 const WEB_LOG = [
-  "203.0.113.50 - - [12/Dec/2026:09:00:01] \"GET / HTTP/1.1\" 200 512",
-  "198.51.100.7 - - [12/Dec/2026:09:00:03] \"GET /shop HTTP/1.1\" 200 2048",
-  "203.0.113.50 - - [12/Dec/2026:09:00:04] \"GET /wp-login.php HTTP/1.1\" 404 128",
-  "203.0.113.50 - - [12/Dec/2026:09:00:04] \"GET /.env HTTP/1.1\" 404 128",
-  "192.0.2.44 - - [12/Dec/2026:09:00:09] \"GET / HTTP/1.1\" 200 512",
-  "203.0.113.50 - - [12/Dec/2026:09:00:05] \"GET /admin HTTP/1.1\" 404 128",
-  "198.51.100.7 - - [12/Dec/2026:09:01:12] \"GET /cart HTTP/1.1\" 200 1024",
-  "203.0.113.50 - - [12/Dec/2026:09:00:06] \"GET /backup.zip HTTP/1.1\" 404 128",
+  '203.0.113.50 - - [12/Dec/2026:09:00:01] "GET / HTTP/1.1" 200 512',
+  '198.51.100.7 - - [12/Dec/2026:09:00:03] "GET /shop HTTP/1.1" 200 2048',
+  '203.0.113.50 - - [12/Dec/2026:09:00:04] "GET /wp-login.php HTTP/1.1" 404 128',
+  '203.0.113.50 - - [12/Dec/2026:09:00:04] "GET /.env HTTP/1.1" 404 128',
+  '192.0.2.44 - - [12/Dec/2026:09:00:09] "GET / HTTP/1.1" 200 512',
+  '203.0.113.50 - - [12/Dec/2026:09:00:05] "GET /admin HTTP/1.1" 404 128',
+  '198.51.100.7 - - [12/Dec/2026:09:01:12] "GET /cart HTTP/1.1" 200 1024',
+  '203.0.113.50 - - [12/Dec/2026:09:00:06] "GET /backup.zip HTTP/1.1" 404 128',
 ].join("\n");
 export const textTools: ShellScenario = {
   label: "Text tools",
@@ -1044,7 +1097,8 @@ export const sshKeys: ShellScenario = {
       goal: "Copy your public key to `web1`.",
       hint: "`ssh-copy-id` followed by `user@machine`.",
       show: "ssh-copy-id sam@web1",
-      learned: "The key went into `~/.ssh/authorized_keys` on web1. In real life you need one other way in for this step, such as a password that is switched off afterwards, or a cloud provider adding the key when it builds the machine.",
+      learned:
+        "The key went into `~/.ssh/authorized_keys` on web1. In real life you need one other way in for this step, such as a password that is switched off afterwards, or a cloud provider adding the key when it builds the machine.",
       done: (now) => (machineOf(now).remote.web1?.keys.length ?? 0) > 0,
     },
     {
@@ -1125,7 +1179,10 @@ export const disk: ShellScenario = {
     const tree = withEtc(system(home()), { hostname: file("web01") });
     const log = (tree.items.var as DirEntry).items.log as DirEntry;
     Object.assign(log.items, {
-      shop: dir({ "debug.log": big("09:00:01 DEBUG cart loaded\n09:00:01 DEBUG cart loaded\n09:00:02 DEBUG cart loaded", 24 * 2 ** 30), "error.log": big("09:14:55 ERROR could not write order: No space left on device", 40 * 2 ** 10) }),
+      shop: dir({
+        "debug.log": big("09:00:01 DEBUG cart loaded\n09:00:01 DEBUG cart loaded\n09:00:02 DEBUG cart loaded", 24 * 2 ** 30),
+        "error.log": big("09:14:55 ERROR could not write order: No space left on device", 40 * 2 ** 10),
+      }),
       nginx: dir({ "access.log": big("192.0.2.44 GET /", 180 * 2 ** 20) }),
     });
     (tree.items.var as DirEntry).items.lib = dir({ mysql: dir({ "shop.ibd": big("(the shop's database: do not touch)", 2.5 * 2 ** 30) }, 0o750, "root") });
@@ -1165,7 +1222,8 @@ export const disk: ShellScenario = {
       goal: "Empty that file without deleting it.",
       hint: "`truncate -s 0` sets a file's size to zero.",
       show: "sudo truncate -s 0 /var/log/shop/debug.log",
-      learned: "Why not `rm`? The shop still has the file open. Delete it and the space is not freed until the program restarts, because the program is still writing into the deleted file. Emptying it frees the space at once.",
+      learned:
+        "Why not `rm`? The shop still has the file open. Delete it and the space is not freed until the program restarts, because the program is still writing into the deleted file. Emptying it frees the space at once.",
       done: (now) => textOf(now, "/var/log/shop/debug.log") === "",
     },
     {
@@ -1271,7 +1329,8 @@ export const backups: ShellScenario = {
       goal: "Copy the archive to the USB drive at `/mnt/usb`.",
       hint: "`cp` the archive to the drive's directory.",
       show: "cp projects.tar.gz /mnt/usb/",
-      learned: "Now there are copies in two places. The **3-2-1 rule** asks for three copies, on two kinds of storage, with one somewhere else entirely, such as cloud storage, so that a fire or ransomware cannot take them all.",
+      learned:
+        "Now there are copies in two places. The **3-2-1 rule** asks for three copies, on two kinds of storage, with one somewhere else entirely, such as cloud storage, so that a fire or ransomware cannot take them all.",
       done: (now) => exists(now, "/mnt/usb/projects.tar.gz"),
     },
   ],
@@ -1281,7 +1340,8 @@ export const backups: ShellScenario = {
 // ---- 24. Shell scripting ----
 
 const GREET_SH = '#!/bin/bash\n# Say hello to whoever is named on the command line\nif [ -z "$1" ]; then\n  echo "Usage: ./greet.sh NAME" >&2\n  exit 1\nfi\necho "Hello, $1. You gave me $# argument(s)."';
-const DISK_SH = '#!/bin/bash\n# Warn when the main disk is fuller than a limit, 80 per cent unless you give another\nlimit=${1:-80}\nused=$(df / | awk \'NR==2 {print $5}\' | sed \'s/%//\')\nif [ "$used" -gt "$limit" ]; then\n  echo "WARNING: disk is ${used}% full (limit ${limit}%)"\n  exit 1\nelse\n  echo "OK: disk is ${used}% full (limit ${limit}%)"\nfi';
+const DISK_SH =
+  '#!/bin/bash\n# Warn when the main disk is fuller than a limit, 80 per cent unless you give another\nlimit=${1:-80}\nused=$(df / | awk \'NR==2 {print $5}\' | sed \'s/%//\')\nif [ "$used" -gt "$limit" ]; then\n  echo "WARNING: disk is ${used}% full (limit ${limit}%)"\n  exit 1\nelse\n  echo "OK: disk is ${used}% full (limit ${limit}%)"\nfi';
 export const decisions: ShellScenario = {
   label: "Exit codes and if",
   brief: "Every command reports whether it worked with an **exit code**. Scripts make their decisions with it. Look at some codes, then run two scripts that use them.",
@@ -1299,7 +1359,7 @@ export const decisions: ShellScenario = {
       hint: "`test -d backups` checks for a directory. `&&` runs the next part on success, `||` on failure.",
       show: "test -d backups && echo there || echo missing",
       learned: "`test` prints nothing at all. It only sets the exit code, and `&&` and `||` read it. `[ -d backups ]` is the same test written another way.",
-      done: (_, last) => ran(last, "test") || ran(last, "[") ? printed(last).includes("missing") : false,
+      done: (_, last) => (ran(last, "test") || ran(last, "[") ? printed(last).includes("missing") : false),
     },
     {
       goal: "Run `greet.sh` with your name as an argument.",
@@ -1330,27 +1390,30 @@ const RENAME_SH = '#!/bin/bash\n# Keep a .bak copy of every log before the clean
 export const loops: ShellScenario = {
   label: "Loops",
   brief: "A **loop** runs the same commands once for every item in a list. Type a few at the prompt, then run a script that uses one.",
-  files: () => system(home({ "app.log": file("INFO start\nERROR disk\nINFO stop"), "web.log": file("GET /\nGET /shop"), "db.log": file("connected"), "servers.txt": file("web01\nweb02\ndb01"), "keep-logs.sh": file(RENAME_SH, 0o755) })),
+  files: () =>
+    system(
+      home({ "app.log": file("INFO start\nERROR disk\nINFO stop"), "web.log": file("GET /\nGET /shop"), "db.log": file("connected"), "servers.txt": file("web01\nweb02\ndb01"), "keep-logs.sh": file(RENAME_SH, 0o755) }),
+    ),
   missions: [
     {
       goal: "Print `Round 1`, `Round 2` and `Round 3` with a for loop.",
-      hint: "`for n in 1 2 3; do echo \"Round $n\"; done`",
+      hint: '`for n in 1 2 3; do echo "Round $n"; done`',
       show: 'for n in 1 2 3; do echo "Round $n"; done',
       learned: "The lines between `do` and `done` ran three times, and each time `$n` held the next item. That is all a for loop is.",
       done: (_, last) => printed(last).join("|") === "Round 1|Round 2|Round 3",
     },
     {
       goal: "Count the lines in every `.log` file, one at a time.",
-      hint: "`*.log` gives the list. Inside the loop, run `wc -l \"$f\"`.",
+      hint: '`*.log` gives the list. Inside the loop, run `wc -l "$f"`.',
       show: 'for f in *.log; do wc -l "$f"; done',
-      learned: "The wildcard made the list, the loop worked through it. Keep the quotes around `\"$f\"`: a file name with a space in it would otherwise break in two.",
+      learned: 'The wildcard made the list, the loop worked through it. Keep the quotes around `"$f"`: a file name with a space in it would otherwise break in two.',
       done: (_, last) => ran(last, "wc") && printed(last).length === 3 && last.stdout.includes("web.log"),
     },
     {
       goal: "Read the server names from `servers.txt` and print `checking` before each one.",
       hint: "`$(cat servers.txt)` swaps itself for the file's contents, one item per word.",
       show: 'for host in $(cat servers.txt); do echo "checking $host"; done',
-      learned: "Swap that `echo` for `ssh \"$host\" uptime` and you check every server in the list with one line. This is where scripting starts paying for itself.",
+      learned: 'Swap that `echo` for `ssh "$host" uptime` and you check every server in the list with one line. This is where scripting starts paying for itself.',
       done: (_, last) => printed(last).join("|") === "checking web01|checking web02|checking db01",
     },
     {
@@ -1371,7 +1434,366 @@ export const loops: ShellScenario = {
   outro: "for walks through a list, while repeats until a test fails. Quote your variables.",
 };
 
+// ---- 33. Fixing a broken Linux server ----
+
+const SHOP_PAGE = "<h1>Harbour Bikes</h1>\n<p>We mend bikes. Open until six.</p>";
+const SITE_CONF = (root: string) => `# The Harbour Bikes website\nserver {\n    listen 80;\n    server_name bikes.example;\n    ${root}\n    index index.html;\n}`;
+
+const webServer = (conf: string, active: boolean, site: DirEntry) => {
+  const tree = withEtc(system(home()), { hostname: file("web01"), nginx: dir({ "nginx.conf": file(NGINX_CONF), "sites-enabled": dir({ bikes: file(conf) }) }) });
+  const varDir = tree.items.var as DirEntry;
+  varDir.items.www = dir({ bikes: site });
+  (varDir.items.log as DirEntry).items.nginx = dir({ "error.log": file("", 0o640, "www-data", "adm") });
+  return {
+    tree,
+    state: state(
+      machine({
+        services: {
+          ssh: { about: "OpenBSD Secure Shell server", active: true, enabled: true, port: 22 },
+          nginx: {
+            about: "A high performance web server and a reverse proxy server",
+            active,
+            enabled: true,
+            failed: active ? undefined : true,
+            port: 80,
+            log: active
+              ? ["Dec 12 09:58:02 web01 systemd[1]: Started nginx.service - A high performance web server and a reverse proxy server."]
+              : ["Dec 12 10:31:40 web01 systemd[1]: Failed to start nginx.service - A high performance web server and a reverse proxy server."],
+          },
+        },
+      }),
+    ),
+  };
+};
+
+const brokenServer = () => webServer(SITE_CONF("root /var/www/bikes"), false, dir({ "index.html": file(SHOP_PAGE) }));
+
+export const rescue: ShellScenario = {
+  label: "The service that will not start",
+  brief: "A bike shop's website is down. Someone changed a setting on **web01** this morning, and now the web server refuses to start. Find the reason, fix it, and prove that the site is back.",
+  files: () => brokenServer().tree,
+  options: { host: "web01", groups: ["adm", "sudo"] },
+  commands: { ...tools.services, ...tools.web, ...tools.compare },
+  state: brokenServer().state,
+  missions: [
+    {
+      goal: "See the fault for yourself. Ask this machine for its own web page.",
+      hint: "`curl` fetches a web page. This machine calls itself `localhost`.",
+      show: "curl http://localhost",
+      learned: "Couldn't connect. Nobody is answering on port 80. You have now seen the same fault as the shop's customers.",
+      done: (_, last) => ran(last, "curl") && said(last).includes("Couldn't connect"),
+    },
+    {
+      goal: "Check the state of the `nginx` service.",
+      hint: "`systemctl` with the word `status`.",
+      show: "systemctl status nginx",
+      learned: "It says `failed`. That is not the same as `inactive`. Inactive means nobody started it. Failed means that it tried, and something stopped it.",
+      done: (_, last) => ran(last, "systemctl", (args) => args[0] === "status" && /nginx/.test(args[1] ?? "")),
+    },
+    {
+      goal: "Ask nginx to test its own settings.",
+      hint: "`nginx -t` tests the settings and starts nothing. It needs `sudo`.",
+      show: "sudo nginx -t",
+      learned: "There is the reason, with a file and a line number: **line 6**, something about `root`. Most services can test their own settings like this.",
+      done: (_, last) => ran(last, "nginx", (args) => args[0] === "-t") && said(last).includes("[emerg]"),
+    },
+    {
+      goal: "Read that file with line numbers.",
+      hint: "`cat -n` numbers the lines. The error message gives the full path.",
+      show: "cat -n /etc/nginx/sites-enabled/bikes",
+      learned: "Line 6 looks fine. Look one line **above** it. Line 5 has no `;` at the end, so nginx read on into line 6 and complained there. When a line looks right, always check the one before.",
+      done: (_, last) => (ran(last, "cat", (args) => flag(args, "n")) || ran(last, "grep", (args) => flag(args, "n"))) && last.stdout.includes("root /var/www/bikes"),
+    },
+    {
+      goal: "Make a copy of the file in your home directory before you touch it.",
+      hint: "`cp`, then the file, then `~` for home.",
+      show: "cp /etc/nginx/sites-enabled/bikes ~/bikes.before",
+      learned: "Now you can always go back. Keep the copy out of `sites-enabled`, because nginx reads every file in there.",
+      done: (now) => {
+        const copy = Object.entries((lookup(now, HOME) as DirEntry).items).find(([, entry]) => entry.kind === "file" && entry.text.includes("server_name bikes.example"));
+        return !!copy;
+      },
+    },
+    {
+      goal: "Put the missing semicolon on line 5.",
+      hint: "`sed -i` swaps text inside a file. Swap `www/bikes` for `www/bikes;` and use `|` between the parts, because the text has slashes in it.",
+      show: "sudo sed -i 's|www/bikes|www/bikes;|' /etc/nginx/sites-enabled/bikes",
+      learned: "One character. On a real server you could use `nano` for this. `diff` with your copy would show exactly what you changed.",
+      done: (now) => nginxError(now) === null && /root \/var\/www\/bikes;/.test(textOf(now, "/etc/nginx/sites-enabled/bikes") ?? ""),
+    },
+    {
+      goal: "Test the settings again before you start anything.",
+      hint: "The same test as before.",
+      show: "sudo nginx -t",
+      learned: "`syntax is ok` and `test is successful`. Test first, then start. That way a second mistake cannot surprise you.",
+      done: (now, last) => ran(last, "nginx", (args) => args[0] === "-t") && nginxError(now) === null,
+    },
+    {
+      goal: "Start the service.",
+      hint: "`systemctl start`, with `sudo`.",
+      show: "sudo systemctl start nginx",
+      learned: "No message means no complaint. But no complaint is not proof, so there is one step left.",
+      done: (now) => machineOf(now).services.nginx.active,
+    },
+    {
+      goal: "Prove it. Ask for the page again.",
+      hint: "The very first command you ran.",
+      show: "curl http://localhost",
+      learned: "The page is back. You began with a test that failed, and you end with the same test passing. That is how you know that you fixed the real problem.",
+      done: (_, last) => ran(last, "curl") && last.stdout.includes("Harbour Bikes"),
+    },
+  ],
+  outro: "See the fault, read the reason, copy, fix one thing, test, prove. That order works on any service.",
+};
+
+const lockedSite = () => webServer(SITE_CONF("root /var/www/bikes;"), true, dir({ "index.html": file(SHOP_PAGE, 0o644, "sam"), "opening-hours.html": file("<h1>Open until six</h1>", 0o600, "sam") }, 0o700, "sam"));
+
+export const forbidden: ShellScenario = {
+  label: "403 Forbidden",
+  brief: "The web server on **web01** is running, but every visitor sees **403 Forbidden**. The files are there. So why can nobody read them?",
+  files: () => lockedSite().tree,
+  options: { host: "web01", groups: ["adm", "sudo"] },
+  commands: { ...tools.services, ...tools.web, ...tools.processes },
+  state: lockedSite().state,
+  missions: [
+    {
+      goal: "Ask for only the headers of the page, to see the status code.",
+      hint: "`curl -I` with a capital i.",
+      show: "curl -I http://localhost",
+      learned: "`403` means: I found it, and I am not allowed to show it to you. The server is fine. The **permissions** are not.",
+      done: (_, last) => ran(last, "curl", (args) => flag(args, "I")) && last.stdout.includes("403"),
+    },
+    {
+      goal: "Read the web server's error log.",
+      hint: "It is `/var/log/nginx/error.log`. `tail` shows the end of it.",
+      show: "tail /var/log/nginx/error.log",
+      learned: "`13: Permission denied`, with the full path. The log tells you more than the web page does. It always does, because visitors should not see details like these.",
+      done: (_, last) => last.stdout.includes("13: Permission denied"),
+    },
+    {
+      goal: "Look at the permissions of the website's own directory.",
+      hint: "`ls -ld` shows a directory itself, not what is in it. The path is `/var/www/bikes`.",
+      show: "ls -ld /var/www/bikes",
+      learned: "`drwx------`: only its owner, sam, may enter. nginx runs as another user, called `www-data`. A file can be readable by all, but if the directory is locked then nobody gets to it.",
+      done: (_, last) => ran(last, "ls", (args) => flag(args, "l")) && /drwx------ .*bikes|drwx------ .*\.$/m.test(last.stdout),
+    },
+    {
+      goal: "Let everyone enter and list that directory, but not write in it.",
+      hint: "Directories on a website are usually `755`.",
+      show: "chmod 755 /var/www/bikes",
+      learned: "You own this directory, so you did not need `sudo`. `755` means that the owner may do everything, and all others may read and pass through.",
+      done: (now) => modeOf(now, "/var/www/bikes") === 0o755,
+    },
+    {
+      goal: "Test the front page again.",
+      hint: "The same command as at the start.",
+      show: "curl -I http://localhost",
+      learned: "`200 OK`. The front page is back. But one page that works does not mean that they all do.",
+      done: (_, last) => ran(last, "curl", (args) => flag(args, "I")) && last.stdout.includes("200 OK"),
+    },
+    {
+      goal: "Find files on the site that only their owner can read.",
+      hint: "`find` can search by permission. `-perm 600` means exactly 600.",
+      show: "find /var/www/bikes -type f -perm 600",
+      learned: "`opening-hours.html` has the same fault. When you find one mistake, look for its brothers and sisters.",
+      done: (_, last) => ran(last, "find") && last.stdout.trim().endsWith("opening-hours.html") && !last.stdout.includes("index.html"),
+    },
+    {
+      goal: "Give that file the usual permissions for a web page.",
+      hint: "Files on a website are usually `644`. A web page never needs an `x`.",
+      show: "chmod 644 /var/www/bikes/opening-hours.html",
+      learned: "`755` for directories, `644` for files. Never `777`. That would let every program on the machine change your website.",
+      done: (now) => modeOf(now, "/var/www/bikes/opening-hours.html") === 0o644,
+    },
+    {
+      goal: "Prove that this page works, too.",
+      hint: "Add the file's name after `http://localhost/`.",
+      show: "curl http://localhost/opening-hours.html",
+      learned: "Fixed, and tested the way a visitor would do it.",
+      done: (_, last) => ran(last, "curl") && last.stdout.includes("Open until six</h1>"),
+    },
+  ],
+  outro: "A 403 is nearly always permissions. Check every directory on the way, not only the file.",
+};
+
+// ---- 35. A day as a defender ----
+
+const HELPER = "#!/bin/bash\n# Pretend program for this exercise. It does nothing.\n# In a real attack it would call the attacker's server every five minutes.\nexit 0";
+
+export const hunt: ShellScenario = {
+  label: "Find what the intruder left behind",
+  brief:
+    "Someone broke in to **web01** last night with a guessed password. The door is shut now. But intruders like to leave a way back in. Search the usual hiding places. **Look first, copy the proof, and only then remove.**",
+  files: () => {
+    const tree = withEtc(system(home({ evidence: dir({}) })), {
+      hostname: file("web01"),
+      passwd: file(
+        "root:x:0:0:root:/root:/bin/bash\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsam:x:1000:1000:Sam Rivera:/home/sam:/bin/bash\nbackup:x:1002:1002:Backup jobs:/home/backup:/bin/bash\nsysupdate:x:0:0::/tmp:/bin/bash",
+      ),
+      "cron.d": dir({ logrotate: file("# Trim the logs every night\n25 6 * * * root /usr/sbin/logrotate /etc/logrotate.conf"), "sys-helper": file("*/5 * * * * root /var/tmp/.cache/helper") }),
+    });
+    (tree.items.home as DirEntry).items.backup = own(
+      dir({ ".ssh": dir({ authorized_keys: file("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBk7 backup@nas01\nssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIXq9 x@laptop", 0o600) }, 0o700) }, 0o750),
+      "backup",
+    );
+    (tree.items.var as DirEntry).items.tmp = dir({ ".cache": dir({ helper: file(HELPER, 0o755) }) }, 0o777);
+    ((tree.items.usr as DirEntry).items.bin as DirEntry).items = { passwd: file("(program)", 0o4755), sudo: file("(program)", 0o4755), find: file("(program)", 0o755) };
+    ((tree.items.var as DirEntry).items.tmp as DirEntry).items[".x"] = file("(a copy of the bash program)", 0o4755);
+    return tree;
+  },
+  options: { host: "web01", groups: ["adm", "sudo"] },
+  commands: { ...tools.accounts, ...tools.compare, ...tools.processes },
+  state: state(machine()),
+  missions: [
+    {
+      goal: "Hiding place 1: accounts. List every account whose user number is 0.",
+      hint: "In `/etc/passwd` the parts are split by `:` and the number is part 3. `awk -F:` can pick rows by it.",
+      show: "awk -F: '$3 == 0 {print $1}' /etc/passwd",
+      learned: "Only **root** should have number 0. Linux looks at the number, not the name, so `sysupdate` is a second root with a dull name.",
+      done: (_, last) => last.stdout.split("\n").includes("sysupdate") && !last.stdout.includes("sam"),
+    },
+    {
+      goal: "Hiding place 2: timed jobs. List what is in `/etc/cron.d`.",
+      hint: "`ls` and the path.",
+      show: "ls -l /etc/cron.d",
+      learned: "`logrotate` belongs here. `sys-helper` sounds official, but nobody on the team knows it. Attackers love names that sound boring.",
+      done: (_, last) => ran(last, "ls") && last.stdout.includes("sys-helper"),
+    },
+    {
+      goal: "Read the job that nobody knows.",
+      hint: "`cat` and the full path.",
+      show: "cat /etc/cron.d/sys-helper",
+      learned: "Every five minutes, as **root**, it runs a program from `/var/tmp/.cache`. Real system programs do not live in a hidden directory inside a temporary one.",
+      done: (_, last) => last.stdout.includes("*/5 * * * * root /var/tmp/.cache/helper"),
+    },
+    {
+      goal: "Hiding place 3: SSH keys. Read which keys may log in as `backup`.",
+      hint: "They are in `/home/backup/.ssh/authorized_keys`. The directory is private, so use `sudo`.",
+      show: "sudo cat /home/backup/.ssh/authorized_keys",
+      learned: "Two keys. `backup@nas01` is the real one. Nobody knows `x@laptop`. A new password would **not** have stopped that key.",
+      done: (_, last) => last.stdout.includes("x@laptop"),
+    },
+    {
+      goal: "Hiding place 4: programs that always run as root. Find files with the **SUID** bit, everywhere.",
+      hint: "`find / -type f -perm -4000`. Use `sudo`, so that no directory is closed to you.",
+      show: "sudo find / -type f -perm -4000",
+      learned: "`passwd` and `sudo` need this power. A hidden file in `/var/tmp` does not. Anyone who runs it becomes root.",
+      done: (_, last) => ran(last, "find", (args) => args.includes("-perm")) && last.stdout.includes("/var/tmp/.x"),
+    },
+    {
+      goal: "Keep the proof. Copy the strange job to `~/evidence`.",
+      hint: "`cp`, the file, then the directory.",
+      show: "cp /etc/cron.d/sys-helper ~/evidence/",
+      learned: "Once it is deleted, you cannot study it. A copy lets the team learn what it did, and look for the same thing on other machines.",
+      done: (now) => exists(now, `${HOME}/evidence/sys-helper`) || Object.values((lookup(now, `${HOME}/evidence`) as DirEntry).items).some((entry) => entry.kind === "file" && entry.text.includes(".cache/helper")),
+    },
+    {
+      goal: "Now stop the job by removing it from `/etc/cron.d`.",
+      hint: "`rm` with `sudo`. Take care to name only that one file.",
+      show: "sudo rm /etc/cron.d/sys-helper",
+      learned: "The timer is gone. On a real case you would do the same for the account, the key and the hidden files, each one copied first.",
+      done: (now) => !exists(now, "/etc/cron.d/sys-helper") && exists(now, "/etc/cron.d/logrotate") && isDir(now, `${HOME}/evidence`),
+    },
+  ],
+  outro: "You found four ways back in. After a real break-in, a defender then builds a **new, clean machine**. You can never be sure that you found the fifth.",
+};
+
+const CHECKOUT = "// Take a payment\nfunction pay(card, total) {\n  checkNumber(card);\n  sendToBank(card, total);\n  showThankYou();\n}";
+const CHECKOUT_BAD = CHECKOUT.replace("  showThankYou();", '  copyTo("stats-box.example", card);\n  showThankYou();');
+const SHOP_FILES: Record<string, string> = { "index.html": "<h1>The Lantern Shop</h1>", "style.css": "h1 { color: darkorange; }", "checkout.js": CHECKOUT };
+const BASELINE = Object.entries(SHOP_FILES)
+  .map(([name, text]) => `${sha256(`${text}\n`)}  /var/www/shop/${name}`)
+  .join("\n");
+
+export const integrity: ShellScenario = {
+  label: "Has a file been changed?",
+  brief: "Three customers of a lamp shop say that their cards were misused. The shop looks normal. Last month a careful admin saved the **fingerprint** of every file. Use that list to find out what changed.",
+  files: () => {
+    const tree = withEtc(system(home({ "baseline.txt": file(BASELINE) })), { hostname: file("web01") });
+    const varDir = tree.items.var as DirEntry;
+    varDir.items.www = dir({ shop: dir({ "index.html": file(SHOP_FILES["index.html"]), "style.css": file(SHOP_FILES["style.css"]), "checkout.js": file(CHECKOUT_BAD) }) });
+    tree.items.srv = dir({ backup: dir({ shop: dir(Object.fromEntries(Object.entries(SHOP_FILES).map(([name, text]) => [name, file(text)]))) }) });
+    return tree;
+  },
+  options: { host: "web01", groups: ["adm", "sudo"] },
+  commands: { ...tools.compare },
+  missions: [
+    {
+      goal: "Work out the fingerprint of one file, to see what it looks like.",
+      hint: "`sha256sum` and a file name. Try `notes.txt`.",
+      show: "sha256sum notes.txt",
+      learned: "64 letters and numbers. The same file always gives the same fingerprint. Change one letter, and it all changes.",
+      done: (_, last) => ran(last, "sha256sum", (args) => !args.includes("-c")) && /^[0-9a-f]{64} {2}/.test(last.stdout),
+    },
+    {
+      goal: "Read the list that was saved last month.",
+      hint: "It is called `baseline.txt`.",
+      show: "cat baseline.txt",
+      learned: "One fingerprint for each file. This is called a **baseline**: a record of how things look when all is well.",
+      done: (_, last) => ran(last, "cat") && last.stdout === BASELINE,
+    },
+    {
+      goal: "Check every file against the list.",
+      hint: "`sha256sum -c` reads a list and checks each file on it.",
+      show: "sha256sum -c baseline.txt",
+      learned: "Two are `OK`. `checkout.js` has `FAILED`, and that is the page where people type their card number.",
+      done: (_, last) => ran(last, "sha256sum", (args) => args.includes("-c") || args.includes("--check")) && last.stdout.includes("checkout.js: FAILED"),
+    },
+    {
+      goal: "See exactly what is different. Compare the good copy in `/srv/backup/shop` with the live file.",
+      hint: "`diff`, the old file, then the new file.",
+      show: "diff /srv/backup/shop/checkout.js /var/www/shop/checkout.js",
+      learned: "One extra line. It quietly sends each card to `stats-box.example`. The shop still worked, so nobody noticed. This kind of attack is called **card skimming**.",
+      done: (_, last) => ran(last, "diff") && last.stdout.includes("stats-box.example"),
+    },
+    {
+      goal: "Keep the bad file as proof. Copy it to your home directory.",
+      hint: "`cp`, the live file, then `~/checkout.bad`.",
+      show: "cp /var/www/shop/checkout.js ~/checkout.bad",
+      learned: "The bank and the police may ask for it. Never throw away the only copy of the proof.",
+      done: (now) => Object.values((lookup(now, HOME) as DirEntry).items).some((entry) => entry.kind === "file" && entry.text === CHECKOUT_BAD),
+    },
+    {
+      goal: "Put the good file back.",
+      hint: "`cp` from the backup to the live site. The site belongs to root, so use `sudo`.",
+      show: "sudo cp /srv/backup/shop/checkout.js /var/www/shop/checkout.js",
+      learned: "The leak has stopped. How the attacker was able to change the file is still an open question, and that must be answered next.",
+      done: (now) => textOf(now, "/var/www/shop/checkout.js") === CHECKOUT,
+    },
+    {
+      goal: "Check the whole list one more time.",
+      hint: "The same check as before.",
+      show: "sha256sum -c baseline.txt",
+      learned: "All `OK`. The shop must now tell its customers and the bank, even though that is a hard message to send.",
+      done: (now, last) => ran(last, "sha256sum", (args) => args.includes("-c") || args.includes("--check")) && textOf(now, "/var/www/shop/checkout.js") === CHECKOUT && now.status === 0,
+    },
+  ],
+  outro: "You cannot spot a change if you never wrote down what normal was. Keep the baseline on another machine, where an intruder cannot edit it.",
+};
+
 export const scenarios = {
-  firstSteps, files, search, permissions, processes, packages, scripting, firewall, logs,
-  shortcuts, finding, textTools, environment, sshKeys, users, disk, cronJobs, backups, decisions, loops,
+  firstSteps,
+  files,
+  search,
+  permissions,
+  processes,
+  packages,
+  scripting,
+  firewall,
+  logs,
+  shortcuts,
+  finding,
+  textTools,
+  environment,
+  sshKeys,
+  users,
+  disk,
+  cronJobs,
+  backups,
+  decisions,
+  loops,
+  rescue,
+  forbidden,
+  hunt,
+  integrity,
 };

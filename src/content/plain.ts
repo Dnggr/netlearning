@@ -142,6 +142,26 @@ export const plain: Record<string, string> = {
   "network-defence/logs-and-detection": "Logs are the diary a system keeps. Reading them is how you notice a break-in, and here you investigate one yourself.",
   "network-defence/responding-and-careers": "What to do when an attack succeeds, the one rule that separates a professional from a criminal, and the jobs this subject leads to.",
 
+  "linux-rescue/a-calm-method": "Do not guess. See the fault, read what the machine wrote down, change one thing, and run the same test again.",
+  "linux-rescue/a-service-that-will-not-start": "A service reads its settings before it starts. One wrong letter can stop it, but it tells you which file and which line to look at.",
+  "linux-rescue/permission-denied": "Ask who is trying to open the file, and check every door on the way to it. One locked directory is enough to stop them.",
+  "linux-rescue/slow-or-stuck": "A slow computer has run out of something: thinking power, memory, disk or network. Check them one by one and you will find it.",
+  "linux-rescue/when-it-does-not-boot": "Starting up is a relay race with six runners. See who was the last to run, and you know where to look.",
+
+  "web-security/never-trust-the-browser": "Everything that a browser sends can be changed by the person who uses it. So the server must check it all again.",
+  "web-security/sql-injection": "If a site glues your words into its question to the database, your words can change the question. Keep the two apart and the trick is dead.",
+  "web-security/cross-site-scripting": "A comment can hide a small program that runs for everyone who reads it. A careful site shows it as plain words instead.",
+  "web-security/access-control": "To be signed in is not enough. For each page, the server must also ask: is this yours to see?",
+  "web-security/logins-and-cookies": "After you sign in, the site gives your browser a secret ticket. Whoever holds the ticket is you, so it must be guarded.",
+  "web-security/secrets-and-updates": "Websites are built from parts made by other people. Keep the parts up to date, keep passwords out of the code, and let a friend read it.",
+
+  "security-operations/sorting-alarms": "Defenders get many alarms, and most are nothing. They sort them first, so that the one real fire is not lost in the noise.",
+  "security-operations/hunting-for-footholds": "An intruder often hides a spare key so that they can come back. Learn the places where they hide it on Linux, and look there.",
+  "security-operations/proving-a-change": "Save a fingerprint of each file on a good day. On a bad day, compare them, and you know at once which file was changed.",
+  "security-operations/saving-the-evidence": "Some clues vanish when the power goes off, so save those first. Then put the clues in order of time to see the whole story.",
+  "security-operations/writing-it-down": "Say what happened, what it means and what you did. Keep what you know apart from what you only think.",
+  "security-operations/what-to-fix-first": "You can never fix all the holes at once. Begin with those that attackers can reach and are using right now.",
+
   "explorer-internet/what-is-the-internet": "The internet is lots of small networks that have been joined up. They pass messages along for each other, all around the world.",
   "explorer-internet/packets": "Your messages are cut into tiny numbered bits before they are sent. The other side puts them back in order.",
   "explorer-internet/routers": "Routers are like helpers at a road junction. Each one reads the label and points your packet to the next stop.",

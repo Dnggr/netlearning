@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { mix, mixQuiz, mostInOnePlace } from "../lib/mix.ts";
+import { grade } from "../lib/readability.ts";
 import { anchor, define, glossary } from "./glossary.ts";
 import { plain } from "./plain.ts";
 import { levels, needs, tracks } from "./tracks.ts";
@@ -181,5 +182,13 @@ test("no quiz can be passed by always picking the longest option", () => {
   for (const m of modules) {
     const longest = m.quiz.filter((q) => q.options.every((option, i) => i === q.answer || option.length < q.options[q.answer].length));
     assert.ok(longest.length / m.quiz.length < 0.7, `${m.slug}: ${longest.length} of ${m.quiz.length}`);
+  }
+});
+
+test("the newest Linux and cybersecurity modules stay in plain words", () => {
+  for (const slug of ["linux-rescue", "web-security", "security-operations"]) {
+    const grades = modules.find((m) => m.slug === slug)!.lessons.flatMap((l) => l.body.filter((b) => typeof b === "string")).map((text) => grade(text.replace(/[*`]/g, "")));
+    assert.ok(grades.reduce((sum, g) => sum + g, 0) / grades.length <= 5, slug);
+    assert.ok(Math.max(...grades) <= 9, slug);
   }
 });

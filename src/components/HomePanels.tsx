@@ -139,9 +139,9 @@ export function HomePanels() {
   return (
     <div className="grid gap-6 md:grid-cols-3">
       <Link href="/progress" className="card p-5">
-        <div className="flex h-28 items-end gap-1" aria-hidden>
+        <div className="flex h-28 items-end gap-px sm:gap-1" aria-hidden>
           {bars.map((fraction, i) => (
-            <span key={i} className="flex h-full flex-1 items-end overflow-hidden rounded-t border-2 border-ink bg-panel">
+            <span key={i} className="flex h-full flex-1 items-end overflow-hidden rounded-t border border-ink sm:border-2 bg-panel">
               <span className="w-full transition-[height] duration-700" style={{ ...wireStyle(wires[i % wires.length]), height: `${Math.max(8, fraction * 100)}%` }} />
             </span>
           ))}

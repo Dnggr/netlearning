@@ -2,11 +2,36 @@
 // services, processes, packages and accounts. Each one prints what the real tool prints,
 // trimmed to the lines a beginner needs. A lesson picks the tools it wants.
 
-import { baseName, can, core, copyOf, dir, entryOf, file, human, lookup, options, put, REASON, reach, resolve, sizeOf, slot, stamp, type Command, type Commands, type DirEntry, type Entry, type Line, type Shell } from "./engine.ts";
+import { sha256 } from "../../lib/sha256.ts";
+import {
+  baseName,
+  can,
+  core,
+  copyOf,
+  dir,
+  entryOf,
+  file,
+  human,
+  lookup,
+  options,
+  put,
+  REASON,
+  reach,
+  resolve,
+  sizeOf,
+  slot,
+  stamp,
+  type Command,
+  type Commands,
+  type DirEntry,
+  type Entry,
+  type Line,
+  type Shell,
+} from "./engine.ts";
 import { checkLine } from "./cron.ts";
 
 export type Rule = { action: "allow" | "deny"; port?: string; from?: string };
-export type Service = { about: string; active: boolean; enabled: boolean; port?: number; address?: string; proto?: "tcp" | "udp"; log?: string[] };
+export type Service = { about: string; active: boolean; enabled: boolean; failed?: boolean; port?: number; address?: string; proto?: "tcp" | "udp"; log?: string[] };
 export type Proc = { pid: number; user: string; cpu: number; mem: number; cmd: string };
 export type Machine = {
   fw: { on: boolean; rules: Rule[] };
@@ -104,7 +129,9 @@ const ufw: Command = ({ sh, args, who }) => {
         out: asked,
         show: [
           [{ text: asked }],
-          dim("Stopped by the practice machine: there is no rule that allows SSH on port 22. On a real server this is the moment you lock yourself out, because your own session arrives over SSH. Allow it first, then enable."),
+          dim(
+            "Stopped by the practice machine: there is no rule that allows SSH on port 22. On a real server this is the moment you lock yourself out, because your own session arrives over SSH. Allow it first, then enable.",
+          ),
         ],
         code: 1,
       };
@@ -141,7 +168,12 @@ const ufw: Command = ({ sh, args, who }) => {
   }
   if (verb === "delete") {
     const at = +rest[0];
-    const index = Number.isInteger(at) ? at - 1 : m.fw.rules.findIndex((old) => { const rule = readRule(rest[0] === "deny" ? "deny" : "allow", rest.slice(1)); return typeof rule !== "string" && sameRule(old, rule); });
+    const index = Number.isInteger(at)
+      ? at - 1
+      : m.fw.rules.findIndex((old) => {
+          const rule = readRule(rest[0] === "deny" ? "deny" : "allow", rest.slice(1));
+          return typeof rule !== "string" && sameRule(old, rule);
+        });
     if (!m.fw.rules[index]) return { err: "ERROR: Could not find that rule. List them with: sudo ufw status numbered", code: 1 };
     const [gone] = m.fw.rules.splice(index, 1);
     return { out: `Deleting:\n ${ruleText(gone)}\nProceed with operation (y|n)? y\nRule deleted` };
@@ -170,6 +202,41 @@ const ss: Command = ({ sh, args, who }) => {
 
 const unit = (name: string) => name.replace(/\.service$/, "");
 
+// ---- nginx: does its configuration make sense? ----
+
+const SITES = "/etc/nginx/sites-enabled";
+
+// The mistake everybody makes: a missing semicolon. nginx reads on into the next line and
+// complains there, so the line it names is the one after the mistake.
+export function nginxError(sh: Shell): string | null {
+  const sites = lookup(sh, SITES);
+  if (sites?.kind !== "dir") return null;
+  for (const [name, entry] of Object.entries(sites.items)) {
+    if (entry.kind !== "file") continue;
+    let open = 0;
+    let words: string[] = [];
+    const rows = entry.text.split("\n");
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i].replace(/#.*/, "").trim();
+      const at = `in ${SITES}/${name}:${i + 1}`;
+      for (const token of row.match(/[{};]|[^\s{};]+/g) ?? []) {
+        if (token === ";") {
+          if (words[0] === "root" && words.length !== 2) return `invalid number of arguments in "root" directive ${at}`;
+          words = [];
+        } else if (token === "{") {
+          open++;
+          words = [];
+        } else if (token === "}") {
+          if (words.length) return `unexpected "}" ${at}`;
+          if (--open < 0) return `unexpected "}" ${at}`;
+        } else words.push(token);
+      }
+    }
+    if (open || words.length) return `unexpected end of file, expecting "}" in ${SITES}/${name}:${rows.length}`;
+  }
+  return null;
+}
+
 const systemctl: Command = ({ sh, args, who }) => {
   const m = machineOf(sh);
   const now = args.includes("--now");
@@ -190,8 +257,12 @@ const systemctl: Command = ({ sh, args, who }) => {
       `     Loaded: loaded (/lib/systemd/system/${name}.service; ${s.enabled ? "enabled" : "disabled"})`,
       `     Active: ${s.active ? "active (running) since Thu 2026-12-10 09:12:44 UTC" : "inactive (dead)"}`,
     ];
+    if (s.failed) {
+      out[0] = `×${out[0].slice(1)}`;
+      out[2] = "     Active: failed (Result: exit-code) since Sat 2026-12-12 10:42:07 UTC";
+    }
     const show: Line[] = [
-      [{ text: s.active ? "●" : "○", tone: s.active ? "ok" : undefined }, { text: out[0].slice(1) }],
+      [{ text: out[0][0], tone: s.active ? "ok" : s.failed ? "err" : undefined }, { text: out[0].slice(1) }],
       [{ text: out[1] }],
       [{ text: "     Active: " }, { text: out[2].slice(13), tone: s.active ? "ok" : "err" }],
     ];
@@ -202,6 +273,19 @@ const systemctl: Command = ({ sh, args, who }) => {
   if (who !== "root") return { err: `Failed to ${verb} ${name}.service: Interactive authentication required.\n${NEED_ROOT}`, code: 1 };
 
   const out: string[] = [];
+  const wrong = name === "nginx" && (verb === "start" || verb === "restart" || (verb === "enable" && now)) ? nginxError(sh) : null;
+  if (wrong) {
+    s.active = false;
+    s.failed = true;
+    m.procs = m.procs.filter((proc) => !proc.cmd.startsWith(`/usr/sbin/${name}`));
+    (s.log ??= []).push(
+      `Dec 12 10:42:07 ${sh.host} nginx[3121]: nginx: [emerg] ${wrong}`,
+      `Dec 12 10:42:07 ${sh.host} nginx[3121]: nginx: configuration file /etc/nginx/nginx.conf test failed`,
+      `Dec 12 10:42:07 ${sh.host} systemd[1]: Failed to start nginx.service - ${s.about}.`,
+    );
+    return { err: `Job for ${name}.service failed because the control process exited with error code.\nSee "systemctl status ${name}.service" and "journalctl -xeu ${name}.service" for details.`, code: 1 };
+  }
+  if (verb !== "enable" && verb !== "disable") delete s.failed;
   if (verb === "start" || verb === "restart" || verb === "reload" || (verb === "enable" && now)) s.active = true;
   if (verb === "stop" || (verb === "disable" && now)) s.active = false;
   if (verb === "enable" && !s.enabled) {
@@ -223,7 +307,7 @@ const systemctl: Command = ({ sh, args, who }) => {
 
 const journalctl: Command = ({ sh, args }) => {
   const m = machineOf(sh);
-  const at = args.indexOf("-u");
+  const at = args.findIndex((arg) => /^-[a-z]*u$/.test(arg));
   const name = at >= 0 ? unit(args[at + 1] ?? "") : "";
   if (!name) return { err: "journalctl: say which service you want to read about, for example: journalctl -u nginx", code: 1 };
   const s = entryOf(m.services, name);
@@ -251,11 +335,16 @@ const ps: Command = (ctx) => {
 const top: Command = ({ sh }) => {
   const m = machineOf(sh);
   const busy = [...m.procs].sort((a, b) => b.cpu - a.cpu);
-  const used = Math.min(99.9, busy.reduce((sum, p) => sum + p.cpu, 0));
+  const used = Math.min(
+    99.9,
+    busy.reduce((sum, p) => sum + p.cpu, 0),
+  );
   const out = [
     `top - 10:42:07 up 12 days,  3:18,  1 user,  load average: ${used > 50 ? "1.02, 0.97, 0.61" : "0.04, 0.21, 0.40"}`,
     `Tasks: ${String(busy.length).padStart(3)} total,   ${used > 50 ? 2 : 1} running, ${String(busy.length - (used > 50 ? 2 : 1)).padStart(3)} sleeping`,
-    `%Cpu(s): ${used.toFixed(1).padStart(4)} us,  0.7 sy, ${Math.max(0, 99.3 - used).toFixed(1).padStart(4)} id`,
+    `%Cpu(s): ${used.toFixed(1).padStart(4)} us,  0.7 sy, ${Math.max(0, 99.3 - used)
+      .toFixed(1)
+      .padStart(4)} id`,
     "",
     ...table(busy),
   ];
@@ -300,7 +389,9 @@ const apt: Command = ({ sh, name, args, who }) => {
   }
   if (verb === "search" || verb === "show") {
     const found = Object.entries(SHELF).filter(([p, info]) => !packages.length || packages.some((word) => p.includes(word) || info.about.includes(word)));
-    return found.length ? { out: found.map(([p, info]) => `${p}/noble ${info.version} amd64\n  ${info.about}`).join("\n\n") } : { err: `(nothing on this practice machine matches. It stocks: ${Object.keys(SHELF).join(", ")})`, code: 1 };
+    return found.length
+      ? { out: found.map(([p, info]) => `${p}/noble ${info.version} amd64\n  ${info.about}`).join("\n\n") }
+      : { err: `(nothing on this practice machine matches. It stocks: ${Object.keys(SHELF).join(", ")})`, code: 1 };
   }
   if (!["update", "upgrade", "full-upgrade", "install", "remove", "purge", "autoremove"].includes(verb)) return { err: `E: Invalid operation ${verb}`, code: 100 };
   if (who !== "root") {
@@ -309,13 +400,38 @@ const apt: Command = ({ sh, name, args, who }) => {
 
   if (verb === "update") {
     m.apt.fresh = true;
-    return { out: ["Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease", "Get:2 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]", "Fetched 126 kB in 1s (148 kB/s)", ...reading, m.apt.pending ? `${m.apt.pending} packages can be upgraded. Run 'apt list --upgradable' to see them.` : "All packages are up to date."].join("\n") };
+    return {
+      out: [
+        "Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease",
+        "Get:2 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]",
+        "Fetched 126 kB in 1s (148 kB/s)",
+        ...reading,
+        m.apt.pending ? `${m.apt.pending} packages can be upgraded. Run 'apt list --upgradable' to see them.` : "All packages are up to date.",
+      ].join("\n"),
+    };
   }
   if (verb === "upgrade" || verb === "full-upgrade") {
-    if (!m.apt.fresh || !m.apt.pending) return { out: [...reading, "Calculating upgrade... Done", "0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded."].join("\n"), show: [...lines([...reading, "Calculating upgrade... Done", "0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded."]), ...(m.apt.fresh ? [] : [dim("(nothing to do, because this machine has not asked what is new yet: run sudo apt update first)")])] };
+    if (!m.apt.fresh || !m.apt.pending)
+      return {
+        out: [...reading, "Calculating upgrade... Done", "0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded."].join("\n"),
+        show: [
+          ...lines([...reading, "Calculating upgrade... Done", "0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded."]),
+          ...(m.apt.fresh ? [] : [dim("(nothing to do, because this machine has not asked what is new yet: run sudo apt update first)")]),
+        ],
+      };
     const count = m.apt.pending;
     m.apt.pending = 0;
-    return { out: [...reading, "Calculating upgrade... Done", "The following packages will be upgraded:", `  ${UPGRADES.slice(0, 6).join(" ")}`, `  ${UPGRADES.slice(6).join(" ")}`, `${count} upgraded, 0 newly installed, 0 to remove and 0 not upgraded.`, "Unpacking and setting up... Done"].join("\n") };
+    return {
+      out: [
+        ...reading,
+        "Calculating upgrade... Done",
+        "The following packages will be upgraded:",
+        `  ${UPGRADES.slice(0, 6).join(" ")}`,
+        `  ${UPGRADES.slice(6).join(" ")}`,
+        `${count} upgraded, 0 newly installed, 0 to remove and 0 not upgraded.`,
+        "Unpacking and setting up... Done",
+      ].join("\n"),
+    };
   }
   if (verb === "autoremove") return { out: [...reading, "0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded."].join("\n") };
   if (!packages.length) return { err: `E: say which package, for example: sudo ${name} ${verb} tree`, code: 100 };
@@ -329,7 +445,14 @@ const apt: Command = ({ sh, name, args, who }) => {
       if (m.apt.installed.includes(p)) out.push(`${p} is already the newest version (${info.version}).`);
       else {
         m.apt.installed.push(p);
-        out.push("The following NEW packages will be installed:", `  ${p}`, `Need to get ${info.size} of archives.`, `Get:1 http://archive.ubuntu.com/ubuntu noble/universe amd64 ${p} amd64 ${info.version} [${info.size}]`, `Unpacking ${p} (${info.version}) ...`, `Setting up ${p} (${info.version}) ...`);
+        out.push(
+          "The following NEW packages will be installed:",
+          `  ${p}`,
+          `Need to get ${info.size} of archives.`,
+          `Get:1 http://archive.ubuntu.com/ubuntu noble/universe amd64 ${p} amd64 ${info.version} [${info.size}]`,
+          `Unpacking ${p} (${info.version}) ...`,
+          `Setting up ${p} (${info.version}) ...`,
+        );
       }
     } else if (!m.apt.installed.includes(p)) out.push(`Package '${p}' is not installed, so not removed`);
     else {
@@ -341,8 +464,10 @@ const apt: Command = ({ sh, name, args, who }) => {
 };
 
 // A program that only works once apt has installed it.
-const packaged = (pkg: string, command: Command): Command => (ctx) =>
-  machineOf(ctx.sh).apt.installed.includes(pkg) ? command(ctx) : { err: `Command '${pkg}' not found, but can be installed with:\nsudo apt install ${pkg}`, code: 127 };
+const packaged =
+  (pkg: string, command: Command): Command =>
+  (ctx) =>
+    machineOf(ctx.sh).apt.installed.includes(pkg) ? command(ctx) : { err: `Command '${pkg}' not found, but can be installed with:\nsudo apt install ${pkg}`, code: 127 };
 
 const cowsay: Command = ({ args, stdin }) => {
   const text = args.join(" ") || (stdin ?? "").split("\n")[0] || "Moo";
@@ -380,7 +505,13 @@ const write = (sh: Shell, path: string, text: string[]) => {
 const account = (sh: Shell, name: string) => rows(sh, "/etc/passwd").find((row) => row.split(":")[0] === name);
 const groupRow = (sh: Shell, name: string) => rows(sh, "/etc/group").find((row) => row.split(":")[0] === name);
 const membersOf = (row: string) => (row.split(":")[3] ?? "").split(",").filter(Boolean);
-const nextId = (sh: Shell, path: string) => Math.max(1000, ...rows(sh, path).map((row) => +row.split(":")[2]).filter((n) => n >= 1000 && n < 60000)) + 1;
+const nextId = (sh: Shell, path: string) =>
+  Math.max(
+    1000,
+    ...rows(sh, path)
+      .map((row) => +row.split(":")[2])
+      .filter((n) => n >= 1000 && n < 60000),
+  ) + 1;
 const goodName = (name: string) => /^[a-z_][a-z0-9_-]{0,31}$/.test(name);
 
 function makeUser(sh: Shell, name: string, home: boolean): string[] {
@@ -407,7 +538,12 @@ const adduser: Command = ({ sh, args, who }) => {
   if (!goodName(name)) return { err: `adduser: To avoid problems, the username should consist only of lower case letters, digits, underscores and dashes, and start with a letter.`, code: 1 };
   if (account(sh, name)) return { err: `adduser: The user \`${name}' already exists.`, code: 1 };
   const [uid, gid] = makeUser(sh, name, true);
-  const out = [`info: Adding user \`${name}' ...`, `info: Adding new group \`${name}' (${gid}) ...`, `info: Adding new user \`${name}' (${uid}) with group \`${name} (${gid})' ...`, `info: Creating home directory \`/home/${name}' ...`];
+  const out = [
+    `info: Adding user \`${name}' ...`,
+    `info: Adding new group \`${name}' (${gid}) ...`,
+    `info: Adding new user \`${name}' (${uid}) with group \`${name} (${gid})' ...`,
+    `info: Creating home directory \`/home/${name}' ...`,
+  ];
   return { out: out.join("\n"), show: [...lines(out), dim("(the real adduser now asks you to set a password and a full name. Skipped here.)")] };
 };
 
@@ -462,8 +598,23 @@ const userdel: Command = ({ sh, name: command, args, who }) => {
   if (who !== "root") return ROOT_ONLY(command);
   if (!account(sh, name)) return { err: `${command}: user '${name}' does not exist`, code: 6 };
   if (name === sh.user) return { err: `${command}: user ${name} is currently used by process 1480`, code: 8 };
-  write(sh, "/etc/passwd", rows(sh, "/etc/passwd").filter((row) => row.split(":")[0] !== name));
-  write(sh, "/etc/group", rows(sh, "/etc/group").filter((row) => row.split(":")[0] !== name).map((row) => { const [g, x, gid] = row.split(":"); return `${g}:${x}:${gid}:${membersOf(row).filter((m) => m !== name).join(",")}`; }));
+  write(
+    sh,
+    "/etc/passwd",
+    rows(sh, "/etc/passwd").filter((row) => row.split(":")[0] !== name),
+  );
+  write(
+    sh,
+    "/etc/group",
+    rows(sh, "/etc/group")
+      .filter((row) => row.split(":")[0] !== name)
+      .map((row) => {
+        const [g, x, gid] = row.split(":");
+        return `${g}:${x}:${gid}:${membersOf(row)
+          .filter((m) => m !== name)
+          .join(",")}`;
+      }),
+  );
   const homes = lookup(sh, "/home");
   if (flags.includes("r") && homes?.kind === "dir") delete homes.items[name];
   return {};
@@ -479,7 +630,12 @@ const groups: Command = ({ sh, args }) => {
       errors.push(`groups: '${name}': no such user`);
       continue;
     }
-    const list = [name, ...rows(sh, "/etc/group").filter((row) => membersOf(row).includes(name)).map((row) => row.split(":")[0])];
+    const list = [
+      name,
+      ...rows(sh, "/etc/group")
+        .filter((row) => membersOf(row).includes(name))
+        .map((row) => row.split(":")[0]),
+    ];
     out.push(args.length ? `${name} : ${[...new Set(list)].join(" ")}` : [...new Set(list)].join(" "));
   }
   return { out: out.join("\n"), err: errors.join("\n") || undefined, code: errors.length ? 1 : 0 };
@@ -491,7 +647,9 @@ const id: Command = (ctx) => {
   const row = account(ctx.sh, name);
   if (!row) return { err: `id: '${name}': no such user`, code: 1 };
   const [, , uid, gid] = row.split(":");
-  const mine = rows(ctx.sh, "/etc/group").filter((g) => g.split(":")[2] === gid || membersOf(g).includes(name)).map((g) => `${g.split(":")[2]}(${g.split(":")[0]})`);
+  const mine = rows(ctx.sh, "/etc/group")
+    .filter((g) => g.split(":")[2] === gid || membersOf(g).includes(name))
+    .map((g) => `${g.split(":")[2]}(${g.split(":")[0]})`);
   return { out: `uid=${uid}(${name}) gid=${gid}(${name}) groups=${[...new Set(mine)].join(",")}` };
 };
 
@@ -507,7 +665,8 @@ const sshKeygen: Command = ({ sh, args, who }) => {
   const home = sh.home;
   const folder = `${home}/.ssh`;
   const keyPath = values.f ? resolve(sh, values.f) : `${folder}/id_${type}`;
-  if (lookup(sh, keyPath)) return { err: `${keyPath} already exists.\n(the real ssh-keygen asks before overwriting. Replacing a key locks you out of every server that trusted the old one, so this terminal says no.)`, code: 1 };
+  if (lookup(sh, keyPath))
+    return { err: `${keyPath} already exists.\n(the real ssh-keygen asks before overwriting. Replacing a key locks you out of every server that trusted the old one, so this terminal says no.)`, code: 1 };
   const out = [`Generating public/private ${type} key pair.`];
   if (!lookup(sh, folder)) {
     const homeDir = lookup(sh, home);
@@ -517,8 +676,14 @@ const sshKeygen: Command = ({ sh, args, who }) => {
   const place = slot(sh, who, keyPath);
   const pub = slot(sh, who, `${keyPath}.pub`);
   if (!place.parent || !pub.parent) return { err: `Saving key "${keyPath}" failed: ${REASON[place.why ?? "denied"]}`, code: 1 };
-  put(place.parent.items, place.name, { ...file("-----BEGIN OPENSSH PRIVATE KEY-----\n(the private half of the key: it never leaves this machine and is never shared)\n-----END OPENSSH PRIVATE KEY-----", 0o600, sh.user), when: stamp() });
-  put(pub.parent.items, pub.name, { ...file(`${PUBLIC(sh).replace("ed25519", type === "ed25519" ? "ed25519" : type)}${values.C ? "" : ""}`.replace(/\S+$/, values.C ?? `${sh.user}@${sh.host}`), 0o644, sh.user), when: stamp() });
+  put(place.parent.items, place.name, {
+    ...file("-----BEGIN OPENSSH PRIVATE KEY-----\n(the private half of the key: it never leaves this machine and is never shared)\n-----END OPENSSH PRIVATE KEY-----", 0o600, sh.user),
+    when: stamp(),
+  });
+  put(pub.parent.items, pub.name, {
+    ...file(`${PUBLIC(sh).replace("ed25519", type === "ed25519" ? "ed25519" : type)}${values.C ? "" : ""}`.replace(/\S+$/, values.C ?? `${sh.user}@${sh.host}`), 0o644, sh.user),
+    when: stamp(),
+  });
   out.push(
     "Enter passphrase (empty for no passphrase): (a passphrase locks the key file itself. Skipped here.)",
     `Your identification has been saved in ${keyPath}`,
@@ -539,7 +704,11 @@ function privateKey(sh: Shell): { ok: true; pub: string } | { ok: false; why: st
   const key = lookup(sh, `${sh.home}/.ssh/${KEY}`);
   const pub = lookup(sh, `${sh.home}/.ssh/${KEY}.pub`);
   if (key?.kind !== "file" || pub?.kind !== "file") return { ok: false, why: "none" };
-  if (key.mode & 0o077) return { ok: false, why: `@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\nPermissions 0${key.mode.toString(8)} for '${sh.home}/.ssh/${KEY}' are too open.\nIt is required that your private key files are NOT accessible by others.\nThis private key will be ignored.` };
+  if (key.mode & 0o077)
+    return {
+      ok: false,
+      why: `@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\nPermissions 0${key.mode.toString(8)} for '${sh.home}/.ssh/${KEY}' are too open.\nIt is required that your private key files are NOT accessible by others.\nThis private key will be ignored.`,
+    };
   return { ok: true, pub: pub.text.trim() };
 }
 
@@ -603,13 +772,24 @@ const ssh: Command = ({ sh, args }) => {
   }
   const command = words.slice(1).join(" ");
   if (command) {
-    const answers: Record<string, string> = { hostname: to.host, whoami: to.user, uptime: " 10:42:07 up 41 days,  2:03,  1 user,  load average: 0.12, 0.09, 0.05", "uname -a": `Linux ${to.host} 6.8.0-generic #1 SMP x86_64 GNU/Linux`, "df -h /": `Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        40G   18G   20G  48% /` };
+    const answers: Record<string, string> = {
+      hostname: to.host,
+      whoami: to.user,
+      uptime: " 10:42:07 up 41 days,  2:03,  1 user,  load average: 0.12, 0.09, 0.05",
+      "uname -a": `Linux ${to.host} 6.8.0-generic #1 SMP x86_64 GNU/Linux`,
+      "df -h /": `Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        40G   18G   20G  48% /`,
+    };
     const answer = entryOf(answers, command);
-    if (answer === undefined) return { show: [...show, dim(`(the practice server answers hostname, whoami, uptime, uname -a and df -h /. On a real server any command runs there and the answer comes back here.)`)], code: 0 };
+    if (answer === undefined)
+      return { show: [...show, dim(`(the practice server answers hostname, whoami, uptime, uname -a and df -h /. On a real server any command runs there and the answer comes back here.)`)], code: 0 };
     return { out: answer, show: [...show, ...lines(answer.split("\n"))] };
   }
   show.push([{ text: `Welcome to ${remote.os} (GNU/Linux 6.8.0-generic x86_64)` }], [{ text: `Last login: Thu Dec 10 09:12:44 2026 from 192.168.10.25` }]);
-  show.push(dim(`(you are in, with no password. This practice terminal stays on ${sh.host}; on a real system the prompt would now say ${to.user}@${to.host}. To run one command there and come straight back: ssh ${to.user}@${to.host} uptime)`));
+  show.push(
+    dim(
+      `(you are in, with no password. This practice terminal stays on ${sh.host}; on a real system the prompt would now say ${to.user}@${to.host}. To run one command there and come straight back: ssh ${to.user}@${to.host} uptime)`,
+    ),
+  );
   return { out: "", show };
 };
 
@@ -618,7 +798,8 @@ const ssh: Command = ({ sh, args }) => {
 const crontab: Command = ({ sh, args }) => {
   const m = machineOf(sh);
   const { flags, rest } = options(args);
-  if (flags.includes("e")) return { err: "crontab: this practice terminal has no editor. Write the lines into a file and install the file:\n  echo '30 2 * * * /home/sam/backup.sh' > jobs.txt\n  crontab jobs.txt", code: 1 };
+  if (flags.includes("e"))
+    return { err: "crontab: this practice terminal has no editor. Write the lines into a file and install the file:\n  echo '30 2 * * * /home/sam/backup.sh' > jobs.txt\n  crontab jobs.txt", code: 1 };
   if (flags.includes("r")) {
     if (!m.cron.length) return { err: `no crontab for ${sh.user}`, code: 1 };
     m.cron = [];
@@ -643,10 +824,12 @@ const crontab: Command = ({ sh, args }) => {
     if (!read.ok) return { err: `"${rest[0]}":${n + 1}: ${read.problem}\nerrors in crontab file, can't install.`, code: 1 };
   }
   m.cron = jobs.filter((line) => line.trim());
-  const show = m.cron.filter((line) => !line.trim().startsWith("#")).map((line): Line => {
-    const read = checkLine(line);
-    return dim(read.ok ? `(installed: ${read.command}  runs ${read.when})` : "");
-  });
+  const show = m.cron
+    .filter((line) => !line.trim().startsWith("#"))
+    .map((line): Line => {
+      const read = checkLine(line);
+      return dim(read.ok ? `(installed: ${read.command}  runs ${read.when})` : "");
+    });
   return { out: "", show };
 };
 
@@ -657,7 +840,11 @@ const tar: Command = ({ sh, args, who }) => {
   const { flags, values, rest } = options(first, "fC");
   const name = values.f;
   const mode = ["c", "x", "t"].filter((letter) => flags.includes(letter));
-  if (mode.length !== 1 || !name) return { err: "tar: say what to do and with which file:\n  tar -czf backup.tar.gz notes   make an archive\n  tar -tzf backup.tar.gz         list what is inside\n  tar -xzf backup.tar.gz         unpack it here", code: 2 };
+  if (mode.length !== 1 || !name)
+    return {
+      err: "tar: say what to do and with which file:\n  tar -czf backup.tar.gz notes   make an archive\n  tar -tzf backup.tar.gz         list what is inside\n  tar -xzf backup.tar.gz         unpack it here",
+      code: 2,
+    };
   const verbose = flags.includes("v");
   if (mode[0] === "c") {
     if (!rest.length) return { err: "tar: Cowardly refusing to create an empty archive", code: 2 };
@@ -722,7 +909,129 @@ const tar: Command = ({ sh, args, who }) => {
   return { out: verbose ? listing.join("\n") : "" };
 };
 
+// ---- nginx -t and curl: is the website really there? ----
+
+const nginx: Command = ({ sh, args, who }) => {
+  if (args[0] !== "-t") return { err: "nginx: here you can test the configuration: sudo nginx -t   (systemctl starts and stops it)", code: 1 };
+  if (who !== "root") return { err: `nginx: [alert] could not open error log file: open() "/var/log/nginx/error.log" failed (13: Permission denied)\n${NEED_ROOT}`, code: 1 };
+  const wrong = nginxError(sh);
+  if (wrong) return { err: `nginx: [emerg] ${wrong}\nnginx: configuration file /etc/nginx/nginx.conf test failed`, code: 1 };
+  const out = "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful";
+  return { out, show: lines(out.split("\n")) };
+};
+
+const STATUS: Record<number, string> = { 200: "OK", 403: "Forbidden", 404: "Not Found" };
+
+// Asks this machine's own web server for a page. nginx reads files as www-data, so the
+// permissions on every directory along the way decide between 200 and 403.
+const curl: Command = ({ sh, args }) => {
+  const m = machineOf(sh);
+  const { flags, rest } = options(args);
+  const where = /^(?:http:\/\/)?(localhost|127\.0\.0\.1)(?::80)?(\/[^?#]*)?$/.exec(rest[0] ?? "");
+  if (!rest.length) return { err: "curl: try 'curl http://localhost' to ask this machine's own web server for its page", code: 2 };
+  if (!where) return { err: `curl: (6) Could not resolve host: ${rest[0].replace(/^\w+:\/\//, "").split("/")[0]}   (this practice machine has no internet: try localhost)`, code: 6 };
+  if (!entryOf(m.services, "nginx")?.active) return { err: `curl: (7) Failed to connect to ${where[1]} port 80 after 0 ms: Couldn't connect to server`, code: 7 };
+  const sites = lookup(sh, SITES);
+  const config =
+    sites?.kind === "dir"
+      ? Object.values(sites.items)
+          .map((entry) => (entry.kind === "file" ? entry.text : ""))
+          .join("\n")
+      : "";
+  const root = /^\s*root\s+([^\s;]+)\s*;/m.exec(config)?.[1] ?? "/var/www/html";
+  const page = where[2] ?? "/";
+  const path = `${root}${page.endsWith("/") ? `${page}index.html` : page}`;
+  // The visitor's own groups must not help the web server.
+  const found = reach({ ...sh, groups: ["www-data"] }, "www-data", path);
+  const readable = found.entry?.kind === "file" && can({ ...sh, groups: ["www-data"] }, "www-data", found.entry, "r");
+  const code = readable ? 200 : found.why === "denied" || found.entry ? 403 : 404;
+  if (code !== 200) {
+    const log = lookup(sh, "/var/log/nginx/error.log");
+    if (log?.kind === "file")
+      log.text += `${log.text ? "\n" : ""}2026/12/12 10:42:07 [error] 3012#3012: open() "${path}" failed (${code === 403 ? "13: Permission denied" : "2: No such file or directory"}), client: 127.0.0.1, request: "GET ${page} HTTP/1.1"`;
+  }
+  const head = `HTTP/1.1 ${code} ${STATUS[code]}\nServer: nginx\nContent-Type: text/html`;
+  const body = code === 200 && found.entry?.kind === "file" ? found.entry.text : `<h1>${code} ${STATUS[code]}</h1>`;
+  return { out: flags.includes("I") ? head : flags.includes("i") ? `${head}\n\n${body}` : body };
+};
+
+// ---- sha256sum and diff: has a file changed, and where? ----
+
+const sumOf = (entry: Entry) => (entry.kind === "file" ? sha256(entry.text + (entry.text ? "\n" : "")) : "");
+
+const sha256sum: Command = ({ sh, args, who }) => {
+  const checking = args.some((arg) => arg === "-c" || arg === "--check");
+  const paths = args.filter((arg) => !arg.startsWith("-"));
+  if (!paths.length) return { err: "sha256sum: name a file, for example: sha256sum notes.txt", code: 1 };
+  const out: string[] = [];
+  const show: Line[] = [];
+  const errors: string[] = [];
+  let failed = 0;
+  const read = (path: string) => {
+    const found = reach(sh, who, resolve(sh, path));
+    const why = !found.entry ? REASON[found.why!] : found.entry.kind === "dir" ? "Is a directory" : !can(sh, who, found.entry, "r") ? REASON.denied : "";
+    if (why) errors.push(`sha256sum: ${path}: ${why}`);
+    return why ? undefined : found.entry;
+  };
+  for (const path of paths) {
+    const entry = read(path);
+    if (!entry || entry.kind !== "file") continue;
+    if (!checking) {
+      out.push(`${sumOf(entry)}  ${path}`);
+      continue;
+    }
+    const wanted = entry.text.split("\n").flatMap((row) => /^([0-9a-f]{64}) [ *](.+)$/.exec(row) ?? []);
+    if (!wanted.length) errors.push(`sha256sum: ${path}: no properly formatted checksum lines found`);
+    for (let i = 0; i < wanted.length; i += 3) {
+      const target = read(wanted[i + 2]);
+      const ok = !!target && sumOf(target) === wanted[i + 1];
+      if (!ok) failed++;
+      const word = target ? (ok ? "OK" : "FAILED") : "FAILED open or read";
+      out.push(`${wanted[i + 2]}: ${word}`);
+      show.push([{ text: `${wanted[i + 2]}: ` }, { text: word, tone: ok ? "ok" : "err" }]);
+    }
+  }
+  if (failed) errors.push(`sha256sum: WARNING: ${failed} computed checksum${failed > 1 ? "s" : ""} did NOT match`);
+  return { out: out.join("\n"), ...(checking && show.length ? { show } : {}), err: errors.join("\n"), code: errors.length ? 1 : 0 };
+};
+
+// The classic diff: "3a4" means that after line 3, line 4 of the second file was added.
+const diff: Command = ({ sh, args, who }) => {
+  const paths = args.filter((arg) => !arg.startsWith("-"));
+  if (paths.length !== 2) return { err: "diff: name two files to compare, for example: diff old.txt new.txt", code: 2 };
+  const texts: string[][] = [];
+  for (const path of paths) {
+    const found = reach(sh, who, resolve(sh, path));
+    if (!found.entry) return { err: `diff: ${path}: ${REASON[found.why!]}`, code: 2 };
+    if (found.entry.kind === "dir") return { err: `diff: ${path}: Is a directory`, code: 2 };
+    if (!can(sh, who, found.entry, "r")) return { err: `diff: ${path}: Permission denied`, code: 2 };
+    texts.push(found.entry.text === "" ? [] : found.entry.text.split("\n"));
+  }
+  const [a, b] = texts;
+  // same[i][j]: the longest run of lines that a from i and b from j have in common, in order.
+  const same = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) same[i][j] = a[i] === b[j] ? same[i + 1][j + 1] + 1 : Math.max(same[i + 1][j], same[i][j + 1]);
+  const out: string[] = [];
+  const span = (from: number, to: number) => (to - from > 1 ? `${from + 1},${to}` : String(from + 1));
+  for (let i = 0, j = 0; i < a.length || j < b.length;) {
+    if (i < a.length && j < b.length && a[i] === b[j]) {
+      i++;
+      j++;
+      continue;
+    }
+    const [i0, j0] = [i, j];
+    while ((i < a.length || j < b.length) && !(i < a.length && j < b.length && a[i] === b[j]))
+      if (j >= b.length || (i < a.length && same[i + 1][j] >= same[i][j + 1])) i++;
+      else j++;
+    const kind = i === i0 ? "a" : j === j0 ? "d" : "c";
+    out.push(`${kind === "a" ? i0 : span(i0, i)}${kind}${kind === "d" ? j0 : span(j0, j)}`, ...a.slice(i0, i).map((row) => `< ${row}`), ...(kind === "c" ? ["---"] : []), ...b.slice(j0, j).map((row) => `> ${row}`));
+  }
+  return { out: out.join("\n"), show: out.map((row) => [{ text: row, tone: row[0] === "<" ? "err" : row[0] === ">" ? "ok" : "dim" }]), code: out.length ? 1 : 0 };
+};
+
 export const tools = {
+  web: { nginx, curl } as Commands,
+  compare: { sha256sum, diff } as Commands,
   firewall: { ufw, ss } as Commands,
   services: { systemctl, journalctl, service: (ctx) => systemctl({ ...ctx, args: [ctx.args[1] ?? "", ctx.args[0] ?? ""].filter(Boolean) }) } as Commands,
   processes: { ps, top, kill, pkill: kill, killall: kill } as Commands,

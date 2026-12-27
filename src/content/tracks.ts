@@ -81,8 +81,8 @@ export const tracks: Track[] = [
       },
       {
         title: "Everyday Linux",
-        intro: "Work quickly at the command line, then look after a real server: keys, accounts, disks, scheduled jobs and backups.",
-        modules: ["linux-command-line", "linux-admin"],
+        intro: "Work quickly at the command line, then look after a real server: keys, accounts, disks, scheduled jobs and backups. When it breaks, find out why and fix it.",
+        modules: ["linux-command-line", "linux-admin", "linux-rescue"],
       },
       {
         title: "Networking and automation",
@@ -102,6 +102,11 @@ export const tracks: Track[] = [
         title: "Cybersecurity",
         intro: "Cybersecurity basics needs no background at all. Attacks and defences uses what you learn in the Linux and networking paths.",
         modules: ["security-basics", "network-defence"],
+      },
+      {
+        title: "Websites and the defender's day",
+        intro: "See how websites are broken and how they are protected, in safe labs. Then spend a day in a defender's chair, from the first alarm to the report.",
+        modules: ["web-security", "security-operations"],
       },
     ],
   },
@@ -133,6 +138,9 @@ export const levels: Record<string, Level> = {
   "shell-scripting": "Advanced",
   "security-basics": "Beginner",
   "network-defence": "Intermediate",
+  "linux-rescue": "Intermediate",
+  "web-security": "Intermediate",
+  "security-operations": "Intermediate",
   "explorer-internet": "Beginner",
   "explorer-machines": "Beginner",
   "explorer-safety": "Beginner",
@@ -160,6 +168,9 @@ const before: Record<string, string> = {
   "network-defence": "Cybersecurity basics. The later lessons also use the Linux command line and the networking foundations.",
   "linux-command-line": "Linux from zero.",
   "linux-admin": "Linux from zero. Command line power tools helps, but is not required.",
+  "linux-rescue": "Linux from zero. Running a Linux server helps, but is not required.",
+  "web-security": "Cybersecurity basics. You do not need to know how to write code.",
+  "security-operations": "Attacks and defences, and Linux from zero for the practice terminals.",
   "shell-scripting": "Linux from zero and Command line power tools. The last lessons also use cron from Running a Linux server.",
 };
 

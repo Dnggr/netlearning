@@ -214,11 +214,18 @@ export const manual: Record<string, string[]> = {
   ], "c creates, t lists, x extracts, z compresses, f names the file. Always list a backup before you trust it."),
 };
 
+Object.assign(manual, {
+  curl: page("curl", "ask a web server for a page", [["curl http://localhost", "print the page"], ["curl -I http://localhost", "print only the headers, with the status code"]], "A status code of 200 means fine, 403 forbidden, 404 not found."),
+  nginx: page("nginx", "the web server", [["sudo nginx -t", "test the configuration without starting anything"]], "Test before every restart."),
+  sha256sum: page("sha256sum", "work out the fingerprint of a file", [["sha256sum shop.js", "print its fingerprint"], ["sha256sum -c baseline.txt", "check files against a saved list"]], "Change one letter in a file and the whole fingerprint changes."),
+  diff: page("diff", "show which lines differ between two files", [["diff old.txt new.txt", "lines with < are only in the first file, lines with > only in the second"]], "No output means that the files are the same."),
+});
+
 // Real commands a learner may try that this terminal does not act out, unless a lesson adds them.
 export const notIncluded = [
   "apt", "apt-get", "base64", "bg", "curl", "diff", "dig", "dmesg", "dnf", "docker", "fg", "firewall-cmd",
   "git", "gpg", "groupadd", "gunzip", "gzip", "host", "htop", "ifconfig", "ip", "iptables", "jobs", "journalctl", "kill", "killall", "last",
-  "ln", "lsblk", "make", "mount", "nc", "netstat", "nft", "nmap", "node", "nslookup", "openssl", "pacman", "ping", "pip", "pkill",
+  "ln", "lsblk", "make", "mount", "nc", "netstat", "nft", "nginx", "nmap", "node", "nslookup", "openssl", "pacman", "ping", "pip", "pkill",
   "python", "python3", "reboot", "rsync", "scp", "service", "sha256sum", "shutdown", "snap", "ss", "ssh",
   "su", "systemctl", "tcpdump", "tee", "top", "tr", "traceroute", "ufw", "umount", "unzip", "w", "watch", "wget",
   "who", "xargs", "yum", "zip",

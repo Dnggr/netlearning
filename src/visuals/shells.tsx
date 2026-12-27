@@ -23,3 +23,7 @@ export const ShellCron = () => <Shell {...scenarios.cronJobs} />;
 export const ShellBackup = () => <Shell {...scenarios.backups} />;
 export const ShellDecisions = () => <Shell {...scenarios.decisions} />;
 export const ShellLoops = () => <Shell {...scenarios.loops} />;
+export const ShellRescue = () => <Shell {...scenarios.rescue} />;
+export const ShellForbidden = () => <Shell {...scenarios.forbidden} />;
+export const ShellHunt = () => <Shell {...scenarios.hunt} />;
+export const ShellIntegrity = () => <Shell {...scenarios.integrity} />;

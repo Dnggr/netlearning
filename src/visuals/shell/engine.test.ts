@@ -239,3 +239,45 @@ test("packages appear only once installed", () => {
   result = run(result.shell, "cowsay hello", packages.commands);
   assert.match(result.stdout, /< hello >/);
 });
+
+test("diff prints what the real diff prints", () => {
+  // Each answer was printed by GNU diff once.
+  const cases = [
+    ["a\nb\nc", "a\nb\nx\nc", "2a3\n> x"],
+    ["a\nb\nc", "a\nc", "2d1\n< b"],
+    ["a\nb\nc\nd", "a\nX\nY\nd", "2,3c2,3\n< b\n< c\n---\n> X\n> Y"],
+    ["a\nb", "a\nb", ""],
+    ["a\nb\nc", "z\na\nb\nc\nq\nr", "0a1\n> z\n3a5,6\n> q\n> r"],
+    ["one\ntwo\nthree\nfour\nfive", "one\n2\nthree\nfour\n5\nsix", "2c2\n< two\n---\n> 2\n5c5,6\n< five\n---\n> 5\n> six"],
+  ];
+  for (const [a, b, want] of cases) assert.equal(run(createShell(dir({ home: dir({ sam: dir({ a: file(a), b: file(b) }) }) })), "diff a b", scenarios.integrity.commands).stdout, want);
+});
+
+test("fingerprints are the real ones, and a changed file fails its check", () => {
+  const sh = createShell(dir({ home: dir({ sam: own(dir({ a: file("hello") }), "sam") }) }));
+  const go = (from: typeof sh, line: string) => run(from, line, scenarios.integrity.commands);
+  assert.equal(go(sh, "sha256sum a").stdout, "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03  a");
+  const saved = go(sh, "sha256sum a > list").shell;
+  assert.equal(go(saved, "sha256sum -c list").stdout, "a: OK");
+  assert.match(text(go(go(saved, "echo x >> a").shell, "sha256sum -c list")), /1 computed checksum did NOT match[\s\S]*a: FAILED/);
+});
+
+test("the web server refuses a broken configuration and obeys permissions", () => {
+  const { rescue, forbidden } = scenarios;
+  const sh = createShell(rescue.files(), { ...rescue.options, state: rescue.state?.() });
+  const refused = run(sh, "sudo systemctl start nginx", rescue.commands);
+  assert.match(text(refused), /control process exited with error code/);
+  assert.match(text(run(refused.shell, "journalctl -xeu nginx", rescue.commands)), /invalid number of arguments in "root" directive in \/etc\/nginx\/sites-enabled\/bikes:6/);
+  const locked = createShell(forbidden.files(), { ...forbidden.options, state: forbidden.state?.() });
+  assert.match(text(run(locked, "curl -I localhost", forbidden.commands)), /403 Forbidden/);
+  assert.match(text(run(locked, "curl http://localhost/nothing.html; chmod 755 /var/www/bikes; curl localhost/nothing.html", forbidden.commands)), /404 Not Found/);
+  // Opening the file to everyone does not help while its directory is shut.
+  assert.match(text(run(run(locked, "chmod 777 /var/www/bikes/index.html", forbidden.commands).shell, "curl -I localhost", forbidden.commands)), /403/);
+});
+
+test("find can search by permission, and ls shows the set-user-ID bit", () => {
+  const { hunt } = scenarios;
+  const sh = createShell(hunt.files(), { ...hunt.options, state: hunt.state?.() });
+  assert.match(text(run(sh, "ls -l /usr/bin/passwd", hunt.commands)), /^-rwsr-xr-x/);
+  assert.deepEqual(run(sh, "sudo find / -perm -4000", hunt.commands).stdout.split("\n"), ["/usr/bin/passwd", "/usr/bin/sudo", "/var/tmp/.x"]);
+});

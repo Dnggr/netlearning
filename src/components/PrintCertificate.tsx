@@ -16,7 +16,7 @@ export function PrintCertificate({ did, title, children }: { did: string; title:
         <p className="text-base text-muted">A first name or a nickname is best. It stays on this page. We do not save it or send it.</p>
         <input id={id} value={name} maxLength={40} onChange={(e) => setName(e.target.value)} autoComplete="off" className="mt-2 w-full rounded-lg border-2 border-ink bg-surface px-3 py-2" />
       </div>
-      <div className="certificate max-w-3xl rounded-xl border-4 border-ink bg-surface p-8 text-center sm:p-12">
+      <div className="certificate max-w-3xl overflow-clip rounded-xl border-4 border-ink bg-surface p-8 text-center sm:p-12">
         <div className="cable rounded-full" aria-hidden />
         <p className="mt-8 font-bold tracking-wide text-muted uppercase">This is to say that</p>
         <p className="relative mt-3 min-h-[1.2em] font-display text-5xl font-bold wrap-anywhere">

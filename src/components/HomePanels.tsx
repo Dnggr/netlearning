@@ -171,7 +171,7 @@ export function HomePanels() {
         <h3 className="mt-4 text-3xl">Lab</h3>
         <p className="mt-1">Build a network, break it, and send a ping that tells you why it failed.</p>
         <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 font-bold">
-          <span className="flex gap-1.5" aria-hidden>
+          <span className="flex flex-wrap gap-1.5" aria-hidden>
             {challenges.map((c) => (
               <span key={c.slug} className={`led ${done.includes(`lab/${c.slug}`) ? "led-on" : ""}`} />
             ))}

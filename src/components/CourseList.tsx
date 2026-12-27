@@ -128,7 +128,7 @@ export function CourseList() {
             <h3 className="text-3xl">The lab</h3>
             <p className="mt-2">Build your own network: place devices, cable them, set addresses and send a ping.</p>
             <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 font-bold">
-              <span className="flex gap-1.5" aria-hidden>
+              <span className="flex flex-wrap gap-1.5" aria-hidden>
                 {challenges.map((c) => (
                   <span key={c.slug} className={`led ${done.includes(`lab/${c.slug}`) ? "led-on" : ""}`} />
                 ))}

@@ -27,18 +27,22 @@ const fixes: Record<string, (net: Net) => void> = {
     dev(n, "r2").routes = [{ net: "192.168.1.0", prefix: 24, via: "10.0.0.1" }];
   },
   "wrong-vlan": (n) => void (dev(n, "sw1").vlans!.l2 = 10),
+  "half-a-trunk": (n) => void (dev(n, "sw2").vlans!.l2 = "trunk"),
   "the-trunk": (n) => {
     dev(n, "sw1").vlans!.l3 = "trunk";
     dev(n, "sw2").vlans!.l3 = "trunk";
   },
+  "one-more-door": (n) => void dev(n, "r1").ports.l3.subs!.push({ vlan: 20, ip: "192.168.20.1", prefix: 24 }),
   "router-on-a-stick": (n) => {
     dev(n, "sw1").vlans!.l3 = "trunk";
     dev(n, "r1").ports.l3 = { ip: "", prefix: 24, subs: [{ vlan: 10, ip: "192.168.10.1", prefix: 24 }, { vlan: 20, ip: "192.168.20.1", prefix: 24 }] };
   },
+  "all-the-rest": (n) => void (dev(n, "r1").routes = [{ net: "0.0.0.0", prefix: 0, via: "10.0.0.2" }]),
   "default-route": (n) => {
     dev(n, "r1").routes = [{ net: "0.0.0.0", prefix: 0, via: "10.0.1.2" }];
     dev(n, "r3").routes = [{ net: "0.0.0.0", prefix: 0, via: "10.0.2.1" }];
   },
+  "the-wrong-turn": (n) => void (dev(n, "r1").routes[0].via = "10.0.0.2"),
   "bad-directions": (n) => void (dev(n, "r1").routes[0].via = "10.0.0.2"),
 };
 

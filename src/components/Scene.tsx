@@ -174,6 +174,60 @@ export function PlaceArt({ place, lit, at }: { place: PlaceId; lit: number; at?:
         <path d="M66 200v-12h228v12z" fill="#c9c3dd" />
       </g>
     ),
+    station: () => (
+      <g {...line}>
+        <path d="M70 160V92h112v68z" fill="#b8703f" />
+        <path d="M56 94l70-34 70 34z" fill="#2c5f4a" />
+        <circle cx={126} cy={80} r={9} fill={lit === 1 ? "#ffd35c" : "#f3efe4"} />
+        {panes([[82, 108], [146, 108]], 24, 24)}
+        <path d="M112 160v-36h28v36z" fill="#14233b" />
+        <path d="M48 160h264v14H48z" fill="#7d8797" />
+        <path d="M204 188v-68h72q26 6 32 40v28z" fill="#d43d2a" />
+        {panes([[214, 130], [244, 130]], 22, 20)}
+        <path d="M276 132q14 4 18 20h-18z" fill={lamp} />
+        <path d="M204 166h104" stroke="#f3efe4" strokeWidth={5} />
+        {[224, 256, 288].map((x) => (
+          <circle key={x} cx={x} cy={190} r={9} fill="#14233b" />
+        ))}
+        <path d="M48 200h264" strokeWidth={4} />
+      </g>
+    ),
+    hospital: () => (
+      <g {...line}>
+        <path d="M62 200v-70h236v70z" fill="#b9c6d6" />
+        <path d="M126 200V52h108v148z" fill="#dde6ef" />
+        <path d="M172 64h16v14h14v16h-14v14h-16V94h-14V78h14z" fill="#d43d2a" />
+        {panes([[74, 144], [100, 144], [242, 144], [268, 144], [138, 118], [170, 118], [202, 118], [74, 172], [100, 172], [242, 172], [268, 172]], 18, 18)}
+        <path d="M154 200v-44h52v44zM180 156v44" fill="#33548a" />
+      </g>
+    ),
+    farm: () => (
+      <g {...line}>
+        <path d="M96 200v-82l24-40h80l24 40v82z" fill="#b8352a" />
+        <path d="M86 122l28-50h92l28 50" fill="none" stroke="#f3efe4" strokeWidth={6} />
+        <path d="M134 200v-54h52v54z" fill="#8f2a20" />
+        <path d="m134 146 52 54M186 146l-52 54" stroke="#f3efe4" />
+        {panes([[146, 94], [104, 150], [196, 150]], 24, 22)}
+        <path d="M248 200V90a20 20 0 0 1 40 0v110z" fill="#99a3b2" />
+        <path d="M248 118h40M248 146h40M248 174h40" />
+        <path d="M40 200v-22h46v22M54 200v-28M72 200v-28" fill="none" stroke="#e8a13a" strokeWidth={4} />
+        <ellipse cx={318} cy={190} rx={13} ry={9} fill="#f3efe4" />
+        <path d="M328 186l4-10 5 4-3 8" fill="#f3efe4" />
+      </g>
+    ),
+    rocket: () => (
+      <g {...line}>
+        <path d="M118 200V44h12v156M118 70h12M118 96h12M118 122h12M118 148h12M118 174h12M130 90h36M130 140h30" fill="none" stroke="#e8a13a" strokeWidth={5} />
+        <path d="M160 150l-20 38h24zM212 150l20 38h-24z" fill="#d43d2a" />
+        <path d="M158 188V92q0-46 28-70 28 24 28 70v96z" fill="#f3efe4" />
+        <path d="M166 56q6-20 20-34 14 14 20 34z" fill="#d43d2a" />
+        <circle cx={186} cy={90} r={13} fill={lamp} />
+        <path d="M158 160h56" stroke="#2f5fb3" strokeWidth={7} />
+        <path d="M172 188h28l6 12h-40z" fill="#14233b" />
+        <path d="M250 200v-40h64v40zM246 162q36-34 72 0z" fill="#7d8797" />
+        {panes([[260, 172], [286, 172]], 18, 16)}
+      </g>
+    ),
     zoo: () => (
       <g {...line}>
         <path d="M60 200v-62h84v62z" fill="#3f8a6c" />

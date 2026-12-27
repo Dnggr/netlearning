@@ -16,7 +16,8 @@ export const blank = (kind: Device["kind"], id: string, name: string, x: number,
 const pc = (id: string, name: string, x: number, ip = "", gateway = "") => ({ ...blank("pc", id, name, x, 240), ip, gateway });
 
 // `starter` marks the first few jobs, for someone who has never seen a network.
-export type Challenge = { starter?: true; slug: string; title: string; brief: string; hint: string; from: string; to: string; net: Net };
+// `warmup` marks an easy job with one thing to fix, just before a hard one that uses the same idea.
+export type Challenge = { starter?: true; warmup?: true; slug: string; title: string; brief: string; hint: string; from: string; to: string; net: Net };
 
 // In every challenge the goal is a successful ping from device `from` to device `to`.
 export const challenges: Challenge[] = [
@@ -215,6 +216,29 @@ export const challenges: Challenge[] = [
     },
   },
   {
+    warmup: true,
+    slug: "half-a-trunk",
+    title: "Half a trunk",
+    brief: "Two switches share one cable. It must be a trunk at both ends, so that it can carry VLAN 10. SW1 is set, but SW2 is not. Set the other end.",
+    hint: "Tap SW2. Find the port to SW1, and change it to Trunk. Leave the port to PC2 as it is.",
+    from: "pc1",
+    to: "pc2",
+    net: {
+      seq: 100,
+      devices: [
+        { ...pc("pc1", "PC1", 230, "192.168.10.10"), y: 160 },
+        { ...blank("switch", "sw1", "SW1", 310, 340), vlans: { l1: 10, l2: "trunk" } },
+        { ...blank("switch", "sw2", "SW2", 490, 340), vlans: { l3: 10 } },
+        { ...pc("pc2", "PC2", 570, "192.168.10.20"), y: 160 },
+      ],
+      links: [
+        { id: "l1", a: "pc1", b: "sw1" },
+        { id: "l2", a: "sw1", b: "sw2" },
+        { id: "l3", a: "sw2", b: "pc2" },
+      ],
+    },
+  },
+  {
     slug: "the-trunk",
     title: "The trunk",
     brief: "There are two teams, VLAN 10 and VLAN 20, and each has a PC on both floors. The ports to the PCs are right. But nothing gets from one switch to the other. Get a ping from PC1 to PC3.",
@@ -241,6 +265,29 @@ export const challenges: Challenge[] = [
     },
   },
   {
+    warmup: true,
+    slug: "one-more-door",
+    title: "One more door",
+    brief: "PC1 is in VLAN 10 and PC2 is in VLAN 20. The router has to act as a door for each one. The door for VLAN 10 is there. Add the one for VLAN 20.",
+    hint: 'Tap R1 and press "Add a sub-interface". Pick VLAN 20, and type the address 192.168.20.1. PC2 already uses that as its gateway.',
+    from: "pc1",
+    to: "pc2",
+    net: {
+      seq: 100,
+      devices: [
+        { ...pc("pc1", "PC1", 220, "192.168.10.10", "192.168.10.1"), y: 360 },
+        { ...pc("pc2", "PC2", 580, "192.168.20.10", "192.168.20.1"), y: 360 },
+        { ...blank("switch", "sw1", "SW1", 400, 280), vlans: { l1: 10, l2: 20, l3: "trunk" } },
+        { ...blank("router", "r1", "R1", 400, 130), ports: { l3: { ip: "", prefix: 24, subs: [{ vlan: 10, ip: "192.168.10.1", prefix: 24 }] } } },
+      ],
+      links: [
+        { id: "l1", a: "pc1", b: "sw1" },
+        { id: "l2", a: "sw1", b: "pc2" },
+        { id: "l3", a: "sw1", b: "r1" },
+      ],
+    },
+  },
+  {
     slug: "router-on-a-stick",
     title: "Router on a stick",
     brief: "PC1 is in VLAN 10 and PC2 is in VLAN 20. To get from one to the other, a message must go through the router. But R1 has just one cable, and no one has set it up. Get a ping from PC1 to PC2.",
@@ -259,6 +306,33 @@ export const challenges: Challenge[] = [
         { id: "l1", a: "pc1", b: "sw1" },
         { id: "l2", a: "sw1", b: "pc2" },
         { id: "l3", a: "sw1", b: "r1" },
+      ],
+    },
+  },
+  {
+    warmup: true,
+    slug: "all-the-rest",
+    title: "All the rest",
+    brief: "R1 has just one way out, and that is R2. So it does not need a long list. It needs one route that says: send all the rest to R2. R2 is set up and ready.",
+    hint: "Tap R1 and add a route. To network 0.0.0.0, with the mask 0.0.0.0. That fits every address there is. The next hop is R2, and that is 10.0.0.2.",
+    from: "pc1",
+    to: "pc2",
+    net: {
+      seq: 100,
+      devices: [
+        { ...pc("pc1", "PC1", 210, "192.168.1.10", "192.168.1.1"), y: 340 },
+        { ...blank("router", "r1", "R1", 280, 170), ports: { l1: { ip: "192.168.1.1", prefix: 24 }, l2: { ip: "10.0.0.1", prefix: 24 } } },
+        {
+          ...blank("router", "r2", "R2", 520, 170),
+          ports: { l2: { ip: "10.0.0.2", prefix: 24 }, l3: { ip: "192.168.2.1", prefix: 24 } },
+          routes: [{ net: "192.168.1.0", prefix: 24, via: "10.0.0.1" }],
+        },
+        { ...pc("pc2", "PC2", 590, "192.168.2.10", "192.168.2.1"), y: 340 },
+      ],
+      links: [
+        { id: "l1", a: "pc1", b: "r1" },
+        { id: "l2", a: "r1", b: "r2" },
+        { id: "l3", a: "r2", b: "pc2" },
       ],
     },
   },
@@ -290,6 +364,39 @@ export const challenges: Challenge[] = [
         { id: "l2", a: "r1", b: "r2" },
         { id: "l3", a: "r2", b: "r3" },
         { id: "l4", a: "r3", b: "pc2" },
+      ],
+    },
+  },
+  {
+    warmup: true,
+    slug: "the-wrong-turn",
+    title: "The wrong turn",
+    brief: "PC2 is behind R2. But R1 sends the message to R3, and that is a dead end! Send a ping and see it take the wrong turn. Then tell R1 the right way.",
+    hint: "Tap R1 and find its route. The next hop is 10.0.9.2, and that is R3. Change it to the address of R2, which is 10.0.0.2.",
+    from: "pc1",
+    to: "pc2",
+    net: {
+      seq: 100,
+      devices: [
+        pc("pc1", "PC1", 130, "192.168.1.10", "192.168.1.1"),
+        {
+          ...blank("router", "r1", "R1", 290, 240),
+          ports: { l1: { ip: "192.168.1.1", prefix: 24 }, l2: { ip: "10.0.0.1", prefix: 24 }, l3: { ip: "10.0.9.1", prefix: 24 } },
+          routes: [{ net: "192.168.2.0", prefix: 24, via: "10.0.9.2" }],
+        },
+        {
+          ...blank("router", "r2", "R2", 480, 150),
+          ports: { l2: { ip: "10.0.0.2", prefix: 24 }, l4: { ip: "192.168.2.1", prefix: 24 } },
+          routes: [{ net: "192.168.1.0", prefix: 24, via: "10.0.0.1" }],
+        },
+        { ...blank("router", "r3", "R3", 480, 360), ports: { l3: { ip: "10.0.9.2", prefix: 24 } } },
+        { ...pc("pc2", "PC2", 670, "192.168.2.10", "192.168.2.1"), y: 150 },
+      ],
+      links: [
+        { id: "l1", a: "pc1", b: "r1" },
+        { id: "l2", a: "r1", b: "r2" },
+        { id: "l3", a: "r1", b: "r3" },
+        { id: "l4", a: "r2", b: "pc2" },
       ],
     },
   },

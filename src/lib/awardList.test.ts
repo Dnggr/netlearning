@@ -6,7 +6,7 @@ const course = [
   { slug: "security-basics", lessons: [{ slug: "a" }, { slug: "b" }] },
   { slug: "other", lessons: [{ slug: "c" }, { slug: "d" }] },
 ];
-const names = (done: string[], quiz: Record<string, number> = {}) => earnedAwards({ done, quiz, again: {} }, course, [{ slug: "one" }, { slug: "two", starter: true }]).map((a) => a.name);
+const names = (done: string[], quiz: Record<string, number> = {}) => earnedAwards({ done, quiz, again: {} }, course, [{ slug: "one" }, { slug: "two", starter: true }, { slug: "three", warmup: true }]).map((a) => a.name);
 
 test("nothing done earns nothing", () => {
   assert.deepEqual(names([]), []);

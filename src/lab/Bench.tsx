@@ -319,7 +319,13 @@ export function Bench({ challenge, job, number, lesson, next }: Props) {
                       const vlan = end.vlans?.[link.id] ?? 1;
                       // What this end of the cable is set to: a router address, or a switch port's VLAN.
                       const label =
-                        end.kind === "router" ? port?.ip || (port?.subs?.length ? `${port.subs.length} sub-interfaces` : "") : end.kind === "switch" && vlan !== 1 ? (vlan === "trunk" ? "trunk" : `VLAN ${vlan}`) : "";
+                        end.kind === "router"
+                          ? port?.ip || (port?.subs?.length ? `${port.subs.length} sub-interface${port.subs.length === 1 ? "" : "s"}` : "")
+                          : end.kind === "switch" && vlan !== 1
+                            ? vlan === "trunk"
+                              ? "trunk"
+                              : `VLAN ${vlan}`
+                            : "";
                       const reach = Math.min(0.45, (end.kind === "router" ? 80 : 62) / Math.hypot(other.x - end.x, other.y - end.y));
                       return (
                         label && (

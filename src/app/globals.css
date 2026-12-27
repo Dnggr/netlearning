@@ -708,6 +708,10 @@ body:has(.lab-room) footer { margin-top: 0; }
 .lab-bench[data-place="school"] { --tint: #c9693f; }
 .lab-bench[data-place="bakery"] { --tint: #d6a35c; }
 .lab-bench[data-place="library"] { --tint: #8a7fb0; }
+.lab-bench[data-place="station"] { --tint: #b8703f; }
+.lab-bench[data-place="hospital"] { --tint: #6b9cc4; }
+.lab-bench[data-place="farm"] { --tint: #b8352a; }
+.lab-bench[data-place="rocket"] { --tint: #5f6fc0; }
 .lab-bench[data-place="zoo"] { --tint: #3f8a6c; }
 .lab-glow { transition: fill 900ms; }
 .lab-light { transition: opacity 1.4s; }

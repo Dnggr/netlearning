@@ -28,7 +28,7 @@ export function Lab({ lessons }: { lessons: Record<string, string> }) {
 
 const groups = [
   { title: "Start here", about: "Never seen a network? Do these five first. They take a few minutes each.", jobs: challenges.filter((c) => c.starter) },
-  { title: "City repairs", about: "Bigger places and harder faults. The same skills are used by people who do this for a job.", jobs: challenges.filter((c) => !c.starter) },
+  { title: "City repairs", about: "Bigger places and harder faults. People who do this for a job use the same skills. A warm-up comes before each of the hard ones.", jobs: challenges.filter((c) => !c.starter) },
 ];
 
 // A wall of screens, one for each place. A screen is dark until the network there works.
@@ -103,6 +103,7 @@ function ControlRoom({ solved, back }: { solved: (slug: string) => boolean; back
                       <span className="lab-label">
                         <span className="block text-base">
                           {job.where}: {on ? "online" : "no network"}
+                          {c.warmup ? ", a warm-up" : ""}
                         </span>
                         <strong className="block font-display text-2xl leading-tight">
                           {challenges.indexOf(c) + 1}. {c.title}

@@ -58,6 +58,12 @@ export function ProgressPanel() {
         </div>
       </section>
 
+      <p>
+        <Link href="/finale" className="font-bold underline underline-offset-4">
+          {lessonsDone >= total ? "Light up the city and print your certificate" : "See what happens when every lesson is done"}
+        </Link>
+      </p>
+
       <section>
         <h2 className="text-3xl">Awards</h2>
         <p className="mt-2 text-muted">

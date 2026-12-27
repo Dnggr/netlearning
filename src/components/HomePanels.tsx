@@ -13,8 +13,8 @@ export function ContinueButton() {
   const { started, next } = useNextLesson();
   if (!next)
     return (
-      <Link className="btn text-xl" href="/lab">
-        Every lesson done. Open the lab
+      <Link className="btn text-xl whitespace-normal" href="/finale">
+        Every lesson done! Light up the city
       </Link>
     );
   return (

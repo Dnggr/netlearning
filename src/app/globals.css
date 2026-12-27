@@ -1139,6 +1139,32 @@ body:has(.today-scene) footer {
   .den-work { display: none; }
 }
 
+/* The end of the whole course: the city at night, waiting for the big switch. It is always night here. */
+.scene.finale {
+  --pen: #eef3f7;
+  --robot: #1c2f4d;
+  background: linear-gradient(#060c1c, #142a52 70%, #274a7d) #142a52;
+}
+.finale .scene-stars { display: block; opacity: 1; }
+.scene.finale .scene-orb { top: 6%; background: #eef3f7; box-shadow: 0 0 60px 20px rgb(238 243 247 / 0.2); }
+.finale-city { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem 0; margin-top: 2.5rem; padding-bottom: 1.5rem; }
+@media (min-width: 40rem) { .finale-city { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 64rem) { .finale-city { grid-template-columns: repeat(6, 1fr); } }
+.finale-city > svg { display: block; width: 100%; border-bottom: 5px solid #0b1526; filter: brightness(0.5) saturate(0.6); transition: filter 700ms, background-color 700ms; }
+.finale-city .finale-on { filter: none; background: radial-gradient(ellipse at 50% 100%, rgb(255 211 92 / 0.42), transparent 70%); }
+.firework { position: absolute; }
+.firework i { position: absolute; width: 5px; height: 16px; border-radius: 3px; background: currentColor; opacity: 0; animation: firework 1.5s ease-out var(--wait) 3; }
+@keyframes firework {
+  0% { opacity: 1; transform: rotate(var(--turn)) translateY(0) scale(0.4); }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--turn)) translateY(-6.5rem) scale(1); }
+}
+
+/* Paper has no menu to tap, on any page. */
+@media print {
+  .site-tabs { display: none; }
+}
+
 /* Printing the Explorer certificate: the certificate and nothing else. */
 @media print {
   /* Paper is white, so every theme prints in the light colours. */
@@ -1154,8 +1180,9 @@ body:has(.today-scene) footer {
   body:has(.certificate, .print-pack) :is(.site-header, footer) {
     display: none;
   }
+  html:has(.certificate, .print-pack),
   body:has(.certificate, .print-pack) {
-    background: none;
+    background: #ffffff;
   }
   .certificate,
   .answer {

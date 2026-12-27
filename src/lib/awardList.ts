@@ -1,4 +1,5 @@
 import { DETECTIVE_CASES, isDetective, isExplorer, PASS } from "./awards.ts";
+import { FINALE } from "./finale.ts";
 import type { Progress } from "./progress";
 
 const HANDS_ON = 6;
@@ -24,7 +25,7 @@ export const awards: (Award & { earned: (facts: Facts) => boolean })[] = [
   { name: "Case closer", how: `Solve ${DETECTIVE_CASES} Case files.`, color: "blue", earned: (f) => isDetective(f.progress) },
   { name: "Hands on", how: `Do ${HANDS_ON} activities away from the screen.`, color: "green", earned: (f) => f.progress.done.filter((id) => id.startsWith("activity/")).length >= HANDS_ON },
   { name: "Under pressure", how: `Score ${PASS}% or more in the timed test.`, color: "brown", earned: (f) => f.progress.quiz.exam >= PASS },
-  { name: "The whole course", how: "Finish every lesson.", color: "brown", earned: (f) => f.lessons >= f.total },
+  { name: "The whole course", how: "Finish every lesson.", color: "brown", earned: (f) => f.progress.done.includes(FINALE) || f.lessons >= f.total },
 ];
 
 export function earnedAwards(progress: Progress, course: Module[], labs: Lab[]): Award[] {

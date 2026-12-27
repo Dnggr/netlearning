@@ -2,7 +2,7 @@
 // Plays the Explorers games: each puzzle must have an answer, and the numbers must match the lessons.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canRescue, freeBlocks, removeFile, saveFile, startDisk, toyHash, clashes, FLAT_PAIRS, PICTURE, playFilm, QR_CORNERS, QR_SPARE, rowsRight, scanCode, aiSays, aiTests, type AiLesson, lessonsForAi, BUDGET, COINS, WORDS, attacks, bestCuts, cost, flood, holds, howLong, lag, notes, orders, parts, planCost, planScore, seconds, shields, shift, shortest, slice, trips, type ShieldId } from "./explorer.ts";
+import { lockers, NOTE_WORDS, openLocker, robotDoes, canRescue, freeBlocks, removeFile, saveFile, startDisk, toyHash, clashes, FLAT_PAIRS, PICTURE, playFilm, QR_CORNERS, QR_SPARE, rowsRight, scanCode, aiSays, aiTests, type AiLesson, lessonsForAi, BUDGET, COINS, WORDS, attacks, bestCuts, cost, flood, holds, howLong, lag, notes, orders, parts, planCost, planScore, seconds, shields, shift, shortest, slice, trips, type ShieldId } from "./explorer.ts";
 
 test("secret notes: only one key turns each note back into words", () => {
   assert.equal(shift("CAT", 3), "FDW");
@@ -130,4 +130,16 @@ test("deleted files stay until new ones are written on top", () => {
   assert.equal(canRescue(disk, "cat photo"), 0);
   assert.equal(canRescue(disk, "story"), 2);
   assert.equal(saveFile(disk, "more", 1), disk);
+});
+
+test("the robot: words on the note can be orders, words in a box can not", () => {
+  assert.deepEqual(NOTE_WORDS.map((w) => robotDoes(w, false).length), [1, 2, 2]);
+  assert.deepEqual(NOTE_WORDS.map((w) => robotDoes(w, true).length), [1, 1, 1]);
+  assert.deepEqual(robotDoes(NOTE_WORDS[2], false), ["I give them a bun.", "I open the till."]);
+});
+
+test("lockers: all open until the site asks whose they are", () => {
+  const numbers = Object.keys(lockers).map(Number);
+  assert.ok(numbers.every((n) => openLocker(n, "Mia", false)));
+  assert.deepEqual(numbers.filter((n) => openLocker(n, "Mia", true)), [12]);
 });

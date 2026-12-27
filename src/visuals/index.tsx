@@ -232,6 +232,14 @@ const visuals: Record<VisualKey, ComponentType> = {
   "report-sort": dynamic(() => import("./security2").then((m) => m.ReportSort)),
   "patch-first": dynamic(() => import("./security2").then((m) => m.PatchFirst)),
   "kid-who-runs": dynamic(() => import("./explorerGames").then((m) => m.KidWhoRuns)),
+  "kid-form-sort": dynamic(() => import("./explorerWeb").then((m) => m.KidFormSort)),
+  "kid-robot-note": dynamic(() => import("./explorerWeb").then((m) => m.RobotNote)),
+  "kid-wall-sort": dynamic(() => import("./explorerWeb").then((m) => m.KidWallSort)),
+  "kid-lockers": dynamic(() => import("./explorerWeb").then((m) => m.Lockers)),
+  "kid-ticket-sort": dynamic(() => import("./explorerWeb").then((m) => m.KidTicketSort)),
+  "kid-find-slip": dynamic(() => import("./explorerWeb").then((m) => m.KidFindSlip)),
+  "kid-spare-sort": dynamic(() => import("./explorerWeb").then((m) => m.KidSpareSort)),
+  "kid-bell-sort": dynamic(() => import("./explorerWeb").then((m) => m.KidBellSort)),
 };
 
 export function Visual({ name }: { name: VisualKey }) {

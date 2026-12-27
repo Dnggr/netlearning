@@ -242,4 +242,13 @@ export const plain: Record<string, string> = {
   "explorer-behind/robots-or-people": "A bot is a program that does a job over and over. If it is too fast and never stops, it may be a bot.",
   "explorer-behind/traps-for-thieves": "Defenders leave out something fake that looks good. If someone touches it, they know that a thief is there.",
   "explorer-behind/who-runs-the-internet": "No one owns the internet. Lots of groups agree on the rules, and you rent a site name year by year.",
+
+  "explorer-websites/do-not-trust-the-form": "What your tablet sends can be changed on your tablet. So the server must check it with its own book.",
+  "explorer-websites/words-that-give-orders": "If a site mixes your words with its own orders, your words can turn into orders. Put them in a box, and they stay words.",
+  "explorer-websites/the-wall-that-came-alive": "A sneak can hide a tiny program in a comment. A good site makes the words safe, so that no browser will run them.",
+  "explorer-websites/is-this-yours": "To log in shows who you are. But for each page, the site must also ask if it is yours.",
+  "explorer-websites/the-coat-ticket": "When you log in, the site gives you a ticket. Who holds the ticket can be you. So log out to tear it up.",
+  "explorer-websites/the-server-that-will-not-wake": "Do not guess. Read the log, make a copy, mend one thing and test. Often it is just one tiny slip.",
+  "explorer-websites/the-spare-key": "A thief may leave a way to come back. Know what is normal, and hunt for what is not.",
+  "explorer-websites/which-bell-first": "When lots of bells ring, sort them first. Run to the one that is odd, big and still going on.",
 };

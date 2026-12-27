@@ -651,7 +651,8 @@ html.theme-change::view-transition-new(root) {
 @keyframes award { from { transform: translateY(-9rem) rotate(-3deg); } }
 
 /* The lab. First the control room: a wall of screens, dark until the network of that place works. */
-.scene.lab-room {
+/* Indoors, so it stays dark at every hour: :root lifts it above the skies that [data-sky] sets on .scene. */
+:root .scene.lab-room {
   --pen: #eef3f7;
   --robot: #1c2f4d;
   margin-bottom: -2.5rem;

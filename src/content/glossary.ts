@@ -505,6 +505,9 @@ const junior: Raw[] = [
   ["Wi-Fi", "A way to join a network with radio waves, so you do not need a cable."],
   ["Worm", "A bad program that moves from computer to computer by itself. No one has to tap a thing."],
   ["Write", "To change a file, or to wipe it."],
+  ["Injection", "A trick where the words you type turn into an order for a web site."],
+  ["Session", "The time from when you log in to when you log out. Your browser holds a ticket for it."],
+  ["False alarm", "A bell that rings when all is well."],
 ];
 
 const build = (track: TrackId, list: Raw[]): Entry[] => list.map(([term, means, also, local]) => ({ term, means, track, also, local }));

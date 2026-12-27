@@ -8,10 +8,13 @@ import { DETECTIVE_CASES, isDetective } from "@/lib/awards";
 import { solveCase, useNow, useProgress } from "@/lib/progress";
 import { useHash } from "@/lib/hash";
 import { due } from "@/lib/review";
+import { play } from "@/lib/sound";
 import { rich } from "@/lib/rich";
 import { Burst } from "./Burst";
 import { CaseRoom, EvidenceBoard } from "./CaseRoom";
 
+// How many cases each group shows until you ask for all of them.
+const FEW = 6;
 const FIX_HINT = "Look for the one that ends the trouble for good, and does no harm to anyone.";
 
 // A question with several goes: a wrong pick says why it is wrong and stays marked.
@@ -37,6 +40,7 @@ function Pick({ title, choices, answer, hint, onWrong, onRight }: { title: strin
               disabled={used || out || right}
               onClick={() => {
                 setTried([...tried, i]);
+                play(i === answer ? "right" : "wrong");
                 if (i === answer) onRight();
                 else onWrong();
               }}
@@ -81,10 +85,16 @@ function OpenCase({ item, scene, hint, lesson, next, onNext, onClose }: { item: 
   const list = useRef<HTMLUListElement>(null);
   // A thing tapped in the room: what it tells you is in the list below, which may be out of sight.
   const look = (i: number) => {
-    if (!seen.includes(i)) setSeen([...seen, i]);
+    if (!seen.includes(i)) {
+      setSeen([...seen, i]);
+      play("tap");
+    }
     requestAnimationFrame(() => list.current?.children[i]?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
   };
-  useEffect(() => heading.current?.focus(), []);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    heading.current?.focus({ preventScroll: true });
+  }, []);
 
   return (
     <article>
@@ -104,7 +114,14 @@ function OpenCase({ item, scene, hint, lesson, next, onNext, onClose }: { item: 
         <ul ref={list} className="mt-3 grid gap-2 sm:grid-cols-2">
           {item.clues.map((clue, i) => (
             <li key={clue.look} className="rounded-lg border-2 border-ink bg-panel">
-              <button className="flex w-full cursor-pointer items-start gap-3 px-4 py-3 text-left font-bold disabled:cursor-default" disabled={seen.includes(i)} onClick={() => setSeen([...seen, i])}>
+              <button
+                className="flex w-full cursor-pointer items-start gap-3 px-4 py-3 text-left font-bold disabled:cursor-default"
+                disabled={seen.includes(i)}
+                onClick={() => {
+                  setSeen([...seen, i]);
+                  play("tap");
+                }}
+              >
                 <span className={`grid h-7 w-7 flex-none place-items-center rounded-full border-2 border-ink ${seen.includes(i) ? "bg-pair-green text-on-green" : "bg-surface"}`} aria-hidden>
                   {i + 1}
                 </span>
@@ -171,6 +188,10 @@ function OpenCase({ item, scene, hint, lesson, next, onNext, onClose }: { item: 
   );
 }
 
+const setOpen = (slug: string) => {
+  location.hash = slug;
+};
+
 type Hint = [clue: number, think: string];
 
 // `lessons` gives the title of each lesson a case points at.
@@ -180,12 +201,17 @@ export function CaseFiles({ cases, scenes, hints, lessons }: { cases: Case[]; sc
   const now = useNow();
   const back = due(again, now).flatMap((slug) => cases.find((c) => c.slug === slug) ?? []);
   const later = Object.keys(again).length - back.length;
-  // A link such as /cases#slow-saturday opens that case.
+  // The address says which case is open, so a link such as /cases#slow-saturday works, and so does the Back button.
   const hash = useHash();
-  // Undefined until something is opened or shut here. Until then the address decides.
-  const [picked, setOpen] = useState<string | null>();
-  const open = picked === undefined ? hash : picked;
-  const item = cases.find((c) => c.slug === open);
+  const item = cases.find((c) => c.slug === hash);
+  const [all, setAll] = useState<string[]>([]);
+  const title = useRef<HTMLHeadingElement>(null);
+  // Back from a case: start at the top of the list again.
+  useEffect(() => {
+    if (hash !== "all") return;
+    window.scrollTo(0, 0);
+    title.current?.focus({ preventScroll: true });
+  }, [hash]);
   const solved = cases.filter((c) => done.includes(`case/${c.slug}`)).length;
 
   // Any case not solved yet, but the harder ones only once the others are done.
@@ -201,12 +227,14 @@ export function CaseFiles({ cases, scenes, hints, lessons }: { cases: Case[]; sc
     const shown = areas.flatMap((area) => inArea(cases, area.id));
     const at = shown.indexOf(item);
     const next = [...shown.slice(at + 1), ...shown.slice(0, at)].find((c) => !done.includes(`case/${c.slug}`));
-    return <OpenCase key={item.slug} item={item} scene={scenes[item.slug]} hint={hints[item.slug]} lesson={lessons[item.lesson]} next={next} onNext={() => next && setOpen(next.slug)} onClose={() => setOpen(null)} />;
+    return <OpenCase key={item.slug} item={item} scene={scenes[item.slug]} hint={hints[item.slug]} lesson={lessons[item.lesson]} next={next} onNext={() => next && setOpen(next.slug)} onClose={() => setOpen("all")} />;
   }
   return (
     <>
       <EvidenceBoard solved={areas.flatMap((area) => inArea(cases, area.id)).map((c) => done.includes(`case/${c.slug}`))}>
-        <h1 className="text-4xl sm:text-5xl">Case files</h1>
+        <h1 ref={title} tabIndex={-1} className="text-4xl sm:text-5xl">
+          Case files
+        </h1>
         <p className="mt-3 text-xl">Something is wrong, and they need a detective. Go in, find the clues, and work out what is going on. You will use what you learned in the Explorers missions.</p>
         <p className="mt-4 text-xl font-bold">
           {solved} of {cases.length} solved
@@ -241,31 +269,43 @@ export function CaseFiles({ cases, scenes, hints, lessons }: { cases: Case[]; sc
           {later} {later === 1 ? "case" : "cases"} will come back in a few days for another look.
         </p>
       )}
-      {areas.map((area) => (
-        <section key={area.id} className="mb-12">
-          <h2 className="mb-4 text-3xl">{area.title}</h2>
-          <ul className="grid gap-5 sm:grid-cols-2">
-            {inArea(cases, area.id).map((c, i) => {
-              const closed = done.includes(`case/${c.slug}`);
-              return (
-                <li key={c.slug} className="card flex flex-col items-start p-5">
-                  <p className="flex items-center gap-2 text-base text-muted">
-                    <span className={`led ${closed ? "led-on" : ""}`} aria-hidden />
-                    Case {i + 1}
-                    {closed && ", solved"}
-                    {c.hard && <span className="rounded border-2 border-line px-2 font-bold text-ink">Harder</span>}
-                  </p>
-                  <h3 className="mt-1 text-2xl">{c.title}</h3>
-                  <p className="mt-2 mb-4">{c.story}</p>
-                  <button className="btn mt-auto" onClick={() => setOpen(c.slug)} aria-label={`Open the case: ${c.title}`}>
-                    {closed ? "Open it again" : "Open the case"}
+      {areas.map((area) => {
+        const group = inArea(cases, area.id).map((c, i) => ({ c, number: i + 1, closed: done.includes(`case/${c.slug}`) }));
+        const closed = group.filter((g) => g.closed).length;
+        const open = all.includes(area.id);
+        // The next few to solve. Once they are nearly all solved, solved ones fill the gaps.
+        const next = [...group.filter((g) => !g.closed), ...group.filter((g) => g.closed)].slice(0, FEW);
+        return (
+          <section key={area.id} className="mb-14">
+            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+              <h2 className="text-3xl">{area.title}</h2>
+              <p className="font-bold">
+                {closed} of {group.length} solved
+              </p>
+            </div>
+            <ul className="mt-6 grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+              {(open ? group : next).map(({ c, number, closed }) => (
+                <li key={c.slug} className="folder" data-area={c.area}>
+                  <button className="folder-card" onClick={() => setOpen(c.slug)} aria-label={`Open the case: ${c.title}${closed ? ", solved" : ""}${c.hard ? ", harder" : ""}`}>
+                    <span className="folder-tab">Case {number}</span>
+                    <span className="block font-display text-2xl leading-tight font-bold">{c.title}</span>
+                    <span className="mt-2 line-clamp-2">{c.story}</span>
+                    {(closed || c.hard) && (
+                      <span className="mt-auto flex gap-2 pt-3">
+                        {c.hard && <span className="chip">Harder</span>}
+                        {closed && <span className="folder-stamp">Solved</span>}
+                      </span>
+                    )}
                   </button>
                 </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
+              ))}
+            </ul>
+            <button className="btn btn-quiet mt-6 whitespace-normal" aria-expanded={open} onClick={() => setAll(open ? all.filter((id) => id !== area.id) : [...all, area.id])}>
+              {open ? "Show fewer" : `Show all ${group.length} ${area.title.toLowerCase()}`}
+            </button>
+          </section>
+        );
+      })}
     </>
   );
 }

@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Atkinson_Hyperlegible, Bricolage_Grotesque, JetBrains_Mono } from "next/font/google";
 import { CourseProvider } from "@/components/Course";
 import { Logo } from "@/components/Logo";
-import { Nav } from "@/components/Nav";
+import { AwardToast } from "@/components/AwardToast";
+import { Nav, TabBar } from "@/components/Nav";
 import { TodayBar } from "@/components/TodayBar";
 import { outline } from "@/content";
 import { tracks } from "@/content/tracks";
@@ -53,15 +54,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-full flex flex-col">
-        <a href="#main" className="skip-link">
-          Skip to the content
-        </a>
         <CourseProvider outline={outline}>
           <Nav />
           <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none sm:px-5 sm:py-10">
             {children}
           </main>
           <TodayBar />
+          <AwardToast />
+          <TabBar />
         </CourseProvider>
         <footer className="mt-10 border-t-2 border-ink bg-surface">
           <div className="flex h-1.5" aria-hidden>

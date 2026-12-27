@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { kindOf } from "@/content/tracks";
 import { useProgress } from "@/lib/progress";
 import { useCourse } from "./Course";
 
@@ -8,6 +9,7 @@ export function ModuleStart({ slug }: { slug: string }) {
   const { done, quiz } = useProgress();
   const mod = useCourse().find((m) => m.slug === slug);
   if (!mod) return null;
+  const kind = kindOf(slug);
   const finished = (lesson: { slug: string }) => done.includes(`${slug}/${lesson.slug}`);
   const open = mod.lessons.find((lesson) => !finished(lesson));
   if (open)
@@ -18,7 +20,7 @@ export function ModuleStart({ slug }: { slug: string }) {
     );
   return (
     <Link className="btn whitespace-normal" href={`/learn/${slug}/quiz`} transitionTypes={["nav-forward"]}>
-      {quiz[slug] >= 70 ? "Module passed. Take the quiz again" : "Lessons done. Take the module quiz"}
+      {quiz[slug] >= 70 ? `${kind === "mission" ? "Mission" : "Module"} passed. Take the quiz again` : `Lessons done. Take the ${kind} quiz`}
     </Link>
   );
 }

@@ -68,35 +68,36 @@ export default async function ModulePage({ params }: PageProps<"/learn/[module]"
             <ModuleStart slug={slug} />
           </div>
         </LessonScene>
-        <div className="max-w-3xl">
-          <div className="rise mt-6 rounded-xl border-2 border-ink bg-surface px-5 py-4 shadow-[5px_5px_0_var(--track)]" style={{ animationDelay: "240ms" }}>
-            <p className="text-sm font-bold tracking-wide text-muted uppercase">What you need first</p>
+        <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr]">
+          <div className="rounded-xl border-2 border-ink bg-surface px-5 py-4 shadow-[5px_5px_0_var(--track)] lg:col-start-2">
+            <h2 className="font-sans text-base font-bold tracking-normal">What you need first</h2>
             <p className="mt-1">{needs(slug)}</p>
           </div>
 
-          <h2 className="mt-12 mb-4 text-3xl">Lessons</h2>
-          <LessonList slug={slug} times />
+          <section className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
+            <h2 className="mb-4 text-3xl">Lessons</h2>
+            <LessonList slug={slug} times />
+            {after && track && (
+              <Link className="card mt-10 block p-4" href={`/learn/${after.slug}`} transitionTypes={["nav-forward"]}>
+                <span className="block text-sm font-bold text-muted">Next in {track.name}</span>
+                <span className="block font-bold">
+                  {after.label}: {after.title}
+                </span>
+              </Link>
+            )}
+          </section>
 
-          <section className="mt-12 rounded-xl border-2 border-ink bg-surface p-5 shadow-[5px_5px_0_var(--color-pair-green)]">
-            <h2 className="mb-3 text-3xl">Tips worth keeping</h2>
+          <section className="rounded-xl border-2 border-ink bg-surface p-5 shadow-[5px_5px_0_var(--color-pair-green)] lg:col-start-2">
+            <h2 className="mb-3 text-2xl">Tips worth keeping</h2>
             <ul className="space-y-2">
               {mod.tips.map((tip) => (
                 <li key={tip} className="flex gap-3">
                   <span className="led led-on mt-2 flex-none" aria-hidden />
-                  <span>{rich(tip)}</span>
+                  <span className="min-w-0">{rich(tip)}</span>
                 </li>
               ))}
             </ul>
           </section>
-
-          {after && track && (
-            <Link className="card mt-10 block p-4" href={`/learn/${after.slug}`} transitionTypes={["nav-forward"]}>
-              <span className="block text-sm font-bold text-muted">Next in {track.name}</span>
-              <span className="block font-bold">
-                {after.label}: {after.title}
-              </span>
-            </Link>
-          )}
         </div>
       </div>
     </PageTransition>

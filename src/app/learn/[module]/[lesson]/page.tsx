@@ -12,7 +12,7 @@ import { Term } from "@/components/Term";
 import { easierThan, getModule, levelOf, minutes, numberOf, ready, summarise } from "@/content";
 import { anchor, define } from "@/content/glossary";
 import { story } from "@/content/story";
-import { labelOf, trackOf } from "@/content/tracks";
+import { kindOf, labelOf, trackOf } from "@/content/tracks";
 import type { Block, TrackId } from "@/content/types";
 import { rich } from "@/lib/rich";
 import { SITE } from "@/lib/site";
@@ -190,11 +190,11 @@ export default async function LessonPage({ params }: PageProps<"/learn/[module]/
           <summary className="cursor-pointer px-4 py-2 font-bold">
             {mod.title}: lesson {index + 1} of {mod.lessons.length}
           </summary>
-          <nav aria-label="Lessons in this module" className="px-4 pb-3 pl-6 text-base">
+          <nav aria-label={`Lessons in this ${kindOf(slug)}`} className="px-4 pb-3 pl-6 text-base">
             <LessonList slug={slug} current={lessonSlug} />
           </nav>
         </details>
-        <nav aria-label="Lessons in this module" className="hidden max-h-[calc(100vh-6rem)] overflow-y-auto pl-2 text-base md:sticky md:top-20 md:block md:self-start">
+        <nav aria-label={`Lessons in this ${kindOf(slug)}`} className="hidden max-h-[calc(100vh-6rem)] overflow-y-auto pl-2 text-base md:sticky md:top-20 md:block md:self-start">
           <Link href={`/learn/${slug}`} transitionTypes={["nav-back"]} className="mb-3 block font-display text-xl font-bold">
             {mod.title}
           </Link>
@@ -247,7 +247,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[module]/
               question={lesson.check}
               place={mission?.place}
               ending={tale?.[1]}
-              next={next ? { href: `/learn/${slug}/${next.slug}`, label: `Next: ${next.title}` } : { href: `/learn/${slug}/quiz`, label: mission ? "Take the mission quiz" : "Take the module quiz" }}
+              next={next ? { href: `/learn/${slug}/${next.slug}`, label: `Next: ${next.title}` } : { href: `/learn/${slug}/quiz`, label: `Take the ${kindOf(slug)} quiz` }}
             />
           </section>
 
@@ -268,7 +268,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[module]/
             </Link>
             <Link className="card bg-ink p-4 text-on-ink sm:text-right" href={next ? `/learn/${slug}/${next.slug}` : `/learn/${slug}/quiz`} transitionTypes={["nav-forward"]}>
               <span className="block text-sm font-bold opacity-80">{next ? "Next lesson" : "You have finished the lessons"}</span>
-              <span className="block font-bold">{next ? next.title : "Take the module quiz"}</span>
+              <span className="block font-bold">{next ? next.title : `Take the ${kindOf(slug)} quiz`}</span>
             </Link>
           </nav>
         </article>

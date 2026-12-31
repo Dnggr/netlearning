@@ -65,7 +65,7 @@ const Addresses = ({ hosts }: { hosts: string[] }) => (
 const say: Record<string, (x: string, y: string) => string> = {
   http: () => "Turn HTTP on.",
   dns: (name, ip) => `Turn DNS on. Add an A record: name ${name}, address ${ip}.`,
-  dhcp: (gateway, start) => `Turn DHCP on. Save a pool with default gateway ${gateway} and start address ${start}, and the mask of that network.`,
+  dhcp: (gateway, start) => `Turn DHCP on. Save a pool with default gateway ${gateway} and start address ${start}, and the mask of that network. If this server also does DNS, put its own address as the DNS server.`,
 };
 
 export default async function PacketJobPage({ params }: PageProps<"/packet-tracer/[slug]">) {
@@ -148,6 +148,12 @@ export default async function PacketJobPage({ params }: PageProps<"/packet-trace
           </p>
           <Table caption="Cables" head={["From", "Port", "To", "Port "]} rows={linksOf(job).map((l) => [l.a, port(l.a, l.ap), l.b, port(l.b, l.bp)])} />
         </section>
+
+        {devicesOf(job).some(([, m]) => m === "2911") && (
+          <p className="border-l-8 border-pair-blue bg-surface px-5 py-4">
+            <strong>A new router asks a question first:</strong> &quot;Would you like to enter the initial configuration dialog?&quot; Type <code className="code">no</code> and press Enter twice before you paste any commands.
+          </p>
+        )}
 
         {job.faults ? (
           <>

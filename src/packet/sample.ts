@@ -57,6 +57,9 @@ function running(model: string, code: string) {
       else {
         if (/^ip address/.test(line)) drop(/^(no )?ip address/);
         if (/^login/.test(line)) drop(/^login/);
+        // A new value replaces the old one, as on a real device.
+        const one = /^switchport (mode|access vlan)|^ip access-group (?=\S+ (in|out))/.exec(line);
+        if (one) drop(one[2] ? new RegExp(`^ip access-group \\S+ ${one[2]}$`) : new RegExp(`^${one[0]}`));
         const shown = line.replace(/ G0/g, " GigabitEthernet0").replace(/eq 80$/, "eq www").replace(/eq 25$/, "eq smtp").replace(/dot1q/, "dot1Q").replace(/ host /, " host ").replace(/2001:db8/g, "2001:DB8");
         if (!add(head).includes(shown)) add(head).push(shown);
       }
@@ -78,7 +81,7 @@ export function toXml(job: Job, config = Object.fromEntries(devicesOf(job).map((
       ? `<MODULE><SLOT><MODULE><PORT><TYPE>eCopperFastEthernet</TYPE><IP>${host?.ip ?? ""}</IP><SUBNET>${host?.mask ?? ""}</SUBNET><PORT_DHCP_ENABLE>${!!host?.dhcp}</PORT_DHCP_ENABLE></PORT></MODULE></SLOT></MODULE>
          <USER_APPS><DHCP_ENABLED>1</DHCP_ENABLED></USER_APPS><GATEWAY>${host?.gateway ?? ""}</GATEWAY><DNS_CLIENT><SERVER_IP>${host?.dns ?? ""}</SERVER_IP><SERVER_IPV6/></DNS_CLIENT>
          ${model === "Server" ? `<HTTP_SERVER><ENABLED>${services.includes("http") ? 1 : 0}</ENABLED></HTTP_SERVER><DNS_SERVER><ENABLED>${records.length ? 1 : 0}</ENABLED><NAMESERVER-DATABASE>${records.map(([, n, ip]) => `<RESOURCE-RECORD><TYPE>A-REC</TYPE><NAME>${n}</NAME><TTL>86400</TTL><IPADDRESS>${ip}</IPADDRESS></RESOURCE-RECORD>`).join("")}</NAMESERVER-DATABASE></DNS_SERVER>
-         <DHCP_SERVERS><ASSOCIATED_PORTS><DHCP_SERVER><POOLS>${pools.map(([, gw, start]) => `<POOL><NAME>p</NAME><DEFAULT_ROUTER>${gw}</DEFAULT_ROUTER><START_IP>${start}</START_IP></POOL>`).join("")}</POOLS></DHCP_SERVER></ASSOCIATED_PORTS></DHCP_SERVERS>` : ""}`
+         <DHCP_SERVERS><ASSOCIATED_PORTS><DHCP_SERVER><ENABLED>${pools.length ? 1 : 0}</ENABLED><POOLS>${pools.map(([, gw, start]) => `<POOL><NAME>p</NAME><DEFAULT_ROUTER>${gw}</DEFAULT_ROUTER><START_IP>${start}</START_IP><DNS_SERVER>${records.length ? host?.ip : "0.0.0.0"}</DNS_SERVER></POOL>`).join("")}</POOLS></DHCP_SERVER></ASSOCIATED_PORTS></DHCP_SERVERS>` : ""}`
       : running(model, config[name] ?? "");
     return `<DEVICE><ENGINE><TYPE customModel="" model="${model}">x</TYPE><NAME translate="true">${name}</NAME>${body}<SAVE_REF_ID>save-ref-id:${i}77</SAVE_REF_ID></ENGINE></DEVICE>`;
   });

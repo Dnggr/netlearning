@@ -8,7 +8,7 @@ export type Node = { tag: string; attrs: string; text: string; kids: Node[] };
 const entities: Record<string, string> = { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" };
 const decode = (s: string) =>
   s.replace(/&(?:#x([0-9a-f]+)|#(\d+)|(\w+));/gi, (all, hex, dec, name) => {
-    if (name) return entities[name] ?? all;
+    if (name) return Object.hasOwn(entities, name) ? entities[name] : all;
     const code = parseInt(hex ?? dec, hex ? 16 : 10);
     return code <= 0x10ffff ? String.fromCodePoint(code) : all;
   });
@@ -79,7 +79,8 @@ export type Device = {
   http?: boolean;
   dnsOn?: boolean;
   dnsRecords?: [string, string][];
-  pools?: string[][]; // the values in each DHCP pool of a server
+  dhcpOn?: boolean;
+  pools?: { gateway: string; start: string; dns: string }[]; // the DHCP pools of a server
 };
 export type Net = { devices: Device[]; links?: { a: string; ap: string; b: string; bp: string }[]; version: string };
 
@@ -147,7 +148,12 @@ function readDevice(node: Node): Device {
     }
   }
   const dhcpServer = first(engine, "DHCP_SERVERS") ?? first(engine, "DHCP_SERVER");
-  if (dhcpServer) device.pools = tagged(dhcpServer, "POOL").map((p) => all(p, () => true).map((n) => n.text.trim()));
+  if (dhcpServer) {
+    const value = (pool: Node, tag: string) => child(pool, tag)?.text.trim() ?? "";
+    device.pools = tagged(dhcpServer, "POOL").map((p) => ({ gateway: value(p, "DEFAULT_ROUTER"), start: value(p, "START_IP"), dns: value(p, "DNS_SERVER") }));
+    const running = tagged(dhcpServer, "ENABLED");
+    if (running.length) device.dhcpOn = running.some((n) => yes(n.text));
+  }
   return device;
 }
 

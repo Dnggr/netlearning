@@ -121,7 +121,7 @@ router ospf 1
  network 10.3.2.0 0.0.0.255 area 0
  network 10.3.0.0 0.0.0.3 area 0`,
     },
-    faults: [["R2", " no passive-interface G0/1", " passive-interface G0/1"], ["R2", "10.3.2.0 0.0.0.255 area 0", "10.3.2.0 0.0.0.255 area 1"]],
+    faults: [["R2", " no passive-interface G0/1", " passive-interface G0/1"], ["R2", "10.3.0.0 0.0.0.3 area 0", "10.3.0.0 0.0.0.3 area 1"]],
     test: ["`show ip ospf neighbor` on R1 lists R2.", "PC1 pings 10.3.2.10."],
     hints: ["R1 can ping 10.3.0.2, so the cable and the addresses are fine. What is left is OSPF itself.", "`show ip protocols` on R2 shows passive ports, networks and areas on one screen."],
     ask: [["Name four things that have to match before two routers become neighbours.", "The network and mask of the line, the area, the timers, and the password if there is one. And the port must not be passive."], ["Would a static route have been a good repair?", "It would hide the fault. The next change would then break things in a way that nobody understands."]],

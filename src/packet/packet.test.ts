@@ -157,3 +157,59 @@ test("a .pkt goes in and the marks come out", async () => {
   assert.ok(mark(job, readNet(new TextDecoder().decode(xml))).done);
   await assert.rejects(convert(new Uint8Array(500).fill(7)), { code: "E_AUTH_FAILED" });
 });
+
+const solution = (job: Job): Record<string, string> =>
+  Object.fromEntries(devicesOf(job).filter(([, m]) => !isHost(m)).map(([d]) => [d, stepsOf(job).filter((s) => s.dev === d).map((s) => s.code).join("\n")]));
+const spare = (name: string, ip = "") => `<DEVICE><ENGINE><TYPE model="PC-PT">Pc</TYPE><NAME>${name}</NAME><MODULE><PORT><IP>${ip}</IP><SUBNET>255.255.255.0</SUBNET></PORT></MODULE><SAVE_REF_ID>spare</SAVE_REF_ID></ENGINE></DEVICE></DEVICES>`;
+
+test("the right settings with something harmful next to them are not done", () => {
+  for (const job of packetJobs) {
+    const full = solution(job);
+    const fails = (xml: string, why: string) => {
+      const report = mark(job, readNet(xml));
+      assert.ok(!report.done, `${job.slug}: ${why}`);
+      for (const i of report.items.filter((x) => x.id.startsWith("x"))) assert.ok(i.found && i.want && i.fix.length && i.breaks.length > 20, `${job.slug}: ${i.title}`);
+    };
+    const xml = toXml(job);
+    fails(xml.replace("</DEVICES>", spare(devicesOf(job)[0][0])), "two devices with one name");
+    const fixed = job.hosts.map(hostOf).find((h) => !h.dhcp);
+    if (fixed) fails(xml.replace("</DEVICES>", spare("PC99", fixed.ip)), "an address used twice");
+    if (xml.includes("<DHCP_SERVER><ENABLED>1")) fails(xml.replace("<DHCP_SERVER><ENABLED>1", "<DHCP_SERVER><ENABLED>0"), "DHCP off");
+    for (const [dev, code] of Object.entries(full)) {
+      const ports = linksOf(job).flatMap((l) => (l.a === dev ? [l.ap] : l.b === dev ? [l.bp] : []));
+      const plus = (extra: string) => toXml(job, { ...full, [dev]: `${code}\n${extra}` });
+      for (const p of ports) fails(plus(`interface ${p}\n shutdown`), `${dev} ${p} off`);
+      fails(plus(`access-list 66 deny any\ninterface ${ports[0]}\n ip access-group 66 in`), `${dev} with a stray list`);
+      if (/^S\d/.test(dev)) fails(plus(`vlan 77\n name BAD\ninterface ${ports[0]}\n switchport mode access\n switchport access vlan 77`), `${dev} port in a stray VLAN`);
+      for (const r of code.match(/^ip route \S+ \S+/gm) ?? []) fails(plus(`${r} 9.9.9.9`), `${dev} with a second route`);
+    }
+  }
+});
+
+test("harmless extras do not cost anything", () => {
+  for (const job of packetJobs) {
+    const full = solution(job);
+    const used = new Set(linksOf(job).flatMap((l) => [l.a + l.ap, l.b + l.bp]));
+    for (const dev in full) {
+      full[dev] += "\ninterface loopback 77\n description Mine\n ip address 10.254.77.7 255.255.255.255\nip route 10.254.99.0 255.255.255.0 10.254.77.8";
+      if (/2960|3560/.test(devicesOf(job).find(([d]) => d === dev)![1])) {
+        full[dev] += "\nvlan 777\n name EXTRA";
+        // A free port that is off, unless the plan needs it on.
+        const free = ["F0/20", "F0/21"].find((p) => !used.has(dev + p) && !/F0\/(1|2|3|9|17|1[0-9])-2[0-4]/.test(full[dev]));
+        if (free) full[dev] += `\ninterface ${free}\n shutdown`;
+      }
+    }
+    const xml = toXml(job, full).replace("</DEVICES>", spare("PC99", "10.254.1.1"));
+    assert.deepEqual(bad(job, xml).map((i) => `${job.slug}: ${i.title}: ${i.found}`), []);
+    // Names in small letters, and cables drawn from the other end.
+    const small = toXml(job, undefined, undefined, linksOf(job).map((l) => ({ a: l.b, ap: l.bp, b: l.a, bp: l.ap }))).replace(/(<NAME translate="true">)([^<]+)/g, (_, tag, name) => tag + name.toLowerCase());
+    assert.deepEqual(bad(job, small).map((i) => `${job.slug}: ${i.title}: ${i.found}`), []);
+  }
+});
+
+test("a server pool is judged by its own boxes, and a second pool does no harm", () => {
+  const job = packetJobs.find((j) => j.slug === "small-intranet")!;
+  const xml = toXml(job);
+  assert.equal(bad(job, xml.replace("<POOLS>", "<POOLS><POOL><DEFAULT_ROUTER>10.6.1.1</DEFAULT_ROUTER><START_IP>10.6.1.0</START_IP></POOL>")).length, 0);
+  assert.match(bad(job, xml.replace("<DNS_SERVER>10.6.1.5", "<DNS_SERVER>0.0.0.0"))[0].found!, /DNS server/);
+});

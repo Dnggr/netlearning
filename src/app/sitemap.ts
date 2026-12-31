@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { ready } from "@/content";
+import { packetJobs } from "@/packet/jobs";
 import { SITE } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -20,6 +21,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/activities", 0.7),
     page("/daily", 0.6),
     page("/lab", 0.9),
+    page("/packet-tracer", 0.9),
+    ...packetJobs.map((j) => page(`/packet-tracer/${j.slug}`, 0.7)),
     page("/exam", 0.7),
     page("/glossary", 0.7),
     page("/search", 0.5),

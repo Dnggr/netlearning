@@ -26,6 +26,7 @@ It is free to use, with nothing to install and no account to make.
 - **214 lessons**, with a quiz for every module
 - **84 case files:** small mysteries to solve from clues
 - **18 activities** to do away from the screen
+- **100 Packet Tracer activities:** build a real job in Cisco Packet Tracer, upload your `.pkt`, and see what is wrong, how to fix it and what else it breaks. The file never leaves your browser
 - **A router lab:** bring 18 places in a city back online
 - **Practice terminals** where you can not break anything
 - **"What should I do today?":** one small job a day

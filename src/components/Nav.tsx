@@ -8,13 +8,14 @@ import { setTheme, themes, useTheme } from "@/lib/theme";
 import { useLessons } from "./Course";
 import { Logo } from "./Logo";
 
-// `icon` is for the bar at the foot of a phone or a tablet, which has room for five. The exam is optional, so it is not there.
-const links: { href: string; label: string; icon?: ReactNode }[] = [
+// `icon` is for the bar at the foot of a phone or a tablet, which has room for six. The exam is optional, so it is not there. `short` is its name down there.
+const links: { href: string; label: string; short?: string; icon?: ReactNode }[] = [
   { href: "/today", label: "Today", icon: <path d="M4 21V9l8-6 8 6v12zM10 21v-6h4v6" /> },
   { href: "/courses", label: "Courses", icon: <path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14" /> },
   { href: "/cases", label: "Cases", icon: <path d="M3 20V5h7l2 3h9v12zM10.5 12.5a2 2 0 1 1 2.6 1.9v1M13 18v.1" /> },
   { href: "/activities", label: "Activities", icon: <path d="M8.5 8.5 20 20M15.5 8.5 4 20M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" /> },
   { href: "/lab", label: "Lab", icon: <path d="M9 3h6v5h-6zM2 16h6v5H2zM16 16h6v5h-6zM12 8v4M5 16v-4h14v4" /> },
+  { href: "/packet-tracer", label: "Packet Tracer", short: "Tracer", icon: <path d="M3 5h18v11H3zM9 20h6M12 16v4M7 10.5h3l1.5-2.5 2 5 1.5-2.5h2" /> },
   { href: "/exam", label: "Exam" },
 ];
 
@@ -118,7 +119,7 @@ export function TabBar() {
               <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 {link.icon}
               </svg>
-              {link.label}
+              {link.short ?? link.label}
             </Link>
           ),
       )}
